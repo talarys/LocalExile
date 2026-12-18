@@ -1,20 +1,34 @@
 using System.Text.Json;
 using AccountCharacter = GameServer.Core.Accounts.Character;
+using GameServer.Core;
 using GameServer.Storage;
 
 /// <summary>
-/// `character-stats <name> ...`: each saved character's final stats (the panel stats the client is sent) from the save
-/// database, one JSON line per character, with no client, socket or area. The character is loaded the way a login loads
+/// `character-stats [--area <id>] <name> ...`: each saved character's final stats (the panel stats the client is sent) from
+/// the save database, one JSON line per character, with no client or socket. The character is loaded the way a login loads
 /// it (PrepareCharacter: items, passives, gems and level from its save), on a player with no connection, instance or ticket.
-/// Unknown characters are an error on standard error and exit code 1.
+/// Without --area the player stands in Lioneye's Watch (a town: the save's auras are not restored there); --area <WorldAreas
+/// id or name, e.g. 1_1_2> loads it in that area instead. Unknown characters or areas are an error on standard error and exit code 1.
 /// </summary>
 public partial class Program
 {
     /// <summary>The town a player with no instance stands in for its layout: the default last town (Lioneye's Watch).</summary>
     const ushort CharacterStatsTown = 0x235c;
 
-    static int CharacterStatsCommand(string[] names)
+    static int CharacterStatsCommand(string[] args)
     {
+        ushort area = CharacterStatsTown;
+        string[] names = args;
+        if (args.Length >= 2 && args[0] == "--area")
+        {
+            if (AreaHashOf(args[1]) is not { } hash)
+            {
+                Console.Error.WriteLine($"[gateway] character-stats: no area {args[1]}");
+                return 1;
+            }
+            area = hash;
+            names = args[2..];
+        }
         var stdout = Console.Out;
         Console.SetOut(TextWriter.Null);
         try
@@ -57,7 +71,7 @@ public partial class Program
             Console.SetOut(TextWriter.Null);
             try
             {
-                foreach (var character in characters) lines.Add(JsonSerializer.Serialize(CharacterStatsOf(store, character)));
+                foreach (var character in characters) lines.Add(JsonSerializer.Serialize(CharacterStatsOf(store, character, area)));
             }
             finally
             {
@@ -72,11 +86,25 @@ public partial class Program
         }
     }
 
-    static object CharacterStatsOf(SqliteAccountStore store, AccountCharacter character)
+    /// <summary>The HASH16 of a WorldAreas id or name: the atlas first, then the WorldAreas table itself (every area has one).</summary>
+    static ushort? AreaHashOf(string idOrName)
+    {
+        if (AreaTransitionCatalog.HashOf(idOrName) is { } atlas) return atlas;
+        if (ClientTables.TableOrNull("WorldAreas") is not { } rows) return null;
+        foreach (var row in rows)
+        {
+            if (string.Equals(row.Text("Id"), idOrName, StringComparison.OrdinalIgnoreCase)
+                || string.Equals(row.TextOrNull("Name"), idOrName, StringComparison.OrdinalIgnoreCase))
+                return (ushort)row.Int("HASH16");
+        }
+        return null;
+    }
+
+    static object CharacterStatsOf(SqliteAccountStore store, AccountCharacter character, ushort area)
     {
         var account = store.GetAccount(character.AccountId)?.Name;
         int classRow = Skills.RowOfClass((int)character.Class);
-        var player = new Player(AreaLayouts.For(CharacterStatsTown, 0), 0, 0)
+        var player = new Player(AreaLayouts.For(area, 0), 0, 0)
         {
             Character =
             {
@@ -98,6 +126,7 @@ public partial class Program
         return new
         {
             character = character.Name,
+            area = AreaTransitionCatalog.IdOf(area),
             level,
             @class = character.Class.ToString(),
             stats = stats.Select(s => new { id = s.Id, name = Stats.Name(s.Id), value = s.Value }),
