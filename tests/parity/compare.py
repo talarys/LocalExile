@@ -1,0 +1,79 @@
+"""Compare LocalExile's character sheet (probe dump) with Path of Building's phase 1 numbers.
+
+Usage: compare.py --pob <pob json> --server <probe dump json> --mapping mapping.json [--build NAME]
+Library use: compare_build(pob_numbers, server_dump, mapping) -> list of rows.
+Each row: {key, status: match|mismatch|missing, pob, server, diff, stat}.
+"""
+import argparse
+import json
+import math
+import sys
+from pathlib import Path
+
+TRANSFORMS = {
+    "identity": lambda v: v,
+    "pct_to_multiplier": lambda v: 1 + v / 100,
+    "per_minute_to_second": lambda v: v / 60,
+}
+
+
+def server_values(dump):
+    """Stat name -> value from a probe dump ({stats: [{id, name, value}]})."""
+    return {s["name"]: s["value"] for s in dump.get("stats", [])}
+
+
+def within_tolerance(pob, server):
+    if float(pob).is_integer() and float(server).is_integer():
+        return pob == server
+    return math.isclose(pob, server, rel_tol=0.005, abs_tol=0.1)
+
+
+def compare_build(pob_numbers, dump, mapping):
+    values = server_values(dump)
+    rows = []
+    for key, pob in pob_numbers.items():
+        if key.startswith("_") or key not in mapping:
+            continue
+        entry = mapping[key]
+        stat = entry.get("stat")
+        if pob is None:
+            rows.append({"key": key, "status": "skipped", "pob": None, "server": None, "diff": None, "stat": stat})
+            continue
+        if stat is None or stat not in values:
+            rows.append({"key": key, "status": "missing", "pob": pob, "server": None, "diff": None, "stat": stat})
+            continue
+        transform = TRANSFORMS[entry.get("transform", "identity")]
+        server = transform(values[stat])
+        status = "match" if within_tolerance(pob, server) else "mismatch"
+        rows.append({"key": key, "status": status, "pob": pob, "server": server,
+                     "diff": server - pob, "stat": stat})
+    return rows
+
+
+def render_table(rows):
+    lines = ["| number | Path of Building | LocalExile | difference | server stat | result |",
+             "|---|---|---|---|---|---|"]
+    for r in rows:
+        fmt = lambda v: "-" if v is None else (f"{v:g}" if isinstance(v, float) else str(v))
+        diff = "-" if r["diff"] is None else f"{r['diff']:+.4g}"
+        lines.append(f"| {r['key']} | {fmt(r['pob'])} | {fmt(r['server'])} | {diff} | "
+                     f"{r['stat'] or '-'} | {r['status']} |")
+    return "\n".join(lines)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--pob", required=True)
+    parser.add_argument("--server", required=True)
+    parser.add_argument("--mapping", default=str(Path(__file__).with_name("mapping.json")))
+    args = parser.parse_args(argv)
+    pob = json.loads(Path(args.pob).read_text(encoding="utf-8"))["phase1"]
+    dump = json.loads(Path(args.server).read_text(encoding="utf-8"))
+    mapping = json.loads(Path(args.mapping).read_text(encoding="utf-8"))
+    rows = compare_build(pob, dump, mapping)
+    print(render_table(rows))
+    return 1 if any(r["status"] == "mismatch" for r in rows) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
