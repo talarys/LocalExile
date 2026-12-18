@@ -22,6 +22,10 @@ public sealed partial class Connection(Player player)
     /// <summary>Whether the rules run for it: a client is connected, or the server drives it (a test's or a tool's player has
     /// neither).</summary>
     public bool Connected => Session.Connected;
+    /// <summary>No connection at all: the player an offline command makes (character-stats, hit-taken), which no client
+    /// reads. Its sends are dropped where they are made (Program.WorldOutput, WorldRecords.SendWorldCreate), so the
+    /// offline commands run the rules without a wire. A client's player and a server-driven one are never offline.</summary>
+    public bool Offline => Session.Ciphers is null;
     /// <summary>Set for a player the server drives, which has no client (Program.DriveByServer): what it takes part in.</summary>
     public ServerDriven? Driven { get; internal set; }
     /// <summary>Drops the client's connection; its reading ends and the connection closes.</summary>

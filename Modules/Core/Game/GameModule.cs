@@ -794,6 +794,8 @@ public sealed class GameLogic : IGameLogic, IWorldAdmissionRules
         ["ManaUnreserved"] = Rules.UnreservedMana(player),
     };
 
+    public object? OfflineHitTaken(Player player, int hitsPerType) => Rules.OfflineHitTakenRun(player, hitsPerType);
+
     public async Task Entered(Player player, int level, int ticketLevel)
     {
         // The client generates the area from here (S→C 0x1d) until its 0x7d: the packs are planned meanwhile.

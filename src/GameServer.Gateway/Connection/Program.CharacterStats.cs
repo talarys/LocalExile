@@ -30,28 +30,7 @@ public partial class Program
             names = args[2..];
         }
         var stdout = Console.Out;
-        Console.SetOut(TextWriter.Null);
-        try
-        {
-            // The same start as the Gateway's (Main): client tables, game data, the save database, the modules.
-            LoadClientTables();
-            GameTables.Isolated(() => GameData.Open(GameData.DefaultPath));
-            WorldLoader.Load();
-            StartMods();
-            Saves.Open(Saves.DefaultPath);
-            Saves.ImportJson(Saves.Db, "data", CharacterSaves.Opts);
-            SaveRows.Migrate(Saves.Db);
-        }
-        catch (Exception e) when (e is IOException or InvalidDataException or Microsoft.Data.Sqlite.SqliteException or GameServer.Storage.SqlUpdateException)
-        {
-            Console.SetOut(stdout);
-            Console.Error.WriteLine($"[gateway] the databases can't be opened: {e.Message}");
-            return 1;
-        }
-        finally
-        {
-            Console.SetOut(stdout);
-        }
+        if (!OpenOfflineWorld(stdout)) return 1;
         try
         {
             var store = new SqliteAccountStore(Saves.Db);
@@ -102,17 +81,7 @@ public partial class Program
 
     static object CharacterStatsOf(SqliteAccountStore store, AccountCharacter character, ushort area)
     {
-        var account = store.GetAccount(character.AccountId)?.Name;
-        int classRow = Skills.RowOfClass((int)character.Class);
-        var player = new Player(AreaLayouts.For(area, 0), 0, 0)
-        {
-            Character =
-            {
-                Name = character.Name, Id = character.Id, Account = account, League = character.League,
-                Hardcore = character.HardcoreDeath is not null, ClassRow = classRow,
-            },
-            Pools = CharacterStats.For(Skills.ClassFor(classRow), character.Level),
-        };
+        var player = OfflinePlayerOf(store, character, area);
         // The login's order (Program.Connection): the level and the save's progress, then the stats the client is sent.
         int level = Logic.PrepareCharacter(player, character.Level);
         var stats = Logic.FinalStats(player).OrderBy(s => s.Id).ToList();

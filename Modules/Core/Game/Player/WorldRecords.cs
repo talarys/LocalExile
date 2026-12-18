@@ -152,6 +152,12 @@ public static partial class Game
         // magic monsters alone held the entry's population for 3.2 s that way (live 2026-11-17).
         Func<IReadOnlyList<byte[]>?>? afterCreation = null)
     {
+        // An offline player has no wire (Connection.Offline): the create is built, so admission runs, and nothing is sent.
+        if (player.Connection.Offline)
+        {
+            create();
+            return true;
+        }
         if (!player.Connection.LockstepClient && !InAreaFrame(player))
         {
             bool sent = false;

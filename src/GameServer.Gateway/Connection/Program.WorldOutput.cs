@@ -23,6 +23,8 @@ public partial class Program
     static async Task<bool> SendRecordsAsync(Player player, WorldObject[] dependencies, WorldObject[] reservations,
         Func<WorldAdmission, OutputBatch?> atGate, Func<bool>? still, IWorldAdmissionRules? rules, bool quest)
     {
+        // An offline player has no wire: nothing is written (Connection.Offline).
+        if (player.Connection.Offline) return true;
         var output = player.Connection.WorldOutput;
         var admission = new WorldAdmission(output, reservations);
         bool admitted = false;
@@ -130,6 +132,7 @@ public partial class Program
 
     public static Task<bool> SendSingleWorldRecord(Player player, WorldObject target, byte[] bytes, string? log, bool owned)
     {
+        if (player.Connection.Offline) return Task.FromResult(true); // no wire (Connection.Offline)
         var output = player.Connection.WorldOutput;
         if (!ReferenceEquals(target.Owner, output)) throw new ArgumentException("A World incarnation belongs to another connection.");
         if (GameLogicOrNull is IWorldAdmissionRules rules && !rules.WorldAdmissionActive) return NotAdmitted;

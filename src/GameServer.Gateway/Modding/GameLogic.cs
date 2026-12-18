@@ -74,6 +74,9 @@ public interface IGameLogic
     /// <summary>The character's unreserved Life and Mana as the game's reservation rules work them out (LifeUnreserved,
     /// ManaUnreserved), for character-stats; null when the rules give none.</summary>
     IReadOnlyDictionary<string, int>? UnreservedPools(Player player) => null;
+    /// <summary>For hit-taken: the damage a plain monster's hits deal to this offline player, per damage type (Modules/Core/Game/
+    /// HitTaken.cs); null when the rules have no such run.</summary>
+    object? OfflineHitTaken(Player player, int hitsPerType) => null;
 }
 
 /// <summary>A player as mods see it, with its connection.</summary>

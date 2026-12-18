@@ -115,6 +115,9 @@ if (args is ["character-stats", ..])
     if (args.Length < 2) { Console.Error.WriteLine("[gateway] character-stats: name the characters"); return 1; }
     return CharacterStatsCommand(args[1..]);
 }
+// `hit-taken [--area <id>] [--n N] [--seed S] <name> ...`: a character's damage taken from plain monster hits per type
+// (Program.HitTaken.cs); the parity suite's damage-taken path.
+if (args is ["hit-taken", ..]) return HitTakenCommand(args[1..]);
 if (args is ["commands"])
 {
     try
