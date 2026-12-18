@@ -459,13 +459,8 @@ public static partial class Game
             var use = CaptureGemProjectile(ctx.Player, ctx.Session, ctx.SkillId, ctx.Skill, ctx.Aim, critical, weaponHand: null,
                 from: ctx.BrandOrigin, sacrifice: sacrifice,
                 additionalArrows: TakeMinionArrows(ctx.Player, MinionArrowsFor(ctx.Player, ctx.Gem.Effect)));
-            // An announced trigger's client draws the volley from its own action, so it takes that action's sequence.
-            ushort announcedSequence = ctx.Options.AnnouncedClientDrawn && ctx.Options.ActionToken is { HasAction: true } bound
-                ? bound.Sequence : (ushort)0;
-            if (ctx.Options.AnnouncedClientDrawn && use.Payload is ProjectileOffense predicted)
-                use = use with { Payload = predicted with { ClientPredicted = true } };
             if (ctx.Options.ClientDrawnVolley)
-                use = ClientDrawnVolley(ctx.Player, ctx.Session, ctx.SkillId, ctx.Skill, use, announcedSequence, 0);
+                use = ClientDrawnVolley(ctx.Player, ctx.Session, ctx.SkillId, ctx.Skill, use, 0, 0);
             if (ctx.AllowDead && use.CanEmit is not null)
                 use = use with { CanEmit = Valid };
             var offense = (ProjectileOffense)use.Payload!;
@@ -482,7 +477,7 @@ public static partial class Game
             {
                 Payload = offense with
                 {
-                    ClientPredicted = ctx.Options.AnnouncedClientDrawn,
+                    ClientPredicted = false,
                     BrandedTarget = ctx.BrandedTarget,
                 }
             };

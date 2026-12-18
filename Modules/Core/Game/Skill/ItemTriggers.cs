@@ -500,7 +500,6 @@ public static partial class Game
                 options: new()
                 {
                     ActionToken = actionToken,
-                    AnnouncedClientDrawn = announce,
                     FrostblinkRecovery = bonus =>
                     {
                         if (ticket is { } use) ApplyFrostblinkCooldownRecovery(player, spell.Skill, use, bonus);

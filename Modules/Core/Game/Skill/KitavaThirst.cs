@@ -53,7 +53,7 @@ public static partial class Game
             {
                 foreach (var spell in spells)
                     if (!released.Contains(spell.Spell.Gem.Effect)
-                        && TryReleaseStoredItemSpell(player, session, spell, aim, "Kitava's Thirst cost", target.Key, announce: true))
+                        && TryReleaseStoredItemSpell(player, session, spell, aim, "Kitava's Thirst cost", target.Key))
                         released.Add(spell.Spell.Gem.Effect);
             }
             Cast(manaSpells);
