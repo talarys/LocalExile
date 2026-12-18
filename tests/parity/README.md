@@ -10,6 +10,13 @@ loaded from the save database the way a login loads it, with no client or socket
 Phase 1 compares the character sheet: attributes, life, mana, energy shield, resistances, armour, evasion, block,
 suppression, movement speed, regeneration and maximum charges (`mapping.json` says which server stat each is).
 
+Phase 2a compares damage taken (offline only): each build's character takes 1000 plain monster hits of 1000 damage per type
+(physical, fire, cold, lightning, chaos) through the game's real monster-hit code (`hit-taken`). Path of Building's
+`defence` section gives the damage the same enemy hit deals (`<Type>TakenHit`), its melee evade chance and its block chance;
+the report's second table per build compares the average taken per landed hit (within 1%) and the evade and block shares
+(within 3 standard errors of the chance). Suppression is not measured: a monster's melee hit is never suppressed (Path of
+Building's spell suppression chance is in the `defence` section for reference only). The live stage does not run it.
+
 ## Setup (once)
 
 The offline suite needs only this checkout's built Gateway and its test database. For the live stage, and for
@@ -41,8 +48,8 @@ Offline (the default): with `--pob`, each build's character is first exported in
 exporter; this stops this checkout's servers, as the database is restored). The export saves the build's enabled aura
 gems as the character's active auras (the exporter writes none). Then one `dotnet run ... -- character-stats --area
 <area>` computes every character's final stats in the combat area (`run.py --area`, default `1_1_2`; `--area` of
-character-stats takes a WorldAreas id or name, and without it a character stands in Lioneye's Watch, a town), and the
-comparison runs against `expected/`. Without `--pob` the database is used as it is. A normal run does not need Path of
+character-stats takes a WorldAreas id or name, and without it a character stands in Lioneye's Watch, a town), then one
+`hit-taken --area <area> --n 1000` for the damage-taken table, and the comparison runs against `expected/`. Without `--pob` the database is used as it is. A normal run does not need Path of
 Building.
 
 Requirements: each expected file has `requirements` (Path of Building's ReqStr/ReqDex/ReqInt: the highest Str, Dex and Int
@@ -74,8 +81,22 @@ same name (capitalised). `PobHeadless --import-db <copy of characters.db> --char
 makes one from a character. Then `run.py --update-expected --pob <evryBuild folder> --build <name>` writes its expected
 numbers.
 
+`dotnet run --project src/GameServer.Gateway -- hit-taken [--area <id>] [--n N] [--seed S] <Name> [<Name> ...]` prints one JSON line per
+character: for each damage type, the hits, the evaded and blocked counts, and the average taken per landed hit (the
+standard hit is 1000 damage of the type, as `run.py` and `dump.lua` set it up, and the monster is a plain level 1 Zombie
+Rhoa with no critical strikes).
+
 `dotnet run --project src/GameServer.Gateway -- character-stats [--area <id>] <Name> [<Name> ...]` prints one JSON line per character
 (its final stats by stat id and name, and the derived mana regeneration), for checking one character by hand.
+
+### Offline players (how hit-taken runs with no client)
+
+A player with no connection is legitimate for the offline commands (`Connection.Offline`: no ciphers, nothing is written).
+`Program.Offline.cs` opens the offline world and makes the player (`OfflinePlayerOf`, in its own instance, with seeded rolls
+for hit-taken); `Modules/Core/Game/HitTaken.cs` runs the monster hits through `CommitMonsterHitLocked` and loads the monster
+catalog (`EnsureMonsterCatalog`; the Gateway loads it only for `/spawn_mob`). The send paths drop what an offline player is
+sent in three places, each on `Connection.Offline`: `SendRecordsAsync` and `SendSingleWorldRecord` (`Program.WorldOutput.cs`)
+and `SendWorldCreate` (`WorldRecords.cs`).
 
 ## Reading a report
 

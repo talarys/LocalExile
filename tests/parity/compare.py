@@ -82,14 +82,69 @@ def compare_build(pob_numbers, dump, mapping):
     return rows
 
 
-def render_table(rows):
-    lines = ["| number | Path of Building | LocalExile | difference | server stat | result |",
+DAMAGE_TYPES = ("Physical", "Fire", "Cold", "Lightning", "Chaos")
+DAMAGE_TOLERANCE = 0.01  # relative: the server's hit is deterministic, so this only absorbs rounding
+AVOIDANCE_SIGMAS = 3  # a chance is in tolerance within this many standard errors of the sample's share
+
+
+def within_share(share, chance, n):
+    """Whether an observed share of n trials is within AVOIDANCE_SIGMAS standard errors of the expected chance."""
+    if n == 0:
+        return False
+    se = math.sqrt(chance * (1 - chance) / n)
+    return abs(share - chance) <= AVOIDANCE_SIGMAS * se + 1e-12
+
+
+def compare_damage(defence, taken):
+    """Damage taken from the standard enemy hit (Path of Building's defence section) against the server's hit-taken run.
+
+    Rows: one per damage type (the average taken per landed hit, within 1%), then the avoidance chances (the melee evade
+    share of all hits and the block share of the hits that were not evaded, within AVOIDANCE_SIGMAS standard errors of the
+    Path of Building chance). A row's sample is the number of hits it counts."""
+    if defence is None:
+        return [{"key": "defence", "status": "missing", "pob": None, "server": None, "diff": None, "stat": "defence",
+                 "sample": "no defence section in expected/"}]
+    by_type = {t["type"]: t for t in taken["run"]["types"]}
+    rows = []
+    for damage_type in DAMAGE_TYPES:
+        key = f"{damage_type}TakenHit"
+        pob = defence["takenHit"][damage_type]
+        hit = by_type.get(damage_type)
+        if hit is None or hit["landed"] == 0:
+            rows.append({"key": key, "status": "missing", "pob": pob, "server": None, "diff": None,
+                         "stat": "hit-taken " + damage_type, "sample": f"{hit['hits'] if hit else 0} hits"})
+            continue
+        server = hit["avgTakenPerLandedHit"]
+        ok = math.isclose(pob, server, rel_tol=DAMAGE_TOLERANCE, abs_tol=0.5)
+        rows.append({"key": key, "status": "match" if ok else "mismatch", "pob": pob, "server": server,
+                     "diff": server - pob, "stat": "hit-taken " + damage_type, "sample": f"{hit['landed']} landed"})
+    total = sum(t["hits"] for t in taken["run"]["types"])
+    evaded = sum(t["evaded"] for t in taken["run"]["types"])
+    not_evaded = total - evaded
+    blocked = sum(t["blocked"] for t in taken["run"]["types"])
+    evade_pob = defence["meleeEvadeChance"] / 100
+    block_pob = defence["blockChance"] / 100
+    for key, pob, share, n in (
+            ("MeleeEvadeChance", evade_pob, evaded / total if total else 0, total),
+            ("BlockChance", block_pob, blocked / not_evaded if not_evaded else 0, not_evaded)):
+        ok = within_share(share, pob, n)
+        rows.append({"key": key, "status": "match" if ok else "mismatch", "pob": round(pob * 100, 2),
+                     "server": round(share * 100, 2), "diff": round((share - pob) * 100, 2), "stat": "hit-taken avoidance",
+                     "sample": f"{n} hits"})
+    return rows
+
+
+def render_table(rows, sample=False):
+    """A markdown table of the rows: the server stat each number came from, or (sample=True) how many hits it counts."""
+    last = "sample" if sample else "server stat"
+    lines = ["| number | Path of Building | LocalExile | difference | " + last + " | result |",
              "|---|---|---|---|---|---|"]
     for r in rows:
         fmt = lambda v: "-" if v is None else (f"{v:g}" if isinstance(v, float) else str(v))
         diff = "-" if r["diff"] is None else f"{r['diff']:+.4g}"
+        where = r.get("sample") if sample else r["stat"]
         lines.append(f"| {r['key']} | {fmt(r['pob'])} | {fmt(r['server'])} | {diff} | "
-                     f"{r['stat'] or '-'} | {r['status']} |")
+                     f"{where or '-'} | {r['status']} |")
     return "\n".join(lines)
 
 

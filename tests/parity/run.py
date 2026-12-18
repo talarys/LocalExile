@@ -38,7 +38,7 @@ AURA_SKILLS = {"Determination", "Grace", "Haste", "Hatred", "Anger", "Wrath", "C
 BUILDS = ["bare-marauder-1", "bare-ranger-1", "bare-witch-1", "bare-duelist-1", "bare-templar-1",
           "bare-shadow-1", "bare-scion-1", "bare-marauder-90", "item-body-armour", "item-ring",
           "passive-life", "passive-armour-resists", "mastery-life-no-body-life", "mastery-life-body-life",
-          "aura-determination", "mastery-reservation", "item-shield-block", "item-boots-speed"]
+          "aura-determination", "mastery-reservation", "item-shield-block", "item-boots-speed", "item-body-evasion"]
 PROBE_SRC = Path(os.environ.get("PARITY_PROBE_DIR", ""))  # folder with parity-probe.dll and mod.json
 POB_EXE = HERE / "PobHeadless" / "bin" / "Release" / "net10.0" / "PobHeadless.exe"
 ACCOUNT = "parity"
@@ -80,6 +80,9 @@ def expected_numbers(name):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+HIT_TAKEN_HITS = 1000  # standard monster hits per damage type in hit-taken (the same size as the defence section's)
+
+
 def update_expected(builds, pob_dir, pob_out):
     """Writes expected/<name>.json from PobHeadless for each build: the phase 1 numbers and where they came from."""
     EXPECTED.mkdir(parents=True, exist_ok=True)
@@ -89,14 +92,26 @@ def update_expected(builds, pob_dir, pob_out):
         source = {"_about": "Path of Building phase 1 numbers for builds/" + name + ".xml, from PobHeadless "
                             "(run.py --update-expected, evryBuild " + datetime.date.today().isoformat() + ").",}
         (EXPECTED / f"{name}.json").write_text(json.dumps({**source, "requirements": dump["requirements"],
-                                                           **dump["phase1"]}, indent=2) + "\n", encoding="utf-8")
+                                                           **dump["phase1"], "defence": dump["defence"]},
+                                                          indent=2) + "\n", encoding="utf-8")
 
 
 def offline_stage(builds, area):
     """character-stats (the Gateway, no client) for the builds' characters in an area: {build: dump or StageError}."""
+    return gateway_stage("character-stats", builds, ["--area", area])
+
+
+def hit_taken_stage(builds, area):
+    """hit-taken (the Gateway, no client): each build's character takes HIT_TAKEN_HITS plain monster hits per damage type in
+    the area, through the game's hit code. {build: dump or StageError}."""
+    return gateway_stage("hit-taken", builds, ["--area", area, "--n", str(HIT_TAKEN_HITS)])
+
+
+def gateway_stage(command, builds, options):
+    """One Gateway offline command for the builds' characters, one JSON line each: {build: dump or StageError}."""
     names = {character_name(b): b for b in builds}
-    done = run(["dotnet", "run", "--project", str(REPO / "src" / "GameServer.Gateway"), "--", "character-stats",
-                "--area", area, *names], capture_output=True, text=True, check=False, cwd=REPO)
+    done = run(["dotnet", "run", "--project", str(REPO / "src" / "GameServer.Gateway"), "--", command, *options,
+                *names], capture_output=True, text=True, check=False, cwd=REPO)
     dumps = {}
     for line in done.stdout.splitlines():
         if line.startswith("{"):
@@ -108,7 +123,7 @@ def offline_stage(builds, area):
             results[build] = dumps[build]
         else:
             reason = (done.stderr.strip().splitlines() or ["no output"])[-1]
-            results[build] = StageError(f"character-stats: {reason}")
+            results[build] = StageError(f"{command}: {reason}")
     return results
 
 
@@ -283,11 +298,19 @@ def export_lines(found):
     return lines + [""]
 
 
-def write_report(results, out_dir, exports=None):
+def count_text(rows):
+    counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("match", "mismatch", "missing")}
+    return ", ".join(f"{v} {k}" for k, v in counts.items())
+
+
+def write_report(results, out_dir, exports=None, damage=None):
+    """results: {build: (phase 1 rows, error)}; damage: {build: (damage-taken rows, error)} (offline runs only)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     lines = [f"# Parity report {out_dir.name}", ""]
     summary = []
     exports = exports or {}
+    damage = damage or {}
+    bad = False
     for name, (rows, error) in results.items():
         lines += [f"## {name}", ""]
         export_error = exports.get(name, (None, None))[1]
@@ -296,17 +319,24 @@ def write_report(results, out_dir, exports=None):
         if error:
             invalid = error.startswith("invalid:")
             lines += [(f"Not compared: {error}" if invalid else f"Stage failed: {error}"), ""]
-            summary.append((name, "invalid" if invalid else "failed"))
+            summary.append((name, "invalid" if invalid else "failed", "-"))
+            bad = True
             continue
         lines += [compare.render_table(rows), ""]
-        counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("match", "mismatch", "missing")}
-        summary.append((name, counts))
-    lines += ["## Summary", "", "| build | result |", "|---|---|"]
-    for name, counts in summary:
-        text = counts if isinstance(counts, str) else ", ".join(f"{v} {k}" for k, v in counts.items())
-        lines.append(f"| {name} | {text} |")
+        damage_rows, damage_error = damage.get(name, (None, "not measured (live stage)"))
+        if damage_error:
+            lines += [f"### Damage taken", "", f"Not compared: {damage_error}", ""]
+            damage_text = "not compared"
+        else:
+            lines += ["### Damage taken", "", compare.render_table(damage_rows, sample=True), ""]
+            damage_text = count_text(damage_rows)
+        summary.append((name, count_text(rows), damage_text))
+        bad = bad or any(r["status"] == "mismatch" for r in rows) or any(r["status"] == "mismatch" for r in damage.get(name, ([], None))[0])
+    lines += ["## Summary", "", "| build | numbers | damage taken |", "|---|---|---|"]
+    for name, counts, damage_text in summary:
+        lines.append(f"| {name} | {counts} | {damage_text} |")
     (out_dir / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return summary
+    return summary, bad
 
 
 def main():
@@ -332,6 +362,7 @@ def main():
         return 0
     today = datetime.date.today().isoformat()
     results = {}
+    damage = {}
     server = Server(args.port_base) if args.live else None
     exports = {}
     if args.pob:
@@ -357,8 +388,11 @@ def main():
                         dumps[name] = server_stage(name, server)
                 except (StageError, subprocess.CalledProcessError) as e:
                     dumps[name] = e
+            taken_dumps = {}
         else:
-            dumps = offline_stage([b for b in builds if not exports.get(b, (None, None))[1]], args.area)
+            offline = [b for b in builds if not exports.get(b, (None, None))[1]]
+            dumps = offline_stage(offline, args.area)
+            taken_dumps = hit_taken_stage(offline, args.area)
         for name in builds:
             print(f"== {name}", flush=True)
             if exports.get(name, (None, None))[1]:
@@ -374,14 +408,19 @@ def main():
                     results[name] = ([], "invalid: requirements not met (" + ", ".join(problems) + ")")
                     continue
                 results[name] = (compare.compare_build(expected, dump, mapping), None)
+                if name in taken_dumps:
+                    taken = taken_dumps[name]
+                    if isinstance(taken, Exception):
+                        damage[name] = ([], str(taken))
+                    else:
+                        damage[name] = (compare.compare_damage(expected.get("defence"), taken), None)
             except (StageError, subprocess.CalledProcessError) as e:
                 results[name] = ([], str(e))
     finally:
         if started and not args.keep_server:
             server.stop()
-    summary = write_report(results, HERE / "reports" / today, exports)
+    summary, bad = write_report(results, HERE / "reports" / today, exports, damage)
     print((HERE / "reports" / today / "report.md").read_text(encoding="utf-8"))
-    bad = any(isinstance(s, str) or s["mismatch"] for _, s in summary)
     return 1 if bad else 0
 
 

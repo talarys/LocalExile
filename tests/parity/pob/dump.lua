@@ -1,5 +1,5 @@
 -- Loads one Path of Building build XML headless and writes its character sheet numbers to EB_OUT.
--- phase1 holds the stats the parity suite compares; requirements the highest Str/Dex/Int a socketed or equipped item or gem
+-- phase1 holds the stats the parity suite compares; defence the damage the standard enemy hit deals and the avoidance chances; requirements the highest Str/Dex/Int a socketed or equipped item or gem
 -- needs (Path of Building's ReqStr/ReqDex/ReqInt, which the game enforces: an item whose requirement the character does not
 -- meet is disabled); raw holds every number and string in calcsTab.mainOutput.
 local dkjson = require("dkjson")
@@ -7,6 +7,28 @@ local dkjson = require("dkjson")
 local file = assert(io.open(EB_BUILD_XML, "rb"))
 local xml = file:read("*a")
 file:close()
+
+-- The standard enemy hit the defence section measures (tests/parity/hit-taken: the same hit in the server's hit-taken run).
+-- A plain enemy: level 1 (its accuracy), a melee attack, no critical strikes, no penetration. Each damage type
+-- is 1000, so each TakenHit is that type's damage after the build's mitigation.
+local HIT_SIZE = 1000
+local ENEMY_INPUTS = '\t\t\t<Input name="enemyLevel" number="1"/>\n'
+	.. '\t\t\t<Input name="enemyDamageType" string="Melee"/>\n'
+	.. '\t\t\t<Input name="enemyCritChance" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyPhysicalDamage" number="' .. HIT_SIZE .. '"/>\n'
+	.. '\t\t\t<Input name="enemyFireDamage" number="' .. HIT_SIZE .. '"/>\n'
+	.. '\t\t\t<Input name="enemyColdDamage" number="' .. HIT_SIZE .. '"/>\n'
+	.. '\t\t\t<Input name="enemyLightningDamage" number="' .. HIT_SIZE .. '"/>\n'
+	.. '\t\t\t<Input name="enemyChaosDamage" number="' .. HIT_SIZE .. '"/>\n'
+	-- Path of Building's default penetration is 3% for the elements at level 1 (its placeholder): the plain enemy has none.
+	.. '\t\t\t<Input name="enemyFirePen" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyColdPen" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyLightningPen" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyChaosPen" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyPhysicalPen" number="0"/>\n'
+local injected
+xml, injected = xml:gsub("(\n%s*</ConfigSet>)", "\n" .. ENEMY_INPUTS:gsub("%%", "%%%%") .. "%1", 1)
+assert(injected == 1, "build has no config set to hold the enemy hit")
 
 loadBuildFromXML(xml, EB_BUILD_XML)
 runCallback("OnFrame")
@@ -32,6 +54,23 @@ for _, key in ipairs(phase1Keys) do
 	phase1[key] = value == nil and dkjson.null or value
 end
 
+-- The defence section: the damage an enemy's standard hit deals per type (the server's hit-taken run is compared with it) and
+-- the chances the hit avoids it: MeleeEvadeChance (the attack evaded), BlockChance (blocked, an attack), and
+-- SpellSuppressionChance (for information: a melee hit is never suppressed).
+local defenceTypes = { "Physical", "Fire", "Cold", "Lightning", "Chaos" }
+local takenHit = {}
+for _, damageType in ipairs(defenceTypes) do
+	takenHit[damageType] = output[damageType .. "TakenHit"] or 0
+end
+local defence = {
+	hitSize = HIT_SIZE,
+	enemyLevel = 1,
+	takenHit = takenHit,
+	meleeEvadeChance = output.MeleeEvadeChance or 0,
+	blockChance = output.BlockChance or 0,
+	spellSuppressionChance = output.SpellSuppressionChance or 0,
+}
+
 local requirements = {
 	Str = output.ReqStr or 0,
 	Dex = output.ReqDex or 0,
@@ -45,5 +84,5 @@ for key, value in pairs(output) do
 end
 
 local out = assert(io.open(EB_OUT, "wb"))
-out:write(dkjson.encode({ build = EB_BUILD_XML, phase1 = phase1, requirements = requirements, raw = raw }, { indent = true, keyorder = phase1Keys }))
+out:write(dkjson.encode({ build = EB_BUILD_XML, phase1 = phase1, requirements = requirements, defence = defence, raw = raw }, { indent = true, keyorder = phase1Keys }))
 out:close()

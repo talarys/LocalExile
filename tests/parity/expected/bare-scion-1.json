@@ -36,5 +36,19 @@
   "ManaRegenRecovery": 0.9,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
-  "PowerChargesMax": 3
+  "PowerChargesMax": 3,
+  "defence": {
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
+    "enemyLevel": 1,
+    "blockChance": 0,
+    "takenHit": {
+      "Chaos": 1000,
+      "Physical": 1000,
+      "Fire": 1000,
+      "Lightning": 1000,
+      "Cold": 1000
+    },
+    "spellSuppressionChance": 0
+  }
 }
