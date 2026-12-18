@@ -1,15 +1,20 @@
 # Parity tests against Path of Building
 
 Path of Building (the evryBuild edition for LocalExile) is the reference for character math. For each build in
-`builds/`, `run.py` asks Path of Building for its numbers and a real LocalExile server for its own, and writes a
-report of what matches, what differs and what the server does not have (`reports/<date>/report.md`).
+`builds/`, `run.py` compares Path of Building's saved numbers (`expected/<build>.json`) with LocalExile's own final
+stats for the build's character, and writes a report of what matches, what differs and what the server does not have
+(`reports/<date>/report.md`). The server's stats come from the Gateway's `character-stats` command: the character is
+loaded from the save database the way a login loads it, with no client, socket or area, so a run takes about a minute
+(export included).
 
 Phase 1 compares the character sheet: attributes, life, mana, energy shield, resistances, armour, evasion, block,
 suppression, movement speed, regeneration and maximum charges (`mapping.json` says which server stat each is).
 
 ## Setup (once)
 
-The suite runs in its own checkout beside yours, so your own server, client and saves are never touched.
+The offline suite needs only this checkout's built Gateway and its test database. For the live stage, and for
+regenerating the expected numbers or exporting builds, the suite runs in its own checkout beside yours, so your own
+server, client and saves are never touched.
 
 1. A worktree nested in your checkout (`live.ps1` treats it as another checkout, on its own ports):
    `git worktree add .claude/worktrees/parity -b parity/run`
@@ -23,24 +28,45 @@ The suite runs in its own checkout beside yours, so your own server, client and 
    its password in `data/parity-test-password.txt` (git-ignored). Your own account's password is never needed.
 4. The `parity-probe` mod (LocalExile-Mods) built against this checkout in `Mods/Binaries/parity-probe/`; `run.py` turns
    it on in `Mods/Binaries/mod-state.txt`. Or set `PARITY_PROBE_DIR` to a build of it and `run.py` installs it.
-5. `python -m pip install frida` (the headless client needs it), `dotnet build tests/parity/PobHeadless -c Release`,
-   and `sh tests/parity/pob/fetch-support.sh <evryBuild folder>`.
+5. `dotnet build tests/parity/PobHeadless -c Release` and `sh tests/parity/pob/fetch-support.sh <evryBuild folder>`
+   (for `--update-expected` and for the export). `python -m pip install frida` is needed only for `--live`.
 
 ## Run
 
 ```
-python tests/parity/run.py --pob <evryBuild folder> [--build NAME] [--keep-server] [--port-base 21000]
+python tests/parity/run.py [--build NAME] [--pob <evryBuild folder>]
 ```
 
-It builds and starts this checkout's servers on their own ports, opens a headless session client, logs each build's
-character in with the test account, writes its stats with `/parity dump`, and compares. Without `--keep-server` it
-stops this checkout's servers and client at the end (`live.ps1 -Stop` only stops this checkout's own).
+Offline (the default): with `--pob`, each build's character is first exported into the test database (evryBuild's
+exporter; this stops this checkout's servers, as the database is restored). Then one `dotnet run ... -- character-stats`
+computes every character's final stats and the comparison runs against `expected/`. Without `--pob` the database is used
+as it is. A normal run does not need Path of Building.
+
+```
+python tests/parity/run.py --update-expected --pob <evryBuild folder> [--build NAME]
+```
+
+regenerates `expected/<build>.json` (PobHeadless's phase 1 numbers) for all builds or the named ones. Run it when a build
+file or Path of Building changes, and commit the result.
+
+```
+python tests/parity/run.py --live --pob <evryBuild folder> [--build NAME] [--keep-server] [--port-base 21000]
+```
+
+The live stage (the first way the suite ran): it builds and starts this checkout's servers on their own ports, opens a
+headless session client, logs each build's character in with the test account, writes its stats with `/parity dump`,
+and compares with `expected/`. Without `--keep-server` it stops this checkout's servers and client at the end
+(`live.ps1 -Stop` only stops this checkout's own). Use it to check that the offline stats match a running server.
 
 ## Adding a build
 
 A build is a Path of Building build file in `builds/<name>.xml` whose character exists in the test database under the
 same name (capitalised). `PobHeadless --import-db <copy of characters.db> --character <Name> --save-xml builds/<name>.xml`
-makes one from a character.
+makes one from a character. Then `run.py --update-expected --pob <evryBuild folder> --build <name>` writes its expected
+numbers.
+
+`dotnet run --project src/GameServer.Gateway -- character-stats <Name> [<Name> ...]` prints one JSON line per character
+(its final stats by stat id and name, and the derived mana regeneration), for checking one character by hand.
 
 ## Reading a report
 

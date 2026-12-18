@@ -1,11 +1,16 @@
 """Parity run: Path of Building numbers vs LocalExile's character sheet, per build.
 
-python tests/parity/run.py [--build NAME] [--keep-server] [--pob EVRYBUILD_DIR] [--port-base 21000]
+python tests/parity/run.py [--build NAME] [--pob EVRYBUILD_DIR] [--live] [--keep-server] [--port-base 21000]
+python tests/parity/run.py --update-expected --pob EVRYBUILD_DIR [--build NAME]
 
-Stages per build: PobHeadless -> pob json (tests/parity/pob-out or --pob-out); a LocalExile server on its own
-ports with a copied database and the parity-probe mod; a headless session client logs in, plays the character,
-and `/parity dump` writes the probe's stats; compare.py maps them; the report goes to reports/<date>/report.md.
-Exit code 1 when anything mismatches (or a stage fails).
+Offline (default): the builds' characters are exported into the test database (with --pob, evryBuild's exporter; without
+it the database is used as it is), then `character-stats` (the Gateway, no client or network) computes each character's
+final stats, which compare.py maps against the saved Path of Building numbers in expected/<build>.json. No Path of
+Building is needed for a normal run.
+--live: the same comparison, with the stats from a LocalExile server on its own ports, a copied database and the
+parity-probe mod; a headless session client logs in, plays the character, and `/parity dump` writes the probe's stats.
+--update-expected: PobHeadless computes each build's numbers from builds/<name>.xml into expected/<name>.json.
+The compare writes reports/<date>/report.md. Exit code 1 when anything mismatches (or a stage fails).
 """
 import argparse
 import datetime
@@ -23,6 +28,7 @@ REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 import compare  # noqa: E402
 
+EXPECTED = HERE / "expected"
 BUILDS = ["bare-marauder-1", "bare-ranger-1", "bare-witch-1", "bare-duelist-1", "bare-templar-1",
           "bare-shadow-1", "bare-scion-1", "bare-marauder-90", "item-body-armour", "item-ring"]
 PROBE_SRC = Path(os.environ.get("PARITY_PROBE_DIR", ""))  # folder with parity-probe.dll and mod.json
@@ -57,6 +63,45 @@ def pob_stage(name, pob_dir, pob_out):
     return json.loads(out.read_text(encoding="utf-8"))["phase1"]
 
 
+def expected_numbers(name):
+    """Path of Building's phase 1 numbers for a build, from expected/<name>.json (the "_" keys say where they came from)."""
+    path = EXPECTED / f"{name}.json"
+    if not path.exists():
+        raise StageError(f"no expected numbers for {name}: run with --update-expected --pob EVRYBUILD_DIR")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def update_expected(builds, pob_dir, pob_out):
+    """Writes expected/<name>.json from PobHeadless for each build: the phase 1 numbers and where they came from."""
+    EXPECTED.mkdir(parents=True, exist_ok=True)
+    for name in builds:
+        print(f"== expected {name}", flush=True)
+        phase1 = pob_stage(name, pob_dir, pob_out)
+        source = {"_about": "Path of Building phase 1 numbers for builds/" + name + ".xml, from PobHeadless "
+                            "(run.py --update-expected, evryBuild " + datetime.date.today().isoformat() + ").",}
+        (EXPECTED / f"{name}.json").write_text(json.dumps({**source, **phase1}, indent=2) + "\n", encoding="utf-8")
+
+
+def offline_stage(builds):
+    """character-stats (the Gateway, no client) for the builds' characters: {build: dump or StageError}."""
+    names = {character_name(b): b for b in builds}
+    done = run(["dotnet", "run", "--project", str(REPO / "src" / "GameServer.Gateway"), "--", "character-stats",
+                *names], capture_output=True, text=True, check=False, cwd=REPO)
+    dumps = {}
+    for line in done.stdout.splitlines():
+        if line.startswith("{"):
+            dump = json.loads(line)
+            dumps[names[dump["character"]]] = dump
+    results = {}
+    for build in builds:
+        if build in dumps:
+            results[build] = dumps[build]
+        else:
+            reason = (done.stderr.strip().splitlines() or ["no output"])[-1]
+            results[build] = StageError(f"character-stats: {reason}")
+    return results
+
+
 def export_stage(name, pob_dir, data_dir, db):
     """Creates the build's character in the test database: evryBuild's exporter, preview then export.
 
@@ -85,7 +130,8 @@ def export_stage(name, pob_dir, data_dir, db):
 
 def export_builds(builds, pob_dir, server):
     """Stops this checkout's servers, restores the base database and exports every build into it."""
-    server.stop()
+    if server is not None:
+        server.stop()
     data = REPO / "data"
     base = data / "characters.base.db"
     if not base.exists():  # the current database (with the test account) is the base
@@ -238,38 +284,63 @@ def write_report(results, out_dir, exports=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="append", choices=BUILDS)
-    ap.add_argument("--keep-server", action="store_true")
-    ap.add_argument("--pob", required=True, help="evryBuild folder (lua51.dll, LocalExile/evryBuild.Export.exe)")
+    ap.add_argument("--live", action="store_true", help="the stats from a running LocalExile server (see README.md)")
+    ap.add_argument("--keep-server", action="store_true", help="with --live: leave the server running")
+    ap.add_argument("--update-expected", action="store_true", help="regenerate expected/<build>.json with PobHeadless")
+    ap.add_argument("--pob", help="evryBuild folder (lua51.dll, LocalExile/evryBuild.Export.exe): exports the builds "
+                                  "into the test database, and with --update-expected computes the numbers")
     ap.add_argument("--pob-out", default=str(HERE / "pob-out"))
     ap.add_argument("--port-base", type=int, default=21000)
     args = ap.parse_args()
     builds = args.build or BUILDS
     pob_out = Path(args.pob_out)
     pob_out.mkdir(parents=True, exist_ok=True)
+    if args.update_expected:
+        if not args.pob:
+            ap.error("--update-expected needs --pob EVRYBUILD_DIR")
+        update_expected(builds, Path(args.pob), pob_out)
+        print(f"expected numbers written to {EXPECTED}", flush=True)
+        return 0
     today = datetime.date.today().isoformat()
     results = {}
-    server = Server(args.port_base)
+    server = Server(args.port_base) if args.live else None
+    exports = {}
+    if args.pob:
+        exports = export_builds(builds, Path(args.pob), server)
+    mapping = json.loads((HERE / "mapping.json").read_text(encoding="utf-8"))
     started = False
-    exports = export_builds(builds, Path(args.pob), server)
     try:
+        if args.live:
+            dumps = {}
+            for name in builds:
+                if exports.get(name, (None, None))[1]:
+                    continue
+                print(f"== {name}", flush=True)
+                try:
+                    if not started:
+                        server.start()
+                        started = True
+                    try:
+                        dumps[name] = server_stage(name, server)
+                    except StageError as first:  # the headless client sometimes drops right after arriving
+                        print(f"  retrying {name}: {first}", flush=True)
+                        server.open_client(fresh=True)
+                        dumps[name] = server_stage(name, server)
+                except (StageError, subprocess.CalledProcessError) as e:
+                    dumps[name] = e
+        else:
+            dumps = offline_stage([b for b in builds if not exports.get(b, (None, None))[1]])
         for name in builds:
             print(f"== {name}", flush=True)
-            if exports[name][1]:
+            if exports.get(name, (None, None))[1]:
                 results[name] = ([], "export: " + exports[name][1])
                 continue
             try:
-                pob = pob_stage(name, Path(args.pob), pob_out)
-                if not started:
-                    server.start()
-                    started = True
-                try:
-                    dump = server_stage(name, server)
-                except StageError as first:  # the headless client sometimes drops right after arriving
-                    print(f"  retrying {name}: {first}", flush=True)
-                    server.open_client(fresh=True)
-                    dump = server_stage(name, server)
-                mapping = json.loads((HERE / "mapping.json").read_text(encoding="utf-8"))
-                results[name] = (compare.compare_build(pob, dump, mapping), None)
+                expected = expected_numbers(name)
+                dump = dumps[name]
+                if isinstance(dump, Exception):
+                    raise dump
+                results[name] = (compare.compare_build(expected, dump, mapping), None)
             except (StageError, subprocess.CalledProcessError) as e:
                 results[name] = ([], str(e))
     finally:
