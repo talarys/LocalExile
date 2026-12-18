@@ -94,3 +94,8 @@ desktop.ini
 /scripts/re/levelgen/loads-latest.json
 
 *.iml
+
+# Headless support files fetched from LocalExile/evryBuild (tests/parity/pob/fetch-support.sh)
+tests/parity/pob/support/
+tests/parity/PobHeadless/bin/
+tests/parity/PobHeadless/obj/
