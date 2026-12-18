@@ -3,7 +3,7 @@
 # They are not part of the evryBuild install folder, so they are not committed (see .gitignore).
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-pob=${1:-/c/Users/talarys/Downloads/evryBuild}
+pob=${1:?usage: fetch-support.sh <evryBuild folder>}
 rev=$(sed -n 's/.*"sourceRevision": *"\([0-9a-f]*\)".*/\1/p' "$pob/evryBuild-package.json")
 mkdir -p "$here/support"
 for f in HeadlessWrapper.lua _SimpleGraphic.def.lua; do

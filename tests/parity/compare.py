@@ -17,6 +17,13 @@ TRANSFORMS = {
 }
 
 
+def regeneration(entry, values):
+    """Per second: (flat per minute + percent of the pool per minute) / 60, scaled by the increases."""
+    flat = values.get(entry["flat"], 0)
+    pct = values.get(entry["percent"], 0) * values.get(entry["pool"], 0) / 100
+    return (flat + pct) / 60 * (1 + values.get(entry["increased"], 0) / 100)
+
+
 def server_values(dump):
     """Stat name -> value from a probe dump ({stats: [{id, name, value}]})."""
     return {s["name"]: s["value"] for s in dump.get("stats", [])}
@@ -42,8 +49,10 @@ def compare_build(pob_numbers, dump, mapping):
         if stat is None or stat not in values:
             rows.append({"key": key, "status": "missing", "pob": pob, "server": None, "diff": None, "stat": stat})
             continue
-        transform = TRANSFORMS[entry.get("transform", "identity")]
-        server = transform(values[stat])
+        if entry.get("transform") == "regeneration":
+            server = regeneration(entry, values)
+        else:
+            server = TRANSFORMS[entry.get("transform", "identity")](values[stat])
         status = "match" if within_tolerance(pob, server) else "mismatch"
         rows.append({"key": key, "status": status, "pob": pob, "server": server,
                      "diff": server - pob, "stat": stat})

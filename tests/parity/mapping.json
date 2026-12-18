@@ -1,26 +1,85 @@
 {
-  "_about": "Path of Building phase 1 key -> server stat name (the names of the server's final stats, Stat.g.cs). stat null = no server stat (reported as missing). transform: identity | pct_to_multiplier (1 + v/100) | per_minute_to_second (v/60). Stat names marked unverified are guesses until the probe dump confirms them.",
-  "Str": {"stat": "strength"},
-  "Dex": {"stat": "dexterity"},
-  "Int": {"stat": "intelligence"},
-  "Life": {"stat": "maximum_life"},
-  "Mana": {"stat": "maximum_mana"},
-  "EnergyShield": {"stat": "maximum_energy_shield"},
-  "LifeUnreserved": {"stat": null, "note": "derived in PoB from life minus reservations; no server stat"},
-  "ManaUnreserved": {"stat": null, "note": "derived in PoB from mana minus reservations; no server stat"},
-  "FireResist": {"stat": "fire_damage_resistance_%"},
-  "ColdResist": {"stat": "cold_damage_resistance_%"},
-  "LightningResist": {"stat": "lightning_damage_resistance_%"},
-  "ChaosResist": {"stat": "chaos_damage_resistance_%"},
-  "Armour": {"stat": "armour", "note": "unverified"},
-  "Evasion": {"stat": "evasion_rating"},
-  "BlockChance": {"stat": "maximum_block_%", "note": "unverified: PoB reports the effective block chance"},
-  "SpellBlockChance": {"stat": "spell_block_%"},
-  "SpellSuppressionChance": {"stat": "spell_suppression_chance_%", "note": "unverified"},
-  "MovementSpeedMod": {"stat": "movement_velocity_+%", "transform": "pct_to_multiplier"},
-  "LifeRegenRecovery": {"stat": "base_life_regeneration_rate_per_minute", "transform": "per_minute_to_second", "note": "unverified: base only, PoB value includes increases"},
-  "ManaRegenRecovery": {"stat": "base_mana_regeneration_rate_per_minute", "transform": "per_minute_to_second", "note": "unverified: base only, PoB value includes increases"},
-  "EnduranceChargesMax": {"stat": "max_endurance_charges"},
-  "FrenzyChargesMax": {"stat": "max_frenzy_charges"},
-  "PowerChargesMax": {"stat": "max_power_charges"}
+  "_about": "Path of Building phase 1 key -> server stat name (names from the parity-probe dump). stat null = no server stat (reported as missing). transform: identity | pct_to_multiplier (1 + v/100) | per_minute_to_second (v/60) | regeneration (flat, percent of pool, increased).",
+  "Str": {
+    "stat": "strength"
+  },
+  "Dex": {
+    "stat": "dexterity"
+  },
+  "Int": {
+    "stat": "intelligence"
+  },
+  "Life": {
+    "stat": "maximum_life"
+  },
+  "Mana": {
+    "stat": "maximum_mana"
+  },
+  "EnergyShield": {
+    "stat": "maximum_energy_shield"
+  },
+  "LifeUnreserved": {
+    "stat": null,
+    "note": "derived in PoB from life minus reservations; no server stat"
+  },
+  "ManaUnreserved": {
+    "stat": null,
+    "note": "derived in PoB from mana minus reservations; no server stat"
+  },
+  "FireResist": {
+    "stat": "fire_damage_resistance_%"
+  },
+  "ColdResist": {
+    "stat": "cold_damage_resistance_%"
+  },
+  "LightningResist": {
+    "stat": "lightning_damage_resistance_%"
+  },
+  "ChaosResist": {
+    "stat": "chaos_damage_resistance_%"
+  },
+  "Armour": {
+    "stat": "physical_damage_reduction_rating"
+  },
+  "Evasion": {
+    "stat": "evasion_rating"
+  },
+  "BlockChance": {
+    "stat": "attack_block_%"
+  },
+  "SpellBlockChance": {
+    "stat": "spell_block_%"
+  },
+  "SpellSuppressionChance": {
+    "stat": "spell_suppression_chance_%"
+  },
+  "MovementSpeedMod": {
+    "stat": "movement_velocity_+%",
+    "transform": "pct_to_multiplier"
+  },
+  "LifeRegenRecovery": {
+    "stat": "maximum_life",
+    "transform": "regeneration",
+    "flat": "base_life_regeneration_rate_per_minute",
+    "percent": "life_regeneration_rate_per_minute_%",
+    "pool": "maximum_life",
+    "increased": "life_regeneration_rate_+%"
+  },
+  "ManaRegenRecovery": {
+    "stat": "maximum_mana",
+    "transform": "regeneration",
+    "flat": "base_mana_regeneration_rate_per_minute",
+    "percent": "mana_regeneration_rate_per_minute_%",
+    "pool": "maximum_mana",
+    "increased": "mana_regeneration_rate_+%"
+  },
+  "EnduranceChargesMax": {
+    "stat": "virtual_maximum_endurance_charges"
+  },
+  "FrenzyChargesMax": {
+    "stat": "virtual_maximum_frenzy_charges"
+  },
+  "PowerChargesMax": {
+    "stat": "virtual_maximum_power_charges"
+  }
 }

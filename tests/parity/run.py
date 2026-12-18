@@ -32,8 +32,10 @@ class StageError(RuntimeError):
 
 
 def run(args, **kw):
-    print("  $ " + " ".join(map(str, args)), flush=True)
-    return subprocess.run(args, check=True, **kw)
+    if "game:status" not in args:
+        print("  $ " + " ".join(map(str, args)), flush=True)
+    kw.setdefault("check", True)
+    return subprocess.run(args, **kw)
 
 
 def pob_stage(name, pob_dir, pob_out):
@@ -44,8 +46,9 @@ def pob_stage(name, pob_dir, pob_out):
 
 
 def preflight():
-    """The live stage needs the clone's own game client and login keys (see the report)."""
-    missing = [p for p in ["Client/Game.patched.exe", "data/login-keys.json", "data/instance-secret.bin"]
+    """The live stage runs in a prepared test checkout (README.md, "Setup")."""
+    missing = [p for p in ["Client/Game.patched.exe", "data/login-keys.json", "data/instance-secret.bin",
+                           "data/characters.db", "data/parity-test-password.txt"]
                if not (REPO / p).exists()]
     if missing:
         raise StageError("live stage needs " + ", ".join(missing) + " in this checkout "
@@ -55,24 +58,48 @@ def preflight():
 class Server:
     """A LocalExile stack on its own ports, started with live.ps1 and stopped by pid at the end."""
 
-    def __init__(self, port_base, db_dir):
+    def __init__(self, port_base):
         self.port_base = port_base
-        self.db_dir = db_dir
 
     def start(self):
         preflight()
         probe = REPO / "Mods" / "Binaries" / "parity-probe"
-        probe.mkdir(parents=True, exist_ok=True)
-        for f in PROBE_SRC.iterdir():
-            shutil.copy2(f, probe / f.name)
-        env = dict(os.environ, Game_CHARACTERS_DB=str(self.db_dir / "characters.db"),
-                   Game_AUTH_DB=str(self.db_dir / "auth.db"), Game_CLIENT_DB=str(self.db_dir / "client.db"))
-        run(["pwsh", "-NoProfile", "-File", str(REPO / "scripts/dev/live.ps1"), "-PortBase",
-             str(self.port_base), "-NoClient"], env=env)
+        if os.environ.get("PARITY_PROBE_DIR"):  # a fresh build of the probe to install
+            probe.mkdir(parents=True, exist_ok=True)
+            for f in PROBE_SRC.iterdir():
+                shutil.copy2(f, probe / f.name)
+        if not (probe / "parity-probe.dll").exists():
+            raise StageError(f"the parity-probe mod is not installed in {probe} (set PARITY_PROBE_DIR)")
+        state = REPO / "Mods" / "Binaries" / "mod-state.txt"
+        if "parity-probe on" not in (state.read_text(encoding="utf-8") if state.exists() else ""):
+            with state.open("a", encoding="utf-8") as f:
+                f.write("parity-probe on\n")
+        run([*self.live, "-PortBase", str(self.port_base), "-NoClient", "-NoExtract"])
+        self.open_client()
 
-    def control(self, *args):
-        return run(["pwsh", "-NoProfile", "-File", str(REPO / "scripts/dev/control.ps1"), *args,
-                    "-Session", "parity"], capture_output=True, text=True).stdout
+    live = ["pwsh", "-NoProfile", "-File", str(REPO / "scripts/dev/live.ps1")]
+
+    def open_client(self):
+        for attempt in range(3):  # right after the client exits its old record can still refuse a new start
+            if run([*self.live, "-ClientOnly", "-Session", "parity", "-Nullifier"], check=False).returncode == 0:
+                return
+            time.sleep(10)
+        raise StageError("the headless client did not start (logs/nullifier-parity.log)")
+
+    def control(self, *args, stdin=None):
+        out = run(["pwsh", "-NoProfile", "-File", str(REPO / "scripts/dev/control.ps1"), *args,
+                   "-Session", "parity"], capture_output=True, text=True, input=stdin, check=False).stdout
+        return json.loads(out.strip().splitlines()[-1]) if out.strip() else {"ok": False, "error": "no reply"}
+
+    def status(self):
+        return self.control("game:status").get("result") or {}
+
+    def wait(self, what, ok, seconds=180):
+        deadline = time.time() + seconds
+        while not ok(self.status()):
+            if time.time() > deadline:
+                raise StageError(f"timed out waiting for {what}")
+            time.sleep(3)
 
     def stop(self):
         run(["pwsh", "-NoProfile", "-File", str(REPO / "scripts/dev/live.ps1"), "-PortBase",
@@ -81,19 +108,25 @@ class Server:
 
 def server_stage(name, server):
     """Logs one character in with a session client, dumps the probe, logs out."""
-    server.control("game:open")
-    server.control("login:offline", "-PasswordStdin")
-    server.control(f"character:play:{name}")
-    deadline = time.time() + 180
-    while "town" not in server.control("game:status").lower():
-        if time.time() > deadline:
-            raise StageError(f"{name} did not reach town")
-        time.sleep(5)
-    server.control("command", f"/parity dump parity/{name}.json")
+    character = name.capitalize()
     dump = REPO / "Mods" / "Binaries" / "parity-probe" / "parity" / f"{name}.json"
-    if not dump.exists():
-        raise StageError(f"no probe dump at {dump}")
+    dump.unlink(missing_ok=True)
+    if not server.status().get("running"):  # the headless client sometimes exits after a logout
+        server.open_client()
+    server.wait("the login screen", lambda s: s.get("screen") in ("login", "characters"), 120)
+    if server.status().get("screen") == "login":
+        password = (REPO / "data" / "parity-test-password.txt").read_text(encoding="utf-8").strip()
+        server.control("login:parity", "-PasswordStdin", stdin=password)
+        server.wait("the character list", lambda s: s.get("screen") == "characters", 60)
+    reply = server.control(f"character:play:{character}")
+    if not reply.get("ok"):
+        raise StageError(f"play {character}: {reply.get('error')}")
+    server.wait(f"{character} in an area", lambda s: s.get("character") == character and s.get("area"))
+    time.sleep(5)  # the first stat publications after arrival
+    reply = server.control("chat", f"/parity dump parity/{name}.json")
     server.control("logout")
+    if not dump.exists():
+        raise StageError(f"no probe dump at {dump}: {reply}")
     return json.loads(dump.read_text(encoding="utf-8"))
 
 
@@ -124,7 +157,6 @@ def main():
     ap.add_argument("--keep-server", action="store_true")
     ap.add_argument("--pob", required=True, help="evryBuild folder (lua51.dll, LocalExile/evryBuild.Export.exe)")
     ap.add_argument("--pob-out", default=str(HERE / "pob-out"))
-    ap.add_argument("--db-dir", default=str(REPO.parent / "db-copy"), help="copied save databases (test copy only)")
     ap.add_argument("--port-base", type=int, default=21000)
     args = ap.parse_args()
     builds = args.build or BUILDS
@@ -132,7 +164,7 @@ def main():
     pob_out.mkdir(parents=True, exist_ok=True)
     today = datetime.date.today().isoformat()
     results = {}
-    server = Server(args.port_base, Path(args.db_dir))
+    server = Server(args.port_base)
     started = False
     try:
         for name in builds:
