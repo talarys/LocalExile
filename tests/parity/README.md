@@ -17,6 +17,17 @@ the report's second table per build compares the average taken per landed hit (w
 (within 3 standard errors of the chance). Suppression is not measured: a monster's melee hit is never suppressed (Path of
 Building's spell suppression chance is in the `defence` section for reference only). The live stage does not run it.
 
+Phase 2b compares damage dealt (offline only, builds with a main skill): the build's character uses its main skill (its
+first active gem skill) 1000 times on the game's Target Dummy (level 1, no resistances, armour or evasion, unable to die)
+through the game's skill-use entry (`hit-dealt`: `OnUseObject`, the C→S 0x24 handler), in fast-forward area frames.
+Path of Building's `offence` section is the same skill against the same plain enemy (`dump.lua` sets the enemy to no
+boss with no defences). The report's third table compares the average hit, critical strikes weighted in, and each damage
+type of it (within 3 standard errors of the server's per-hit sample), the critical strike and hit shares (within 3
+standard errors of the chances) and uses per second (within 1%). An attack's uses per second come from the game, which
+refuses a use before the attack time has passed; a spell's do not: the game accepts each cast as it comes and leaves the
+cast time to the client, so the run casts again once the last cast has hit and the speed row reads `missing` ("paced by
+the client").
+
 ## Setup (once)
 
 The offline suite needs only this checkout's built Gateway and its test database. For the live stage, and for
@@ -49,7 +60,8 @@ exporter; this stops this checkout's servers, as the database is restored). The 
 gems as the character's active auras (the exporter writes none). Then one `dotnet run ... -- character-stats --area
 <area>` computes every character's final stats in the combat area (`run.py --area`, default `1_1_2`; `--area` of
 character-stats takes a WorldAreas id or name, and without it a character stands in Lioneye's Watch, a town), then one
-`hit-taken --area <area> --n 1000` for the damage-taken table, and the comparison runs against `expected/`. Without `--pob` the database is used as it is. A normal run does not need Path of
+`hit-taken --area <area> --n 1000` for the damage-taken table, one `hit-dealt --area <area> --n 1000` for the builds whose
+expected offence section has a main skill, and the comparison runs against `expected/`. Without `--pob` the database is used as it is. A normal run does not need Path of
 Building.
 
 Requirements: each expected file has `requirements` (Path of Building's ReqStr/ReqDex/ReqInt: the highest Str, Dex and Int
@@ -86,17 +98,38 @@ character: for each damage type, the hits, the evaded and blocked counts, and th
 standard hit is 1000 damage of the type, as `run.py` and `dump.lua` set it up, and the monster is a plain level 1 Zombie
 Rhoa with no critical strikes).
 
+`dotnet run --project src/GameServer.Gateway -- hit-dealt [--area <id>] [--n N] [--seed S] <Name> [<Name> ...]` prints one JSON line per
+character: the skill, its uses, hits and critical strikes, the average hit (and its standard deviation, minimum, maximum
+and split by damage type), who paced it (`game` for an attack, `client` for a spell), uses per second (attacks only), and
+the game and wall-clock time taken.
+
 `dotnet run --project src/GameServer.Gateway -- character-stats [--area <id>] <Name> [<Name> ...]` prints one JSON line per character
 (its final stats by stat id and name, and the derived mana regeneration), for checking one character by hand.
 
-### Offline players (how hit-taken runs with no client)
+`PARITY_LOG=1` keeps the server's log (on standard error) while hit-taken or hit-dealt runs: where a skill use was
+refused or cancelled shows there.
+
+### Offline players (how the commands run with no client)
 
 A player with no connection is legitimate for the offline commands (`Connection.Offline`: no ciphers, nothing is written).
-`Program.Offline.cs` opens the offline world and makes the player (`OfflinePlayerOf`, in its own instance, with seeded rolls
-for hit-taken); `Modules/Core/Game/HitTaken.cs` runs the monster hits through `CommitMonsterHitLocked` and loads the monster
-catalog (`EnsureMonsterCatalog`; the Gateway loads it only for `/spawn_mob`). The send paths drop what an offline player is
-sent in three places, each on `Connection.Offline`: `SendRecordsAsync` and `SendSingleWorldRecord` (`Program.WorldOutput.cs`)
-and `SendWorldCreate` (`WorldRecords.cs`).
+`Program.Offline.cs` opens the offline world and makes the player (`OfflinePlayerOf`, in its own instance, with seeded
+rolls). It is not a lockstep client: the server walks it up and swings for it, as for a predictive client.
+
+- character-stats and hit-taken run with no frames: the send paths drop what the player is sent (`SendRecordsAsync`,
+  `SendSingleWorldRecord` in `Program.WorldOutput.cs`, `SendWorldCreate` in `WorldRecords.cs`). `Modules/Core/Game/HitTaken.cs`
+  runs the monster hits through `CommitMonsterHitLocked` and loads the monster catalog (`EnsureMonsterCatalog`; the Gateway
+  loads it only for `/spawn_mob`).
+- hit-dealt attaches the player to its area's frames (`AreaFrames.AttachOffline`): its world frames begin as a joining
+  client's do, and the frames run in fast-forward (`AreaFrames.FastForward`: no wait for the frame boundary, so the area time
+  steps one frame per frame with no wall-clock wait). What it is sent goes through as anyone's, and `EndWorldFrame` writes
+  nothing. `Modules/Core/Game/HitDealt.cs` spawns the dummy and uses the skill.
+
+### Known export issues
+
+evryBuild's exporter saves some implicits as another modifier with the same stat: a Paua Amulet's mana regeneration as
+`HellscapeUpsideManaRegeneration2` (which the server does not count), an Iron Ring's added physical damage as
+`AddedPhysicalDamageImplicitQuiver1`. Check the saved item mods (`items` and `item_mods` of the test database) when an
+item's numbers differ.
 
 ## Reading a report
 

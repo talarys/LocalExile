@@ -38,7 +38,8 @@ AURA_SKILLS = {"Determination", "Grace", "Haste", "Hatred", "Anger", "Wrath", "C
 BUILDS = ["bare-marauder-1", "bare-ranger-1", "bare-witch-1", "bare-duelist-1", "bare-templar-1",
           "bare-shadow-1", "bare-scion-1", "bare-marauder-90", "item-body-armour", "item-ring",
           "passive-life", "passive-armour-resists", "mastery-life-no-body-life", "mastery-life-body-life",
-          "aura-determination", "mastery-reservation", "item-shield-block", "item-boots-speed", "item-body-evasion"]
+          "aura-determination", "mastery-reservation", "item-shield-block", "item-boots-speed", "item-body-evasion",
+          "attack-plain", "attack-flat-added", "attack-crit", "spell-plain"]
 PROBE_SRC = Path(os.environ.get("PARITY_PROBE_DIR", ""))  # folder with parity-probe.dll and mod.json
 POB_EXE = HERE / "PobHeadless" / "bin" / "Release" / "net10.0" / "PobHeadless.exe"
 ACCOUNT = "parity"
@@ -81,6 +82,7 @@ def expected_numbers(name):
 
 
 HIT_TAKEN_HITS = 1000  # standard monster hits per damage type in hit-taken (the same size as the defence section's)
+HIT_DEALT_USES = 1000  # uses of the main skill on the plain target in hit-dealt
 
 
 def update_expected(builds, pob_dir, pob_out):
@@ -92,7 +94,8 @@ def update_expected(builds, pob_dir, pob_out):
         source = {"_about": "Path of Building phase 1 numbers for builds/" + name + ".xml, from PobHeadless "
                             "(run.py --update-expected, evryBuild " + datetime.date.today().isoformat() + ").",}
         (EXPECTED / f"{name}.json").write_text(json.dumps({**source, "requirements": dump["requirements"],
-                                                           **dump["phase1"], "defence": dump["defence"]},
+                                                           **dump["phase1"], "defence": dump["defence"],
+                                                           "offence": dump["offence"]},
                                                           indent=2) + "\n", encoding="utf-8")
 
 
@@ -105,6 +108,25 @@ def hit_taken_stage(builds, area):
     """hit-taken (the Gateway, no client): each build's character takes HIT_TAKEN_HITS plain monster hits per damage type in
     the area, through the game's hit code. {build: dump or StageError}."""
     return gateway_stage("hit-taken", builds, ["--area", area, "--n", str(HIT_TAKEN_HITS)])
+
+
+def hit_dealt_stage(builds, area):
+    """hit-dealt (the Gateway, no client): each build's character uses its main skill HIT_DEALT_USES times on the plain
+    target in the area, through the game's skill-use entry in fast-forward frames. {build: dump or StageError}."""
+    return gateway_stage("hit-dealt", builds, ["--area", area, "--n", str(HIT_DEALT_USES)]) if builds else {}
+
+
+def has_main_skill(name):
+    """Whether the build has an enabled active skill gem that is not an aura (with none, Path of Building's main skill is
+    its default attack, which the server's run does not use) and Path of Building found a hit for it."""
+    root = ET.fromstring((HERE / "builds" / f"{name}.xml").read_text(encoding="utf-8"))
+    if not any(g.get("enabled") == "true" and g.get("skillId") not in AURA_SKILLS for g in root.iter("Gem")):
+        return False
+    try:
+        offence = expected_numbers(name).get("offence") or {}
+    except StageError:
+        return False
+    return bool(offence.get("skill")) and offence.get("averageHit", 0) > 0
 
 
 def gateway_stage(command, builds, options):
@@ -179,6 +201,7 @@ def export_builds(builds, pob_dir, server):
     if not base.exists():  # the current database (with the test account) is the base
         snapshot(data / "characters.db", base)
     snapshot(base, data / "characters.db")
+    park_other_characters(data / "characters.db", builds)
     findings = {}
     for name in builds:
         print(f"== export {name}", flush=True)
@@ -187,6 +210,18 @@ def export_builds(builds, pob_dir, server):
         except (StageError, subprocess.CalledProcessError) as e:
             findings[name] = (None, str(e))
     return findings
+
+
+PARKED_ACCOUNT = "00000000-0000-0000-0000-000000000000"  # no account: where characters that are not builds wait
+
+
+def park_other_characters(db, builds):
+    """Moves the test database's characters that are not suite builds off every account (an account holds at most 24
+    characters, and the copied base brings the copied account's own). Only the working copy changes; the base keeps them."""
+    names = [character_name(b) for b in BUILDS]
+    with sqlite3.connect(db) as conn:
+        conn.execute(f"UPDATE account_characters SET account_id = ? WHERE name NOT IN ({','.join('?' * len(names))})",
+                     [PARKED_ACCOUNT, *names])
 
 
 def snapshot(src, dst):
@@ -303,13 +338,15 @@ def count_text(rows):
     return ", ".join(f"{v} {k}" for k, v in counts.items())
 
 
-def write_report(results, out_dir, exports=None, damage=None):
-    """results: {build: (phase 1 rows, error)}; damage: {build: (damage-taken rows, error)} (offline runs only)."""
+def write_report(results, out_dir, exports=None, damage=None, dealt=None):
+    """results: {build: (phase 1 rows, error)}; damage: {build: (damage-taken rows, error)}; dealt: {build: (damage-dealt
+    rows, error)} (offline runs only; a build with no main skill has none)."""
     out_dir.mkdir(parents=True, exist_ok=True)
     lines = [f"# Parity report {out_dir.name}", ""]
     summary = []
     exports = exports or {}
     damage = damage or {}
+    dealt = dealt or {}
     bad = False
     for name, (rows, error) in results.items():
         lines += [f"## {name}", ""]
@@ -319,7 +356,7 @@ def write_report(results, out_dir, exports=None, damage=None):
         if error:
             invalid = error.startswith("invalid:")
             lines += [(f"Not compared: {error}" if invalid else f"Stage failed: {error}"), ""]
-            summary.append((name, "invalid" if invalid else "failed", "-"))
+            summary.append((name, "invalid" if invalid else "failed", "-", "-"))
             bad = True
             continue
         lines += [compare.render_table(rows), ""]
@@ -330,11 +367,22 @@ def write_report(results, out_dir, exports=None, damage=None):
         else:
             lines += ["### Damage taken", "", compare.render_table(damage_rows, sample=True), ""]
             damage_text = count_text(damage_rows)
-        summary.append((name, count_text(rows), damage_text))
-        bad = bad or any(r["status"] == "mismatch" for r in rows) or any(r["status"] == "mismatch" for r in damage.get(name, ([], None))[0])
-    lines += ["## Summary", "", "| build | numbers | damage taken |", "|---|---|---|"]
-    for name, counts, damage_text in summary:
-        lines.append(f"| {name} | {counts} | {damage_text} |")
+        dealt_text = "-"
+        if name in dealt:
+            dealt_rows, dealt_error = dealt[name]
+            if dealt_error:
+                lines += ["### Damage dealt", "", f"Not compared: {dealt_error}", ""]
+                dealt_text = "not compared"
+            else:
+                lines += ["### Damage dealt", "", compare.render_table(dealt_rows, sample=True), ""]
+                dealt_text = count_text(dealt_rows)
+        summary.append((name, count_text(rows), damage_text, dealt_text))
+        bad = bad or any(r["status"] == "mismatch" for r in rows) \
+            or any(r["status"] == "mismatch" for r in damage.get(name, ([], None))[0]) \
+            or any(r["status"] == "mismatch" for r in dealt.get(name, ([], None))[0])
+    lines += ["## Summary", "", "| build | numbers | damage taken | damage dealt |", "|---|---|---|---|"]
+    for name, counts, damage_text, dealt_text in summary:
+        lines.append(f"| {name} | {counts} | {damage_text} | {dealt_text} |")
     (out_dir / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return summary, bad
 
@@ -363,6 +411,7 @@ def main():
     today = datetime.date.today().isoformat()
     results = {}
     damage = {}
+    dealt = {}
     server = Server(args.port_base) if args.live else None
     exports = {}
     if args.pob:
@@ -389,10 +438,12 @@ def main():
                 except (StageError, subprocess.CalledProcessError) as e:
                     dumps[name] = e
             taken_dumps = {}
+            dealt_dumps = {}
         else:
             offline = [b for b in builds if not exports.get(b, (None, None))[1]]
             dumps = offline_stage(offline, args.area)
             taken_dumps = hit_taken_stage(offline, args.area)
+            dealt_dumps = hit_dealt_stage([b for b in offline if has_main_skill(b)], args.area)
         for name in builds:
             print(f"== {name}", flush=True)
             if exports.get(name, (None, None))[1]:
@@ -414,12 +465,18 @@ def main():
                         damage[name] = ([], str(taken))
                     else:
                         damage[name] = (compare.compare_damage(expected.get("defence"), taken), None)
+                if name in dealt_dumps:
+                    hit = dealt_dumps[name]
+                    if isinstance(hit, Exception):
+                        dealt[name] = ([], str(hit))
+                    else:
+                        dealt[name] = (compare.compare_dealt(expected.get("offence"), hit), None)
             except (StageError, subprocess.CalledProcessError) as e:
                 results[name] = ([], str(e))
     finally:
         if started and not args.keep_server:
             server.stop()
-    summary, bad = write_report(results, HERE / "reports" / today, exports, damage)
+    summary, bad = write_report(results, HERE / "reports" / today, exports, damage, dealt)
     print((HERE / "reports" / today / "report.md").read_text(encoding="utf-8"))
     return 1 if bad else 0
 

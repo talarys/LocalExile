@@ -1,0 +1,72 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/attack-crit.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "requirements": {
+    "Str": 12,
+    "Dex": 6,
+    "Int": 0
+  },
+  "Str": 57,
+  "Dex": 14,
+  "Int": 14,
+  "Life": 306,
+  "Mana": 161,
+  "EnergyShield": 0,
+  "LifeUnreserved": 306,
+  "ManaUnreserved": 161,
+  "FireResist": 0,
+  "ColdResist": 0,
+  "LightningResist": 0,
+  "ChaosResist": 0,
+  "FireResistTotal": 0,
+  "ColdResistTotal": 0,
+  "LightningResistTotal": 0,
+  "ChaosResistTotal": 0,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 15,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1,
+  "EffectiveMovementSpeedMod": 1,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 2.8,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "spellSuppressionChance": 0,
+    "enemyLevel": 1,
+    "takenHit": {
+      "Cold": 1000,
+      "Chaos": 1000,
+      "Physical": 1000,
+      "Lightning": 1000,
+      "Fire": 1000
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
+    "blockChance": 0
+  },
+  "offence": {
+    "hitChance": 100,
+    "hitByType": {
+      "Cold": 0,
+      "Chaos": 0,
+      "Physical": 27.3,
+      "Lightning": 0,
+      "Fire": 0
+    },
+    "averageHit": 28.0644,
+    "averageDamage": 28.0644,
+    "critMultiplier": 1.5,
+    "totalDPS": 35.78211,
+    "skill": "Heavy Strike",
+    "enemyLevel": 1,
+    "speed": 1.275,
+    "critChance": 5.6
+  }
+}

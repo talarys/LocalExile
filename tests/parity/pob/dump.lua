@@ -1,5 +1,5 @@
 -- Loads one Path of Building build XML headless and writes its character sheet numbers to EB_OUT.
--- phase1 holds the stats the parity suite compares; defence the damage the standard enemy hit deals and the avoidance chances; requirements the highest Str/Dex/Int a socketed or equipped item or gem
+-- phase1 holds the stats the parity suite compares; offence the main skill's hit on a plain target; defence the damage the standard enemy hit deals and the avoidance chances; requirements the highest Str/Dex/Int a socketed or equipped item or gem
 -- needs (Path of Building's ReqStr/ReqDex/ReqInt, which the game enforces: an item whose requirement the character does not
 -- meet is disabled); raw holds every number and string in calcsTab.mainOutput.
 local dkjson = require("dkjson")
@@ -26,6 +26,17 @@ local ENEMY_INPUTS = '\t\t\t<Input name="enemyLevel" number="1"/>\n'
 	.. '\t\t\t<Input name="enemyLightningPen" number="0"/>\n'
 	.. '\t\t\t<Input name="enemyChaosPen" number="0"/>\n'
 	.. '\t\t\t<Input name="enemyPhysicalPen" number="0"/>\n'
+	-- The plain target the offence section measures (tests/parity hit-dealt: the game's Target Dummy with no defences). Path of
+	-- Building's default enemy is a pinnacle boss with its resistances: this one is no boss, with none.
+	.. '\t\t\t<Input name="enemyIsBoss" string="None"/>\n'
+	.. '\t\t\t<Input name="enemyPhysicalReduction" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyFireResist" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyColdResist" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyLightningResist" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyChaosResist" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyArmour" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyEvasion" number="0"/>\n'
+	.. '\t\t\t<Input name="enemyBlockChance" number="0"/>\n'
 local injected
 xml, injected = xml:gsub("(\n%s*</ConfigSet>)", "\n" .. ENEMY_INPUTS:gsub("%%", "%%%%") .. "%1", 1)
 assert(injected == 1, "build has no config set to hold the enemy hit")
@@ -71,6 +82,29 @@ local defence = {
 	spellSuppressionChance = output.SpellSuppressionChance or 0,
 }
 
+-- The offence section: the main skill's hit on the plain target (the server's hit-dealt run is compared with it). AverageHit
+-- is the hit with critical strikes weighted in; HitChance and CritChance are percentages; Speed is uses per second.
+local mainSkillName = dkjson.null
+pcall(function() mainSkillName = mode.calcsTab.mainEnv.player.mainSkill.activeEffect.grantedEffect.name end)
+-- An attack keeps its hit per hand (output.MainHand; a dual wielder's off hand is not compared yet), a spell at the top.
+local hand = output.MainHand or output
+local hitByType = {}
+for _, damageType in ipairs(defenceTypes) do
+	hitByType[damageType] = hand[damageType .. "HitAverage"] or 0
+end
+local offence = {
+	skill = mainSkillName,
+	enemyLevel = 1,
+	averageHit = hand.AverageHit or output.AverageHit or 0,
+	averageDamage = output.AverageDamage or 0,
+	hitByType = hitByType,
+	critChance = output.CritChance or 0,
+	critMultiplier = output.CritMultiplier or 0,
+	hitChance = output.HitChance or 0,
+	speed = output.Speed or 0,
+	totalDPS = output.TotalDPS or 0,
+}
+
 local requirements = {
 	Str = output.ReqStr or 0,
 	Dex = output.ReqDex or 0,
@@ -84,5 +118,5 @@ for key, value in pairs(output) do
 end
 
 local out = assert(io.open(EB_OUT, "wb"))
-out:write(dkjson.encode({ build = EB_BUILD_XML, phase1 = phase1, requirements = requirements, defence = defence, raw = raw }, { indent = true, keyorder = phase1Keys }))
+out:write(dkjson.encode({ build = EB_BUILD_XML, phase1 = phase1, requirements = requirements, defence = defence, offence = offence, raw = raw }, { indent = true, keyorder = phase1Keys }))
 out:close()

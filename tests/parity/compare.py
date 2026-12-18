@@ -85,6 +85,7 @@ def compare_build(pob_numbers, dump, mapping):
 DAMAGE_TYPES = ("Physical", "Fire", "Cold", "Lightning", "Chaos")
 DAMAGE_TOLERANCE = 0.01  # relative: the server's hit is deterministic, so this only absorbs rounding
 AVOIDANCE_SIGMAS = 3  # a chance is in tolerance within this many standard errors of the sample's share
+SPEED_TOLERANCE = 0.01  # relative: uses per second from the game time of the run
 
 
 def within_share(share, chance, n):
@@ -131,6 +132,60 @@ def compare_damage(defence, taken):
         rows.append({"key": key, "status": "match" if ok else "mismatch", "pob": round(pob * 100, 2),
                      "server": round(share * 100, 2), "diff": round((share - pob) * 100, 2), "stat": "hit-taken avoidance",
                      "sample": f"{n} hits"})
+    return rows
+
+
+def compare_dealt(offence, dealt):
+    """The main skill's hit on the plain target (Path of Building's offence section) against the server's hit-dealt run.
+
+    Rows: the average hit, critical strikes weighted in, and each damage type the hit has (within AVOIDANCE_SIGMAS standard
+    errors of the server's per-hit sample, at least half a point); the critical strike share of the hits and the hit share
+    of the uses (within AVOIDANCE_SIGMAS standard errors of Path of Building's chances); uses per second (within 1%)."""
+    if offence is None or not offence.get("skill"):
+        return [{"key": "offence", "status": "missing", "pob": None, "server": None, "diff": None, "stat": "offence",
+                 "sample": "no main skill in expected/"}]
+    run = dealt["run"]
+    if "error" in run:
+        return [{"key": "offence", "status": "missing", "pob": offence["skill"], "server": None, "diff": None,
+                 "stat": "hit-dealt", "sample": run["error"]}]
+    rows = []
+    hits, uses = run["hits"], run["uses"]
+    se = run["stdHit"] / math.sqrt(hits) if hits else 0
+    allowed = max(AVOIDANCE_SIGMAS * se, 0.5)
+
+    def hit_row(key, pob, server):
+        ok = hits > 0 and abs(server - pob) <= allowed
+        rows.append({"key": key, "status": "match" if ok else "mismatch", "pob": round(pob, 2), "server": server,
+                     "diff": server - pob, "stat": "hit-dealt", "sample": f"{hits} hits, ±{allowed:.2f}"})
+
+    hit_row("AverageHit", offence["averageHit"], run["avgHit"])
+    by_type = run.get("avgByType") or {}
+    # Path of Building's per-type hit leaves critical strikes out (its AverageHit weighs them in); the server's per-type
+    # averages are of the hits as dealt, so each type gets the same critical factor as the whole hit.
+    non_crit = sum(offence["hitByType"].values())
+    crit_factor = offence["averageHit"] / non_crit if non_crit else 1
+    for damage_type in DAMAGE_TYPES:
+        pob = offence["hitByType"].get(damage_type, 0) * crit_factor
+        server = by_type.get(damage_type, 0)
+        if pob or server:
+            hit_row(f"{damage_type}HitAverage", pob, server)
+    for key, pob, share, n in (
+            ("CritChance", offence["critChance"] / 100, run["crits"] / hits if hits else 0, hits),
+            ("HitChance", offence["hitChance"] / 100, hits / uses if uses else 0, uses)):
+        ok = within_share(share, pob, n) if 0 < pob < 1 else abs(share - pob) < 1e-9
+        rows.append({"key": key, "status": "match" if ok else "mismatch", "pob": round(pob * 100, 2),
+                     "server": round(share * 100, 2), "diff": round((share - pob) * 100, 2), "stat": "hit-dealt",
+                     "sample": f"{n} {'hits' if key == 'CritChance' else 'uses'}"})
+    speed = run.get("usesPerSecond")
+    if speed is None:
+        # The game leaves a spell's cast time to the client (hit-dealt's pacedBy "client"): nothing to compare.
+        rows.append({"key": "Speed", "status": "missing", "pob": round(offence["speed"], 4), "server": None, "diff": None,
+                     "stat": "hit-dealt uses per second", "sample": f"paced by the {run.get('pacedBy', 'client')}"})
+        return rows
+    ok = math.isclose(offence["speed"], speed, rel_tol=SPEED_TOLERANCE)
+    rows.append({"key": "Speed", "status": "match" if ok else "mismatch", "pob": round(offence["speed"], 4),
+                 "server": speed, "diff": speed - offence["speed"], "stat": "hit-dealt uses per second",
+                 "sample": f"{uses} uses"})
     return rows
 
 

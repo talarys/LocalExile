@@ -40,15 +40,33 @@
   "defence": {
     "hitSize": 1000,
     "meleeEvadeChance": 0,
+    "spellSuppressionChance": 0,
+    "blockChance": 0,
+    "enemyLevel": 1,
     "takenHit": {
+      "Chaos": 1000,
       "Lightning": 970,
       "Fire": 790,
-      "Cold": 970,
       "Physical": 990,
-      "Chaos": 1000
+      "Cold": 970
+    }
+  },
+  "offence": {
+    "hitByType": {
+      "Chaos": 0,
+      "Lightning": 0,
+      "Fire": 0,
+      "Physical": 7,
+      "Cold": 0
     },
+    "averageHit": 7,
+    "averageDamage": 7,
+    "hitChance": 100,
+    "totalDPS": 8.4,
+    "speed": 1.2,
+    "critChance": 0,
+    "critMultiplier": 1.5,
     "enemyLevel": 1,
-    "spellSuppressionChance": 0,
-    "blockChance": 0
+    "skill": "Default Attack"
   }
 }

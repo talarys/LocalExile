@@ -1,0 +1,72 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/spell-plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "requirements": {
+    "Str": 0,
+    "Dex": 0,
+    "Int": 17
+  },
+  "Str": 14,
+  "Dex": 14,
+  "Int": 32,
+  "Life": 285,
+  "Mana": 170,
+  "EnergyShield": 21,
+  "LifeUnreserved": 285,
+  "ManaUnreserved": 170,
+  "FireResist": 0,
+  "ColdResist": 0,
+  "LightningResist": 0,
+  "ChaosResist": 0,
+  "FireResistTotal": 0,
+  "ColdResistTotal": 0,
+  "LightningResistTotal": 0,
+  "ChaosResistTotal": 0,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 15,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 0.97,
+  "EffectiveMovementSpeedMod": 0.97,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 3,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "spellSuppressionChance": 0,
+    "hitSize": 1000,
+    "takenHit": {
+      "Fire": 1000,
+      "Cold": 1000,
+      "Physical": 1000,
+      "Chaos": 1000,
+      "Lightning": 1000
+    },
+    "enemyLevel": 1,
+    "meleeEvadeChance": 0,
+    "blockChance": 0
+  },
+  "offence": {
+    "hitByType": {
+      "Fire": 11.5,
+      "Cold": 0,
+      "Physical": 0,
+      "Chaos": 0,
+      "Lightning": 0
+    },
+    "averageHit": 11.7875,
+    "hitChance": 100,
+    "critMultiplier": 1.5,
+    "totalDPS": 15.716666666667,
+    "speed": 1.3333333333333,
+    "critChance": 5,
+    "skill": "Fireball",
+    "averageDamage": 11.7875,
+    "enemyLevel": 1
+  }
+}

@@ -38,17 +38,35 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "spellSuppressionChance": 0,
-    "hitSize": 1000,
     "takenHit": {
       "Lightning": 1000,
       "Fire": 1000,
+      "Chaos": 1000,
       "Cold": 1000,
-      "Physical": 1000,
-      "Chaos": 1000
+      "Physical": 1000
     },
     "enemyLevel": 1,
-    "meleeEvadeChance": 0,
-    "blockChance": 0
+    "spellSuppressionChance": 0,
+    "blockChance": 0,
+    "hitSize": 1000,
+    "meleeEvadeChance": 0
+  },
+  "offence": {
+    "speed": 1.2,
+    "hitByType": {
+      "Lightning": 0,
+      "Fire": 0,
+      "Chaos": 0,
+      "Cold": 0,
+      "Physical": 4
+    },
+    "averageHit": 4,
+    "hitChance": 100,
+    "critMultiplier": 1.5,
+    "totalDPS": 4.8,
+    "critChance": 0,
+    "skill": "Default Attack",
+    "enemyLevel": 1,
+    "averageDamage": 4
   }
 }
