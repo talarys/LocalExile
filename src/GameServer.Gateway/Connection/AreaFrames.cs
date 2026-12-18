@@ -134,6 +134,12 @@ public sealed class AreaFrames
     volatile bool running;
     long driverGeneration;
 
+    /// <summary>Fast-forward (offline commands only: `hit-dealt`): the driver does not wait for a frame boundary. Each frame
+    /// ends at the next boundary at once, so Time advances one frame step per frame and every wait completes after the same
+    /// number of frames it would take on the clock, with no wall-clock wait. Production frames never set it. Set it before
+    /// the first member attaches.</summary>
+    public bool FastForward { get; set; }
+
     /// <summary>Frames stepped so far.</summary>
     public long Frame { get; private set; }
     /// <summary>The time on the area's Clock of the last step's boundary, NaN before the first.</summary>
@@ -596,15 +602,19 @@ public sealed class AreaFrames
                     await Task.Delay(Math.Max(1, Program.FrameMs / 3));
                     continue;
                 }
-                double wait = next - watch.Elapsed.TotalSeconds;
-                if (wait >= 0.001) await Task.Delay((int)(wait * 1000));
-                while (running && watch.IsRunning)
+                // Fast-forward (offline commands only): no wait for the boundary, the frame ends at the boundary it was due.
+                if (!FastForward)
                 {
-                    double remaining = next - watch.Elapsed.TotalSeconds;
-                    if (remaining <= 0 || remaining > 0.001) break;
-                    Thread.Yield();
+                    double wait = next - watch.Elapsed.TotalSeconds;
+                    if (wait >= 0.001) await Task.Delay((int)(wait * 1000));
+                    while (running && watch.IsRunning)
+                    {
+                        double remaining = next - watch.Elapsed.TotalSeconds;
+                        if (remaining <= 0 || remaining > 0.001) break;
+                        Thread.Yield();
+                    }
                 }
-                double now = watch.Elapsed.TotalSeconds;
+                double now = FastForward ? next : watch.Elapsed.TotalSeconds;
                 if (now < next) continue;
                 // Massive stall (> 1 s, e.g. process suspend / debugger pause): resync onto the frame grid instead of spiraling catch-up.
                 if (now - next > frame * 30) next = Math.Floor(now / frame) * frame;
@@ -926,6 +936,21 @@ public sealed class AreaFrames
             count = members.Count;
         }
         return count;
+    }
+
+    /// <summary>An offline player (no connection, Connection.Offline) in fast-forward frames: the area runs with its driver
+    /// and no sockets, as an attached connection's would, so the rules' waits complete in frames (see FastForward).</summary>
+    public void AttachOffline(Player player)
+    {
+        FastForward = true;
+        // As Join does for a client: its world frames begin (its output takes records), then it is a framed member.
+        double first = Program.BeginWorldFrames(player, Program.FrameMs / 1000d).GetAwaiter().GetResult();
+        World(player);
+        lock (gate)
+        {
+            members.Add(new(player, null, null, joined++) { First = first });
+            StartDriver();
+        }
     }
 
     internal void AddFramedMemberForTest(Player player, double firstFrame = 0)

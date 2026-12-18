@@ -45,7 +45,7 @@ public partial class Program
         var account = store.GetAccount(character.AccountId)?.Name;
         int classRow = Skills.RowOfClass((int)character.Class);
         int s = seed ?? 0;
-        return new Player(AreaLayouts.For(area, 0), 0, 0)
+        var player = new Player(AreaLayouts.For(area, 0), 0, 0)
         {
             Character =
             {
@@ -58,5 +58,9 @@ public partial class Program
             CriticalRandom = seed is null ? Random.Shared : new Random(s + 1),
             AttackAccuracyRandom = seed is null ? Random.Shared : new Random(s + 2),
         };
+        // No client reports its actions: the server walks up and swings by itself, as for a predictive client. A connection
+        // whose mode is unknown counts as lockstep (Connection.LockstepClient), whose swings wait for the client's frames.
+        player.Connection.LockstepClient = false;
+        return player;
     }
 }

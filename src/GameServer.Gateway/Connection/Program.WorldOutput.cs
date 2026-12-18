@@ -23,8 +23,9 @@ public partial class Program
     static async Task<bool> SendRecordsAsync(Player player, WorldObject[] dependencies, WorldObject[] reservations,
         Func<WorldAdmission, OutputBatch?> atGate, Func<bool>? still, IWorldAdmissionRules? rules, bool quest)
     {
-        // An offline player has no wire: nothing is written (Connection.Offline).
-        if (player.Connection.Offline) return true;
+        // An offline player with no frames running (character-stats, hit-taken) has nothing that would end a frame: nothing
+        // is queued. In running frames (hit-dealt) its records go through as anyone's and EndWorldFrame writes nothing.
+        if (player.Connection.Offline && !player.Frames.Running) return true;
         var output = player.Connection.WorldOutput;
         var admission = new WorldAdmission(output, reservations);
         bool admitted = false;
@@ -132,7 +133,7 @@ public partial class Program
 
     public static Task<bool> SendSingleWorldRecord(Player player, WorldObject target, byte[] bytes, string? log, bool owned)
     {
-        if (player.Connection.Offline) return Task.FromResult(true); // no wire (Connection.Offline)
+        if (player.Connection.Offline && !player.Frames.Running) return Task.FromResult(true); // no frames to end (SendRecordsAsync)
         var output = player.Connection.WorldOutput;
         if (!ReferenceEquals(target.Owner, output)) throw new ArgumentException("A World incarnation belongs to another connection.");
         if (GameLogicOrNull is IWorldAdmissionRules rules && !rules.WorldAdmissionActive) return NotAdmitted;
@@ -367,8 +368,9 @@ public partial class Program
 
     public static async Task<double> BeginWorldFrames(Player player, double frameSeconds)
     {
-        var gate = SendGates.GetValue(player.Connection.Session.Ciphers, _ => new(1, 1));
-        await gate.WaitAsync();
+        // An offline player (Connection.Offline) has no wire to order its frames with.
+        var gate = player.Connection.Offline ? null : SendGates.GetValue(player.Connection.Session.Ciphers, _ => new(1, 1));
+        if (gate is not null) await gate.WaitAsync();
         try
         {
             ObjectDisposedException.ThrowIf(player.Closed || player.Connection.WorldOutput.Closed, player.Connection.WorldOutput);
@@ -380,7 +382,7 @@ public partial class Program
             if (player.Connection.LockstepClient) player.Connection.LockstepFrame = (first, first + frameSeconds);
             return first;
         }
-        finally { gate.Release(); }
+        finally { gate?.Release(); }
     }
 
     /// <summary>Ends the connection's frame: its own records, the area's delta (AreaDelta: the records about what is awake on
@@ -392,8 +394,10 @@ public partial class Program
         IReadOnlyList<AreaDelta.Record>? delta, IReadOnlySet<uint>? monsterCreates)
     {
         var wire = player.Connection.Session;
-        var gate = SendGates.GetValue(wire.Ciphers, _ => new(1, 1));
-        await gate.WaitAsync();
+        // An offline player (Connection.Offline: no connection) ends its frames as any player does, with no write.
+        bool offline = player.Connection.Offline;
+        var gate = offline ? null : SendGates.GetValue(wire.Ciphers, _ => new(1, 1));
+        if (gate is not null) await gate.WaitAsync();
         bool committed = false;
         try
         {
@@ -441,7 +445,7 @@ public partial class Program
             // Arm probe matching when the frame takes the probe into its WritePackets call, before the socket write
             // completes (a later answer from the client is still after this timestamp).
             if (probe is not null) Volatile.Write(ref player.Connection.LockstepProbeSentAt, Stopwatch.GetTimestamp());
-            await WritePackets(wire.Remote, wire.Stream, wire.Ciphers, packets, trailingPong);
+            if (!offline) await WritePackets(wire.Remote, wire.Stream, wire.Ciphers, packets, trailingPong);
             if (slowTickReadAt != 0)
             {
                 var waited = Stopwatch.GetElapsedTime(slowTickReadAt);
@@ -454,7 +458,7 @@ public partial class Program
             return true;
         }
         catch { if (committed) FailWorldOutput(player); throw; }
-        finally { gate.Release(); }
+        finally { gate?.Release(); }
     }
 
     // The connection's own records and the area's frame (the same records for every connection: what is for this one), in
