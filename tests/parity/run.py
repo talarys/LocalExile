@@ -12,6 +12,7 @@ import datetime
 import json
 import os
 import shutil
+import sqlite3
 import subprocess
 import sys
 import time
@@ -22,9 +23,20 @@ REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 import compare  # noqa: E402
 
-BUILDS = ["aetherion", "artemis", "flash"]
+BUILDS = ["bare-marauder-1", "bare-ranger-1", "bare-witch-1", "bare-duelist-1", "bare-templar-1",
+          "bare-shadow-1", "bare-scion-1", "bare-marauder-90", "item-body-armour", "item-ring"]
 PROBE_SRC = Path(os.environ.get("PARITY_PROBE_DIR", ""))  # folder with parity-probe.dll and mod.json
 POB_EXE = HERE / "PobHeadless" / "bin" / "Release" / "net10.0" / "PobHeadless.exe"
+ACCOUNT = "parity"
+LEAGUE = "Standard"
+
+
+def character_name(build):
+    """Character name for a build: "P" + CamelCase of the build name, 3-23 characters (bare-marauder-1 -> PBareMarauder1)."""
+    name = "P" + "".join(part.capitalize() for part in build.split("-"))
+    if not 3 <= len(name) <= 23:
+        raise StageError(f"character name {name} for {build} is not 3-23 characters")
+    return name
 
 
 class StageError(RuntimeError):
@@ -43,6 +55,56 @@ def pob_stage(name, pob_dir, pob_out):
     run([str(POB_EXE), "--pob", str(pob_dir), "--build", str(HERE / "builds" / f"{name}.xml"),
          "--out", str(out)])
     return json.loads(out.read_text(encoding="utf-8"))["phase1"]
+
+
+def export_stage(name, pob_dir, data_dir, db):
+    """Creates the build's character in the test database: evryBuild's exporter, preview then export.
+
+    Returns the findings for the report (omitted items and gems, warnings)."""
+    exporter = pob_dir / "LocalExile" / "evryBuild.Export.exe"
+    code = (HERE / "builds" / f"{name}.xml").read_text(encoding="utf-8")
+    request = {"operation": "preview", "database": str(db), "dataFolder": str(data_dir), "account": ACCOUNT,
+               "name": character_name(name), "league": LEAGUE, "code": code}
+
+    def call(payload):
+        out = run([str(exporter)], input=json.dumps(payload), capture_output=True, text=True, check=False)
+        try:
+            reply = json.loads(out.stdout.strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            raise StageError(f"exporter gave no JSON for {name}: {out.stdout[:200]} {out.stderr[:200]}")
+        if not reply.get("ok"):
+            raise StageError(f"exporter refused {name}: {reply.get('error')}")
+        return reply
+
+    preview = call(request)
+    created = call({**request, "operation": "export", "previewKey": preview["previewKey"]})
+    return {"items": created.get("items"), "gems": created.get("gems"),
+            "skippedItems": created.get("skippedItems"), "skippedGems": created.get("skippedGems"),
+            "warnings": created.get("warnings", [])}
+
+
+def export_builds(builds, pob_dir, server):
+    """Stops this checkout's servers, restores the base database and exports every build into it."""
+    server.stop()
+    data = REPO / "data"
+    base = data / "characters.base.db"
+    if not base.exists():  # the current database (with the test account) is the base
+        snapshot(data / "characters.db", base)
+    snapshot(base, data / "characters.db")
+    findings = {}
+    for name in builds:
+        print(f"== export {name}", flush=True)
+        try:
+            findings[name] = (export_stage(name, pob_dir, data, data / "characters.db"), None)
+        except (StageError, subprocess.CalledProcessError) as e:
+            findings[name] = (None, str(e))
+    return findings
+
+
+def snapshot(src, dst):
+    """A copy of a SQLite database with its WAL included (SQLite's backup, not a file copy)."""
+    with sqlite3.connect(f"file:{src}?mode=ro", uri=True) as source, sqlite3.connect(dst) as target:
+        source.backup(target)
 
 
 def preflight():
@@ -108,7 +170,7 @@ class Server:
 
 def server_stage(name, server):
     """Logs one character in with a session client, dumps the probe, logs out."""
-    character = name.capitalize()
+    character = character_name(name)
     dump = REPO / "Mods" / "Binaries" / "parity-probe" / "parity" / f"{name}.json"
     dump.unlink(missing_ok=True)
     if not server.status().get("running"):  # the headless client sometimes exits after a logout
@@ -130,12 +192,28 @@ def server_stage(name, server):
     return json.loads(dump.read_text(encoding="utf-8"))
 
 
-def write_report(results, out_dir):
+def export_lines(found):
+    if found is None:
+        return []
+    if isinstance(found, str):
+        return [f"Export failed: {found}", ""]
+    notes = [w for w in found["warnings"] if w.startswith(("Skipped", "Omitted")) or "unknown" in w or "partial" in w]
+    lines = [f"Export: {found['items']} items, {found['gems']} gems; omitted {found['skippedItems']} items, "
+             f"{found['skippedGems']} gems."]
+    lines += [f"- {w}" for w in notes] or ["- no omitted entries"]
+    return lines + [""]
+
+
+def write_report(results, out_dir, exports=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     lines = [f"# Parity report {out_dir.name}", ""]
     summary = []
+    exports = exports or {}
     for name, (rows, error) in results.items():
         lines += [f"## {name}", ""]
+        export_error = exports.get(name, (None, None))[1]
+        found = exports.get(name, (None, None))[0]
+        lines += export_lines(export_error if export_error else found)
         if error:
             lines += [f"Stage failed: {error}", ""]
             summary.append((name, "failed"))
@@ -166,9 +244,13 @@ def main():
     results = {}
     server = Server(args.port_base)
     started = False
+    exports = export_builds(builds, Path(args.pob), server)
     try:
         for name in builds:
             print(f"== {name}", flush=True)
+            if exports[name][1]:
+                results[name] = ([], "export: " + exports[name][1])
+                continue
             try:
                 pob = pob_stage(name, Path(args.pob), pob_out)
                 if not started:
@@ -182,7 +264,7 @@ def main():
     finally:
         if started and not args.keep_server:
             server.stop()
-    summary = write_report(results, HERE / "reports" / today)
+    summary = write_report(results, HERE / "reports" / today, exports)
     print((HERE / "reports" / today / "report.md").read_text(encoding="utf-8"))
     bad = any(isinstance(s, str) or s["mismatch"] for _, s in summary)
     return 1 if bad else 0
