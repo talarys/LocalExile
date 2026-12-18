@@ -77,6 +77,9 @@ public interface IGameLogic
     /// <summary>For hit-taken: the damage a plain monster's hits deal to this offline player, per damage type (Modules/Core/Game/
     /// HitTaken.cs); null when the rules have no such run.</summary>
     object? OfflineHitTaken(Player player, int hitsPerType) => null;
+    /// <summary>For hit-dealt: the player's main skill used n times on a plain target through the game's skill-use entry, in
+    /// fast-forward area frames (Modules/Core/Game/HitDealt.cs); null when the rules have no such run.</summary>
+    Task<object>? OfflineHitDealt(Player player, int uses) => null;
 }
 
 /// <summary>A player as mods see it, with its connection.</summary>

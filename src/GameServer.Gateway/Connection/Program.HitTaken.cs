@@ -11,7 +11,13 @@ using GameServer.Storage;
 /// </summary>
 public partial class Program
 {
-    static int HitTakenCommand(string[] args)
+    static int HitTakenCommand(string[] args) => OfflineCharacterCommand("hit-taken", args, HitTakenOf);
+
+    /// <summary>An offline command over saved characters (hit-taken, hit-dealt): `[--area <id>] [--n N] [--seed S] <name> ...`,
+    /// the offline world opened once, then <paramref name="run"/> per character (store, character, area, n, seed), one JSON
+    /// line each. Console output of the rules is silenced while they run.</summary>
+    static int OfflineCharacterCommand(string command, string[] args,
+        Func<SqliteAccountStore, AccountCharacter, ushort, int, int, object> run)
     {
         ushort? area = null;
         int n = 1000, seed = 1;
@@ -23,7 +29,7 @@ public partial class Program
                 case "--area" when i + 1 < args.Length:
                     if (AreaHashOf(args[++i]) is not { } hash)
                     {
-                        Console.Error.WriteLine($"[gateway] hit-taken: no area {args[i]}");
+                        Console.Error.WriteLine($"[gateway] {command}: no area {args[i]}");
                         return 1;
                     }
                     area = hash;
@@ -35,7 +41,7 @@ public partial class Program
         }
         if (names.Count == 0)
         {
-            Console.Error.WriteLine("[gateway] usage: hit-taken [--area <id>] [--n N] [--seed S] <character> ...");
+            Console.Error.WriteLine($"[gateway] usage: {command} [--area <id>] [--n N] [--seed S] <character> ...");
             return 1;
         }
         var stdout = Console.Out;
@@ -50,16 +56,17 @@ public partial class Program
             {
                 if (store.FindCharacter(name) is not { } character)
                 {
-                    Console.Error.WriteLine($"[gateway] hit-taken: no character {name}");
+                    Console.Error.WriteLine($"[gateway] {command}: no character {name}");
                     return 1;
                 }
                 characters.Add(character);
             }
             var lines = new List<string>();
-            Console.SetOut(TextWriter.Null);
+            // PARITY_LOG=1 keeps the rules' log (on standard error, so the JSON lines stay alone on standard output).
+            Console.SetOut(Environment.GetEnvironmentVariable("PARITY_LOG") == "1" ? Console.Error : TextWriter.Null);
             try
             {
-                foreach (var character in characters) lines.Add(JsonSerializer.Serialize(HitTakenOf(store, character, where, n, seed)));
+                foreach (var character in characters) lines.Add(JsonSerializer.Serialize(run(store, character, where, n, seed)));
             }
             finally
             {
