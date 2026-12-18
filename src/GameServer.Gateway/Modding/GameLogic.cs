@@ -71,6 +71,9 @@ public interface IGameLogic
     /// <summary>The character's final stats as the client is sent them (S→C panel stats), by stat id, for character-stats:
     /// the player as <see cref="PrepareCharacter"/> loaded it, with no connection.</summary>
     IReadOnlyList<(uint Id, int Value)> FinalStats(Player player);
+    /// <summary>The character's unreserved Life and Mana as the game's reservation rules work them out (LifeUnreserved,
+    /// ManaUnreserved), for character-stats; null when the rules give none.</summary>
+    IReadOnlyDictionary<string, int>? UnreservedPools(Player player) => null;
 }
 
 /// <summary>A player as mods see it, with its connection.</summary>

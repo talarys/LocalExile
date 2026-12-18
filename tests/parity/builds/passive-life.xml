@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding>
+	<Build level="70" targetVersion="3_0" bandit="None" pantheonMajorGod="None" pantheonMinorGod="None" characterLevelAutoMode="false" className="Marauder" ascendClassName="None" mainSocketGroup="1" viewMode="TREE"/>
+	<Tree activeSpec="1">
+		<Spec title="Default" treeVersion="3_29" classId="1" ascendClassId="0" nodes="31628,9511,23881,26523,58449,20551" masteryEffects=""/>
+	</Tree>
+	<Items activeItemSet="1">
+		<ItemSet id="1">
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1"/>
+	</Skills>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="resistancePenalty" number="0"/>
+		</ConfigSet>
+	</Config>
+</PathOfBuilding>

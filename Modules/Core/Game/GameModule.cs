@@ -788,6 +788,12 @@ public sealed class GameLogic : IGameLogic, IWorldAdmissionRules
 
     public IReadOnlyList<(uint Id, int Value)> FinalStats(Player player) => [.. Rules.FinalPlayerStatsCore(player)];
 
+    public IReadOnlyDictionary<string, int>? UnreservedPools(Player player) => new Dictionary<string, int>
+    {
+        ["LifeUnreserved"] = Rules.LifeReservationOf(player).Unreserved,
+        ["ManaUnreserved"] = Rules.UnreservedMana(player),
+    };
+
     public async Task Entered(Player player, int level, int ticketLevel)
     {
         // The client generates the area from here (S→C 0x1d) until its 0x7d: the packs are planned meanwhile.

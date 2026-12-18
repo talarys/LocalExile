@@ -91,13 +91,17 @@ public partial class Program
         var values = stats.ToDictionary(s => s.Id, s => s.Value);
         int Get(uint id) => values.GetValueOrDefault(id);
         double manaPerMinute = PanelStats.ManaPerMinute(id => Get(id), (uint)Math.Max(0, Get(Stat.MaximumMana)));
+        var derived = new Dictionary<string, object?> { ["ManaRegenRecovery"] = Math.Round(manaPerMinute / 60, 3) };
+        // The game's own reservation rules (LifeUnreserved, ManaUnreserved), on the player as the login loaded it.
+        foreach (var (key, value) in Logic.UnreservedPools(player) ?? new Dictionary<string, int>())
+            derived[key] = value;
         return new
         {
             character = character.Name,
             level,
             @class = character.Class.ToString(),
             stats = stats.Select(s => new { id = s.Id, name = Stats.Name(s.Id), value = s.Value }),
-            derived = new { ManaRegenRecovery = Math.Round(manaPerMinute / 60, 3) },
+            derived,
         };
     }
 }

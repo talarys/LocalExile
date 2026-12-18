@@ -19,12 +19,12 @@
     "stat": "maximum_energy_shield"
   },
   "LifeUnreserved": {
-    "stat": null,
-    "note": "derived in PoB from life minus reservations; no server stat"
+    "derived": "LifeUnreserved",
+    "note": "the game's own reservation rules (Game.LifeReservationOf), from the probe or character-stats"
   },
   "ManaUnreserved": {
-    "stat": null,
-    "note": "derived in PoB from mana minus reservations; no server stat"
+    "derived": "ManaUnreserved",
+    "note": "the game's own reservation rules (Game.UnreservedMana), from the probe or character-stats"
   },
   "FireResist": {
     "stat": "fire_damage_resistance_%"

@@ -30,7 +30,9 @@ import compare  # noqa: E402
 
 EXPECTED = HERE / "expected"
 BUILDS = ["bare-marauder-1", "bare-ranger-1", "bare-witch-1", "bare-duelist-1", "bare-templar-1",
-          "bare-shadow-1", "bare-scion-1", "bare-marauder-90", "item-body-armour", "item-ring"]
+          "bare-shadow-1", "bare-scion-1", "bare-marauder-90", "item-body-armour", "item-ring",
+          "passive-life", "passive-armour-resists", "mastery-life-no-body-life", "mastery-life-body-life",
+          "aura-determination", "mastery-reservation", "item-shield-block", "item-boots-speed"]
 PROBE_SRC = Path(os.environ.get("PARITY_PROBE_DIR", ""))  # folder with parity-probe.dll and mod.json
 POB_EXE = HERE / "PobHeadless" / "bin" / "Release" / "net10.0" / "PobHeadless.exe"
 ACCOUNT = "parity"
