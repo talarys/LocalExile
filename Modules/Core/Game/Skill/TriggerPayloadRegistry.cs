@@ -124,6 +124,9 @@ public static partial class Game
         public double ArrowRainPodDamageFactor { get; init; } = 1;
         public Action<int>? FrostblinkRecovery { get; init; }
         public bool UnnerveOnHit { get; init; }
+        // An announced (0x01ce) trigger: the client draws its own primary projectiles from the action, and the server
+        // simulates them without a visible copy, as for a cast by hand.
+        public bool AnnouncedClientDrawn { get; init; }
     }
 
     static readonly TriggerPayloadOptions DefaultTriggerPayloadOptions = TriggerPayloadOptions.Default;
