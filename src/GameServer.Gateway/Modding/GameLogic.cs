@@ -68,6 +68,9 @@ public interface IGameLogic
     double PlayerActionFactor(Player player);
     /// <summary>An extra multiplier applied by an active movement action (1 when none applies).</summary>
     double MovementSpeedMultiplier(Player player) => 1;
+    /// <summary>The character's final stats as the client is sent them (S→C panel stats), by stat id, for character-stats:
+    /// the player as <see cref="PrepareCharacter"/> loaded it, with no connection.</summary>
+    IReadOnlyList<(uint Id, int Value)> FinalStats(Player player);
 }
 
 /// <summary>A player as mods see it, with its connection.</summary>

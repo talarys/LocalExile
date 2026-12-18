@@ -108,6 +108,13 @@ if (args is ["commands"] or ["values", _])
         Console.SetOut(stdout);
     }
 }
+// `character-stats <name> ...`: each saved character's final stats, one JSON line each, from the save database alone
+// (Program.CharacterStats.cs); the parity suite's offline path.
+if (args is ["character-stats", ..])
+{
+    if (args.Length < 2) { Console.Error.WriteLine("[gateway] character-stats: name the characters"); return 1; }
+    return CharacterStatsCommand(args[1..]);
+}
 if (args is ["commands"])
 {
     try
