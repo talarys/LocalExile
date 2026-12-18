@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 key -> server stat name (names from the parity-probe dump). stat null = no server stat (reported as missing). transform: identity | pct_to_multiplier (1 + v/100) | per_minute_to_second (v/60) | regeneration (flat, percent of pool, increased).",
+  "_about": "Path of Building phase 1 key -> server stat name (names from the parity-probe dump). stat null = no server stat (reported as missing). transform: identity | pct_to_multiplier (1 + v/100) | per_minute_to_second (v/60) | regeneration (flat, percent of pool, increased). derived: a number the probe works out with the server's own code.",
   "Str": {
     "stat": "strength"
   },
@@ -66,12 +66,8 @@
     "increased": "life_regeneration_rate_+%"
   },
   "ManaRegenRecovery": {
-    "stat": "maximum_mana",
-    "transform": "regeneration",
-    "flat": "base_mana_regeneration_rate_per_minute",
-    "percent": "mana_regeneration_rate_per_minute_%",
-    "pool": "maximum_mana",
-    "increased": "mana_regeneration_rate_+%"
+    "derived": "ManaRegenRecovery",
+    "note": "the server's own regeneration (PanelStats.ManaPerMinute), from the probe"
   },
   "EnduranceChargesMax": {
     "stat": "virtual_maximum_endurance_charges"

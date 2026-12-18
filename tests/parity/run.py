@@ -141,12 +141,18 @@ class Server:
 
     live = ["pwsh", "-NoProfile", "-File", str(REPO / "scripts/dev/live.ps1")]
 
-    def open_client(self):
+    def open_client(self, fresh=False):
+        if fresh:  # a client that dropped can leave its launcher behind: stop this session's client first
+            run([*self.live, "-Stop", "-ClientOnly", "-Session", "parity"], check=False)
+        last = ""
         for attempt in range(3):  # right after the client exits its old record can still refuse a new start
-            if run([*self.live, "-ClientOnly", "-Session", "parity", "-Nullifier"], check=False).returncode == 0:
+            done = run([*self.live, "-ClientOnly", "-Session", "parity", "-Nullifier"], check=False,
+                       capture_output=True, text=True)
+            if done.returncode == 0:
                 return
+            last = (done.stdout + done.stderr).strip()[-400:]
             time.sleep(10)
-        raise StageError("the headless client did not start (logs/nullifier-parity.log)")
+        raise StageError(f"the headless client did not start: {last}")
 
     def control(self, *args, stdin=None):
         out = run(["pwsh", "-NoProfile", "-File", str(REPO / "scripts/dev/control.ps1"), *args,
@@ -256,7 +262,12 @@ def main():
                 if not started:
                     server.start()
                     started = True
-                dump = server_stage(name, server)
+                try:
+                    dump = server_stage(name, server)
+                except StageError as first:  # the headless client sometimes drops right after arriving
+                    print(f"  retrying {name}: {first}", flush=True)
+                    server.open_client(fresh=True)
+                    dump = server_stage(name, server)
                 mapping = json.loads((HERE / "mapping.json").read_text(encoding="utf-8"))
                 results[name] = (compare.compare_build(pob, dump, mapping), None)
             except (StageError, subprocess.CalledProcessError) as e:

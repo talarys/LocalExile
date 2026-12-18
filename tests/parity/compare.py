@@ -42,7 +42,13 @@ def compare_build(pob_numbers, dump, mapping):
         if key.startswith("_") or key not in mapping:
             continue
         entry = mapping[key]
-        stat = entry.get("stat")
+        if "derived" in entry:
+            stat = "derived:" + entry["derived"]
+            values[stat] = dump.get("derived", {}).get(entry["derived"], values.get(stat))
+            if values[stat] is None:
+                del values[stat]
+        else:
+            stat = entry.get("stat")
         if pob is None:
             rows.append({"key": key, "status": "skipped", "pob": None, "server": None, "diff": None, "stat": stat})
             continue

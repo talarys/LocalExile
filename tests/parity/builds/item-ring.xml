@@ -19,5 +19,9 @@ Implicits: 1
 	<Skills activeSkillSet="1">
 		<SkillSet id="1"/>
 	</Skills>
-	<Config/>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="resistancePenalty" number="0"/>
+		</ConfigSet>
+	</Config>
 </PathOfBuilding>
