@@ -1,5 +1,10 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/item-boots-speed.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "requirements": {
+    "Str": 8,
+    "Dex": 0,
+    "Int": 0
+  },
   "Str": 32,
   "Dex": 14,
   "Int": 14,
@@ -20,8 +25,8 @@
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 0,
-  "Evasion": 70,
+  "Armour": 9,
+  "Evasion": 15,
   "BlockChance": 0,
   "SpellBlockChance": 0,
   "SpellSuppressionChance": 0,

@@ -35,6 +35,23 @@ def within_tolerance(pob, server):
     return math.isclose(pob, server, rel_tol=0.005, abs_tol=0.1)
 
 
+REQUIREMENT_STATS = (("Str", "strength"), ("Dex", "dexterity"), ("Int", "intelligence"))
+
+
+def requirement_problems(expected, dump):
+    """The attributes the build's items and gems need (Path of Building's ReqStr/ReqDex/ReqInt, in expected's
+    "requirements") that the character does not have, as "Str 111 > 32" (needed > has). The game disables an item whose
+    requirements are not met, so such a build is not compared. Empty when the requirements are met."""
+    needed = expected.get("requirements") or {}
+    values = server_values(dump)
+    problems = []
+    for attr, stat in REQUIREMENT_STATS:
+        need, have = needed.get(attr) or 0, values.get(stat, 0)
+        if need > have:
+            problems.append(f"{attr} {need} > {have}")
+    return problems
+
+
 def compare_build(pob_numbers, dump, mapping):
     values = server_values(dump)
     rows = []

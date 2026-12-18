@@ -12,14 +12,21 @@ Sockets: R
 Implicits: 0
 +10% to Fire Resistance
 		</Item>
+		<Item id="2">
+Rarity: MAGIC
+Iron Ring
+Implicits: 0
++30 to Strength
+		</Item>
 		<ItemSet id="1">
 			<Slot name="Body Armour" itemId="1"/>
+			<Slot name="Ring 1" itemId="2"/>
 		</ItemSet>
 	</Items>
 	<Skills activeSkillSet="1">
 		<SkillSet id="1">
 			<Skill slot="Body Armour" enabled="true" mainActiveSkill="1">
-				<Gem gemId="Metadata/Items/Gems/SkillGemDetermination" variantId="Determination" skillId="Determination" nameSpec="Determination" level="20" quality="0" enabled="true"/>
+				<Gem gemId="Metadata/Items/Gems/SkillGemDetermination" variantId="Determination" skillId="Determination" nameSpec="Determination" level="1" quality="0" enabled="true"/>
 			</Skill>
 		</SkillSet>
 	</Skills>

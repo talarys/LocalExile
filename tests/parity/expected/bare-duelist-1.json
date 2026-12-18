@@ -1,5 +1,10 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/bare-duelist-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "requirements": {
+    "Str": 0,
+    "Dex": 0,
+    "Int": 0
+  },
   "Str": 23,
   "Dex": 23,
   "Int": 14,

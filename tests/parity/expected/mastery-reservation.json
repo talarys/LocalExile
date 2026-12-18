@@ -1,5 +1,10 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/mastery-reservation.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "requirements": {
+    "Str": 58,
+    "Dex": 0,
+    "Int": 0
+  },
   "Str": 72,
   "Dex": 24,
   "Int": 24,
@@ -20,7 +25,7 @@
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 1599,
+  "Armour": 192,
   "Evasion": 16,
   "BlockChance": 0,
   "SpellBlockChance": 0,

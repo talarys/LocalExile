@@ -1,5 +1,10 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/bare-scion-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "requirements": {
+    "Str": 0,
+    "Dex": 0,
+    "Int": 0
+  },
   "Str": 20,
   "Dex": 20,
   "Int": 20,

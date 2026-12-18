@@ -19,7 +19,7 @@ Implicits: 0
 	<Skills activeSkillSet="1">
 		<SkillSet id="1">
 			<Skill slot="Body Armour" enabled="true" mainActiveSkill="1">
-				<Gem gemId="Metadata/Items/Gems/SkillGemDetermination" variantId="Determination" skillId="Determination" nameSpec="Determination" level="20" quality="0" enabled="true"/>
+				<Gem gemId="Metadata/Items/Gems/SkillGemDetermination" variantId="Determination" skillId="Determination" nameSpec="Determination" level="1" quality="0" enabled="true"/>
 			</Skill>
 		</SkillSet>
 	</Skills>

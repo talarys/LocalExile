@@ -1,5 +1,10 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/mastery-life-no-body-life.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "requirements": {
+    "Str": 12,
+    "Dex": 0,
+    "Int": 0
+  },
   "Str": 82,
   "Dex": 14,
   "Int": 14,

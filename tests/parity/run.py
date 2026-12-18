@@ -1,12 +1,14 @@
 """Parity run: Path of Building numbers vs LocalExile's character sheet, per build.
 
-python tests/parity/run.py [--build NAME] [--pob EVRYBUILD_DIR] [--live] [--keep-server] [--port-base 21000]
+python tests/parity/run.py [--build NAME] [--pob EVRYBUILD_DIR] [--area 1_1_2] [--live] [--keep-server] [--port-base 21000]
 python tests/parity/run.py --update-expected --pob EVRYBUILD_DIR [--build NAME]
 
-Offline (default): the builds' characters are exported into the test database (with --pob, evryBuild's exporter; without
-it the database is used as it is), then `character-stats` (the Gateway, no client or network) computes each character's
-final stats, which compare.py maps against the saved Path of Building numbers in expected/<build>.json. No Path of
-Building is needed for a normal run.
+Offline (default): the builds' characters are exported into the test database (with --pob, evryBuild's exporter, and the
+build's enabled aura gems saved as the character's active auras; without it the database is used as it is), then
+`character-stats --area` (the Gateway, no client or network) computes each character's final stats in a combat area
+(--area, default 1_1_2 The Coast: auras are not restored in towns), which compare.py maps against the saved Path of
+Building numbers in expected/<build>.json. A build whose items or gems need more Str/Dex/Int than the character has is
+"invalid" and is not compared (the game disables such items). No Path of Building is needed for a normal run.
 --live: the same comparison, with the stats from a LocalExile server on its own ports, a copied database and the
 parity-probe mod; a headless session client logs in, plays the character, and `/parity dump` writes the probe's stats.
 --update-expected: PobHeadless computes each build's numbers from builds/<name>.xml into expected/<name>.json.
@@ -21,6 +23,7 @@ import sqlite3
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -29,6 +32,9 @@ sys.path.insert(0, str(HERE))
 import compare  # noqa: E402
 
 EXPECTED = HERE / "expected"
+COMBAT_AREA = "1_1_2"  # The Coast: a WorldAreas id that is not a town (auras are restored outside towns)
+# The auras the server keeps as a character's active auras (characters.active_auras holds these effect ids).
+AURA_SKILLS = {"Determination", "Grace", "Haste", "Hatred", "Anger", "Wrath", "Clarity", "Vitality", "Precision"}
 BUILDS = ["bare-marauder-1", "bare-ranger-1", "bare-witch-1", "bare-duelist-1", "bare-templar-1",
           "bare-shadow-1", "bare-scion-1", "bare-marauder-90", "item-body-armour", "item-ring",
           "passive-life", "passive-armour-resists", "mastery-life-no-body-life", "mastery-life-body-life",
@@ -59,10 +65,11 @@ def run(args, **kw):
 
 
 def pob_stage(name, pob_dir, pob_out):
+    """PobHeadless's dump for a build: {"phase1": the compared numbers, "requirements": Str/Dex/Int needed, ...}."""
     out = pob_out / f"{name}.json"
     run([str(POB_EXE), "--pob", str(pob_dir), "--build", str(HERE / "builds" / f"{name}.xml"),
          "--out", str(out)])
-    return json.loads(out.read_text(encoding="utf-8"))["phase1"]
+    return json.loads(out.read_text(encoding="utf-8"))
 
 
 def expected_numbers(name):
@@ -78,17 +85,18 @@ def update_expected(builds, pob_dir, pob_out):
     EXPECTED.mkdir(parents=True, exist_ok=True)
     for name in builds:
         print(f"== expected {name}", flush=True)
-        phase1 = pob_stage(name, pob_dir, pob_out)
+        dump = pob_stage(name, pob_dir, pob_out)
         source = {"_about": "Path of Building phase 1 numbers for builds/" + name + ".xml, from PobHeadless "
                             "(run.py --update-expected, evryBuild " + datetime.date.today().isoformat() + ").",}
-        (EXPECTED / f"{name}.json").write_text(json.dumps({**source, **phase1}, indent=2) + "\n", encoding="utf-8")
+        (EXPECTED / f"{name}.json").write_text(json.dumps({**source, "requirements": dump["requirements"],
+                                                           **dump["phase1"]}, indent=2) + "\n", encoding="utf-8")
 
 
-def offline_stage(builds):
-    """character-stats (the Gateway, no client) for the builds' characters: {build: dump or StageError}."""
+def offline_stage(builds, area):
+    """character-stats (the Gateway, no client) for the builds' characters in an area: {build: dump or StageError}."""
     names = {character_name(b): b for b in builds}
     done = run(["dotnet", "run", "--project", str(REPO / "src" / "GameServer.Gateway"), "--", "character-stats",
-                *names], capture_output=True, text=True, check=False, cwd=REPO)
+                "--area", area, *names], capture_output=True, text=True, check=False, cwd=REPO)
     dumps = {}
     for line in done.stdout.splitlines():
         if line.startswith("{"):
@@ -102,6 +110,22 @@ def offline_stage(builds):
             reason = (done.stderr.strip().splitlines() or ["no output"])[-1]
             results[build] = StageError(f"character-stats: {reason}")
     return results
+
+
+def set_active_auras(db, character, code):
+    """Saves the build's enabled aura gems as the character's active auras (the export writes none): the server restores
+    saved auras only outside towns, and the stats then count them."""
+    root = ET.fromstring(code)
+    auras = []
+    for skill in root.iter("Skill"):
+        if skill.get("enabled") != "true":
+            continue
+        for gem in skill.iter("Gem"):
+            if gem.get("enabled") == "true" and gem.get("skillId") in AURA_SKILLS:
+                auras.append(gem.get("skillId"))
+    with sqlite3.connect(db) as conn:
+        conn.execute("UPDATE character_saves SET active_auras = ? WHERE name = ? AND deleted_utc IS NULL",
+                     (json.dumps(auras), character))
 
 
 def export_stage(name, pob_dir, data_dir, db):
@@ -125,6 +149,7 @@ def export_stage(name, pob_dir, data_dir, db):
 
     preview = call(request)
     created = call({**request, "operation": "export", "previewKey": preview["previewKey"]})
+    set_active_auras(db, character_name(name), code)
     return {"items": created.get("items"), "gems": created.get("gems"),
             "skippedItems": created.get("skippedItems"), "skippedGems": created.get("skippedGems"),
             "warnings": created.get("warnings", [])}
@@ -269,8 +294,9 @@ def write_report(results, out_dir, exports=None):
         found = exports.get(name, (None, None))[0]
         lines += export_lines(export_error if export_error else found)
         if error:
-            lines += [f"Stage failed: {error}", ""]
-            summary.append((name, "failed"))
+            invalid = error.startswith("invalid:")
+            lines += [(f"Not compared: {error}" if invalid else f"Stage failed: {error}"), ""]
+            summary.append((name, "invalid" if invalid else "failed"))
             continue
         lines += [compare.render_table(rows), ""]
         counts = {s: sum(1 for r in rows if r["status"] == s) for s in ("match", "mismatch", "missing")}
@@ -292,6 +318,7 @@ def main():
     ap.add_argument("--pob", help="evryBuild folder (lua51.dll, LocalExile/evryBuild.Export.exe): exports the builds "
                                   "into the test database, and with --update-expected computes the numbers")
     ap.add_argument("--pob-out", default=str(HERE / "pob-out"))
+    ap.add_argument("--area", default=COMBAT_AREA, help="the WorldAreas id the offline characters are loaded in")
     ap.add_argument("--port-base", type=int, default=21000)
     args = ap.parse_args()
     builds = args.build or BUILDS
@@ -331,7 +358,7 @@ def main():
                 except (StageError, subprocess.CalledProcessError) as e:
                     dumps[name] = e
         else:
-            dumps = offline_stage([b for b in builds if not exports.get(b, (None, None))[1]])
+            dumps = offline_stage([b for b in builds if not exports.get(b, (None, None))[1]], args.area)
         for name in builds:
             print(f"== {name}", flush=True)
             if exports.get(name, (None, None))[1]:
@@ -342,6 +369,10 @@ def main():
                 dump = dumps[name]
                 if isinstance(dump, Exception):
                     raise dump
+                problems = compare.requirement_problems(expected, dump)
+                if problems:
+                    results[name] = ([], "invalid: requirements not met (" + ", ".join(problems) + ")")
+                    continue
                 results[name] = (compare.compare_build(expected, dump, mapping), None)
             except (StageError, subprocess.CalledProcessError) as e:
                 results[name] = ([], str(e))

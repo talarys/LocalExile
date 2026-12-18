@@ -4,8 +4,8 @@ Path of Building (the evryBuild edition for LocalExile) is the reference for cha
 `builds/`, `run.py` compares Path of Building's saved numbers (`expected/<build>.json`) with LocalExile's own final
 stats for the build's character, and writes a report of what matches, what differs and what the server does not have
 (`reports/<date>/report.md`). The server's stats come from the Gateway's `character-stats` command: the character is
-loaded from the save database the way a login loads it, with no client, socket or area, so a run takes about a minute
-(export included).
+loaded from the save database the way a login loads it, with no client or socket, in a combat area (`--area`, default
+1_1_2 The Coast): the server restores saved auras only outside towns. A run takes about a minute (export included).
 
 Phase 1 compares the character sheet: attributes, life, mana, energy shield, resistances, armour, evasion, block,
 suppression, movement speed, regeneration and maximum charges (`mapping.json` says which server stat each is).
@@ -38,9 +38,18 @@ python tests/parity/run.py [--build NAME] [--pob <evryBuild folder>]
 ```
 
 Offline (the default): with `--pob`, each build's character is first exported into the test database (evryBuild's
-exporter; this stops this checkout's servers, as the database is restored). Then one `dotnet run ... -- character-stats`
-computes every character's final stats and the comparison runs against `expected/`. Without `--pob` the database is used
-as it is. A normal run does not need Path of Building.
+exporter; this stops this checkout's servers, as the database is restored). The export saves the build's enabled aura
+gems as the character's active auras (the exporter writes none). Then one `dotnet run ... -- character-stats --area
+<area>` computes every character's final stats in the combat area (`run.py --area`, default `1_1_2`; `--area` of
+character-stats takes a WorldAreas id or name, and without it a character stands in Lioneye's Watch, a town), and the
+comparison runs against `expected/`. Without `--pob` the database is used as it is. A normal run does not need Path of
+Building.
+
+Requirements: each expected file has `requirements` (Path of Building's ReqStr/ReqDex/ReqInt: the highest Str, Dex and Int
+that an item or gem of the build needs). The game disables an item whose requirements the character does not meet, so
+when the server's Str/Dex/Int is below one, the build is reported as `invalid: requirements not met (Str 111 > 32)`
+(needed > has), counts as a failure and is not compared. Fix the build (an item it can wear, a lower gem level, or
+Strength from gear), then regenerate its expected numbers. Level requirements are not checked.
 
 ```
 python tests/parity/run.py --update-expected --pob <evryBuild folder> [--build NAME]
@@ -65,7 +74,7 @@ same name (capitalised). `PobHeadless --import-db <copy of characters.db> --char
 makes one from a character. Then `run.py --update-expected --pob <evryBuild folder> --build <name>` writes its expected
 numbers.
 
-`dotnet run --project src/GameServer.Gateway -- character-stats <Name> [<Name> ...]` prints one JSON line per character
+`dotnet run --project src/GameServer.Gateway -- character-stats [--area <id>] <Name> [<Name> ...]` prints one JSON line per character
 (its final stats by stat id and name, and the derived mana regeneration), for checking one character by hand.
 
 ## Reading a report
