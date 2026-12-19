@@ -136,6 +136,78 @@ def compare_damage(defence, taken):
 
 
 def compare_dealt(offence, dealt):
+    """The main skill's damage on the plain target against the server's hit-dealt run: a minion's or totem's lasting source
+    (compare_source), else the skill's own hit (compare_hit); a trap or mine also gets its hits' source kind."""
+    kind = (offence or {}).get("kind", "hit")
+    if kind in ("minion", "totem"):
+        return compare_source(offence, dealt)
+    rows = compare_hit(offence, dealt)
+    if kind in ("trap", "mine"):
+        rows.append(compare_source_kind(kind, dealt["run"]))
+    return rows
+
+
+def compare_source(offence, dealt):
+    """A minion's or totem's damage (Path of Building's output.Minion, or its offence section for a totem: per minion or
+    totem) against the server's lasting source: the average hit (within AVOIDANCE_SIGMAS standard errors, at least half a
+    point), the critical strike share (within AVOIDANCE_SIGMAS standard errors) and the hits per second per minion or totem
+    (within 1%)."""
+    kind = offence["kind"]
+    prefix = "Minion" if kind == "minion" else "Totem"
+    pob = offence.get("minion") if kind == "minion" else offence
+    run = dealt["run"]
+    if "error" in run:
+        return [{"key": prefix + "AverageHit", "status": "missing", "pob": None, "server": None, "diff": None,
+                 "stat": "hit-dealt", "sample": run["error"]}]
+    if not pob or pob.get("averageHit") is None:
+        return [{"key": prefix + "AverageHit", "status": "missing", "pob": None, "server": None, "diff": None,
+                 "stat": "hit-dealt lasting source", "sample": f"no {kind} numbers in expected/"}]
+    found = run.get("lastingSource")
+    if found is None:
+        return [{"key": prefix + "AverageHit", "status": "missing", "pob": pob["averageHit"], "server": None, "diff": None,
+                 "stat": "hit-dealt lasting source", "sample": "no lasting source: hits not all minion or totem (by kind: "
+                           + ", ".join(f"{k} {v['hits']}" for k, v in (run.get("byKind") or {}).items()) + ")"}]
+    rows = []
+    hits = found["hits"]
+    se = found["stdHit"] / math.sqrt(hits) if hits else 0
+    allowed = max(AVOIDANCE_SIGMAS * se, 0.5)
+    ok = hits > 0 and abs(found["avgHit"] - pob["averageHit"]) <= allowed
+    rows.append({"key": prefix + "AverageHit", "status": "match" if ok else "mismatch", "pob": round(pob["averageHit"], 2),
+                 "server": found["avgHit"], "diff": found["avgHit"] - pob["averageHit"], "stat": "hit-dealt lasting source",
+                 "sample": f"{hits} hits, ±{allowed:.2f}"})
+    share = found["crits"] / hits if hits else 0
+    chance = pob.get("critChance", 0) / 100
+    ok = within_share(share, chance, hits) if 0 < chance < 1 else abs(share - chance) < 1e-9
+    rows.append({"key": prefix + "CritChance", "status": "match" if ok else "mismatch", "pob": round(chance * 100, 2),
+                 "server": round(share * 100, 2), "diff": round((share - chance) * 100, 2),
+                 "stat": "hit-dealt lasting source", "sample": f"{hits} hits"})
+    sources = found["sources"]
+    if not sources:
+        rows.append({"key": prefix + "Speed", "status": "missing", "pob": round(pob.get("speed", 0), 4), "server": None,
+                     "diff": None, "stat": "hit-dealt lasting source", "sample": f"{kind}s at the end: none"})
+    else:
+        speed = found["hitsPerSecond"] / sources
+        ok = math.isclose(pob.get("speed", 0), speed, rel_tol=SPEED_TOLERANCE)
+        rows.append({"key": prefix + "Speed", "status": "match" if ok else "mismatch", "pob": round(pob.get("speed", 0), 4),
+                     "server": round(speed, 4), "diff": speed - pob.get("speed", 0), "stat": "hit-dealt lasting source",
+                     "sample": f"{sources} {kind}s, {found['hitsPerSecond']} hits/s"})
+    return rows
+
+
+def compare_source_kind(kind, run):
+    """A trap's or mine's hits are of its own kind: every hit in the run's byKind is of that kind."""
+    if "error" in run or "byKind" not in run:
+        return {"key": "SourceKind", "status": "missing", "pob": kind, "server": None, "diff": None,
+                "stat": "hit-dealt byKind", "sample": run.get("error", "no byKind")}
+    by_kind = run["byKind"]
+    total = sum(v["hits"] for v in by_kind.values())
+    ok = total > 0 and set(by_kind) == {kind}
+    return {"key": "SourceKind", "status": "match" if ok else "mismatch", "pob": kind,
+            "server": ", ".join(sorted(by_kind)) or None, "diff": None, "stat": "hit-dealt byKind",
+            "sample": f"{total} hits"}
+
+
+def compare_hit(offence, dealt):
     """The main skill's hit on the plain target (Path of Building's offence section) against the server's hit-dealt run.
 
     Rows: the average hit, critical strikes weighted in, and each damage type the hit has (within AVOIDANCE_SIGMAS standard

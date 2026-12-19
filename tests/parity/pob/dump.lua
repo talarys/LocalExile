@@ -105,8 +105,27 @@ for _, damageType in ipairs(defenceTypes) do
 		hitRangeByType[damageType] = { calcsHand[damageType .. "Min"] or 0, calcsHand[damageType .. "Max"] }
 	end
 end
+-- The source of the main skill's damage: a minion's, a totem's, a trap's or a mine's hit (the server's hits carry the same kinds).
+local function skillFlag(flag)
+	local value = false
+	pcall(function() value = mode.calcsTab.mainEnv.player.mainSkill.skillFlags[flag] and true or false end)
+	return value
+end
+local kind = "hit"
+if skillFlag("minion") then kind = "minion"
+elseif skillFlag("totem") then kind = "totem"
+elseif skillFlag("trap") then kind = "trap"
+elseif skillFlag("mine") then kind = "mine" end
+-- A minion's own hit (Raise Zombie's, Path of Building's output.Minion): per minion; null when the skill has none.
+local minion = dkjson.null
+if output.Minion then
+	-- An attacking minion (a zombie) keeps its hit under MainHand, as the player's own attack does.
+	local own = output.Minion.MainHand or output.Minion
+	minion = { averageHit = own.AverageHit, speed = output.Minion.Speed, critChance = own.CritChance or output.Minion.CritChance, hitChance = own.HitChance or output.Minion.HitChance }
+end
 local offence = {
 	skill = mainSkillName,
+	kind = kind,
 	enemyLevel = 1,
 	averageHit = hand.AverageHit or output.AverageHit or 0,
 	averageDamage = output.AverageDamage or 0,
@@ -118,6 +137,8 @@ local offence = {
 	hitsPerUse = hitsPerUse,
 	speed = output.Speed or 0,
 	totalDPS = output.TotalDPS or 0,
+	minion = minion,
+	totemLimit = output.ActiveTotemLimit or dkjson.null,
 }
 
 -- The main skill's ailments on the plain target, per hit (the server's hit-dealt reads them off the target before each

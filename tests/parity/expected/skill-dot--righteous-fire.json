@@ -1,0 +1,122 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/skill-dot--righteous-fire.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 68,
+    "Dex": 212,
+    "Int": 98
+  },
+  "ascendancy": {
+    "name": "Deadeye",
+    "nodes": [
+      5443,
+      24848,
+      26067,
+      28995,
+      45313,
+      53086,
+      56856,
+      59837,
+      64028
+    ]
+  },
+  "ailments": {
+    "ignite": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "shock": {
+      "chance": 0,
+      "max": 50
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    },
+    "bleed": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "poison": {
+      "chance": 0,
+      "seconds": 0,
+      "totalDps": 0,
+      "dps": 0
+    }
+  },
+  "skillDot": {
+    "stacks": false,
+    "seconds": null,
+    "dps": 3648.4
+  },
+  "Str": 104,
+  "Dex": 427,
+  "Int": 169,
+  "Life": 5212,
+  "Mana": 718,
+  "EnergyShield": 0,
+  "LifeUnreserved": 5212,
+  "ManaUnreserved": 718,
+  "FireResist": 75,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 70,
+  "FireResistTotal": 122,
+  "ColdResistTotal": 170,
+  "LightningResistTotal": 170,
+  "ChaosResistTotal": 70,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 10500,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 100,
+  "MovementSpeedMod": 1.62,
+  "EffectiveMovementSpeedMod": 1.7496,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 12.6,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 4,
+  "PowerChargesMax": 3,
+  "defence": {
+    "spellSuppressionChance": 100,
+    "enemyLevel": 1,
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "blockChance": 0,
+    "takenHit": {
+      "Physical": 1000,
+      "Chaos": 300,
+      "Lightning": 250,
+      "Fire": 250,
+      "Cold": 250
+    }
+  },
+  "offence": {
+    "speed": 0,
+    "critChance": 0,
+    "enemyLevel": 1,
+    "skill": "Righteous Fire",
+    "hitsPerUse": 1,
+    "hitByType": {
+      "Physical": 0,
+      "Chaos": 0,
+      "Lightning": 0,
+      "Fire": 0,
+      "Cold": 0
+    },
+    "hitRangeByType": [],
+    "hitChance": 100,
+    "averageHit": 0,
+    "averageDamage": 0,
+    "critMultiplier": 2.56,
+    "totalDPS": 0
+  }
+}

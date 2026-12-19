@@ -1,0 +1,10 @@
+{
+  "_about": "A check of the skill's damage source: the crit bow Ranger with one minion, totem, trap or mine skill as the main skill, in a body armour group of its own.",
+  "xml": "ranger-bow-crit",
+  "variants": [
+    {"name": "raise-zombie", "skills": [{"slot": "Body Armour", "main": true, "gems": [["Raise Zombie", 20, 0]]}]},
+    {"name": "artillery-ballista", "skills": [{"slot": "Body Armour", "main": true, "gems": [["Artillery Ballista", 20, 0]]}]},
+    {"name": "fire-trap", "skills": [{"slot": "Body Armour", "main": true, "gems": [["Fire Trap", 20, 0]]}]},
+    {"name": "stormblast-mine", "skills": [{"slot": "Body Armour", "main": true, "gems": [["Stormblast Mine", 20, 0]]}]}
+  ]
+}

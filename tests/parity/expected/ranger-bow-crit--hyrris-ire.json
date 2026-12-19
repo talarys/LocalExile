@@ -19,6 +19,35 @@
     ],
     "name": "Deadeye"
   },
+  "ailments": {
+    "bleed": {
+      "chance": 10,
+      "seconds": 5,
+      "dps": 170.66313005583
+    },
+    "ignite": {
+      "chance": 0,
+      "seconds": 4,
+      "dps": 0
+    },
+    "freeze": {
+      "chance": 67.01
+    },
+    "chill": {
+      "chance": 100,
+      "max": 30
+    },
+    "poison": {
+      "chance": 0,
+      "totalDps": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "shock": {
+      "chance": 67.01,
+      "max": 50
+    }
+  },
   "Str": 104,
   "Dex": 477,
   "Int": 169,
@@ -54,24 +83,32 @@
   "defence": {
     "takenHit": {
       "Cold": 250,
-      "Physical": 1000,
       "Chaos": 650,
+      "Physical": 1000,
       "Lightning": 250,
       "Fire": 250
     },
-    "enemyLevel": 1,
-    "spellSuppressionChance": 100,
-    "blockChance": 0,
     "hitSize": 1000,
-    "meleeEvadeChance": 95
+    "meleeEvadeChance": 95,
+    "spellSuppressionChance": 100,
+    "enemyLevel": 1,
+    "blockChance": 0
   },
   "offence": {
-    "hitsPerUse": 1,
+    "skill": "Lightning Arrow",
+    "averageHit": 96644.7152584,
+    "averageDamage": 96644.7152584,
+    "critMultiplier": 5.08,
+    "critChance": 67.01,
+    "totalDPS": 355718.27055729,
     "speed": 3.68068,
+    "enemyLevel": 1,
+    "hitsPerUse": 1,
+    "hitChance": 100,
     "hitByType": {
       "Cold": 4941.2,
-      "Physical": 416.75,
       "Chaos": 0,
+      "Physical": 416.75,
       "Lightning": 20524.35,
       "Fire": 0
     },
@@ -80,22 +117,14 @@
         4153.6,
         5728.8
       ],
-      "Physical": [
-        208.5,
-        625
-      ],
       "Lightning": [
         3122.9,
         37925.8
+      ],
+      "Physical": [
+        208.5,
+        625
       ]
-    },
-    "hitChance": 100,
-    "averageHit": 96644.7152584,
-    "averageDamage": 96644.7152584,
-    "critMultiplier": 5.08,
-    "totalDPS": 355718.27055729,
-    "enemyLevel": 1,
-    "skill": "Lightning Arrow",
-    "critChance": 67.01
+    }
   }
 }

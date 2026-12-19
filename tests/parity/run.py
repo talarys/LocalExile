@@ -141,7 +141,8 @@ def hit_dealt_stage(builds, area):
 
 def has_main_skill(name):
     """Whether the build has an enabled active skill gem that is not an aura (with none, Path of Building's main skill is
-    its default attack, which the server's run does not use) and Path of Building found a hit or damage over time for it."""
+    its default attack, which the server's run does not use) and Path of Building found a hit, damage over time, or a
+    minion, totem, trap or mine (whose damage is not the player's own hit) for it."""
     path = build_path(name)
     root = ET.fromstring(path.read_text(encoding="utf-8")) if path.exists() else None
     if root is not None and not any(g.get("enabled") == "true" and g.get("skillId") not in AURA_SKILLS for g in root.iter("Gem")):
@@ -151,7 +152,8 @@ def has_main_skill(name):
     except StageError:
         return False
     offence = expected.get("offence") or {}
-    return bool(offence.get("skill")) and (offence.get("averageHit", 0) > 0 or bool(expected.get("skillDot")))
+    return bool(offence.get("skill")) and (offence.get("averageHit", 0) > 0 or bool(expected.get("skillDot"))
+                                           or offence.get("kind", "hit") != "hit")
 
 
 def gateway_stage(command, builds, options):
