@@ -86,7 +86,9 @@ public partial class Program
         var player = OfflinePlayerOf(store, character, area, seed);
         Logic.PrepareCharacter(player, character.Level);
         player.PlayerLife = player.PlayerMaxLife;
-        var run = Logic.OfflineHitTaken(player, n) ?? throw new InvalidOperationException("the game module has no hit-taken run");
+        object? run = null;
+        string? parityState = WithParityState(player, () =>
+            run = Logic.OfflineHitTaken(player, n) ?? throw new InvalidOperationException("the game module has no hit-taken run"));
         return new
         {
             character = character.Name,
@@ -95,6 +97,7 @@ public partial class Program
             @class = character.Class.ToString(),
             seed,
             run,
+            parityState,
         };
     }
 }

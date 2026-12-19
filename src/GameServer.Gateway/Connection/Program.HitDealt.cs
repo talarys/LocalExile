@@ -19,6 +19,7 @@ public partial class Program
         var player = OfflinePlayerOf(store, character, area, seed);
         Logic.PrepareCharacter(player, character.Level);
         player.PlayerLife = player.PlayerMaxLife;
+        LoadParityState(player);   // applied by the game's run, after the area's first frame
         var frames = player.Frames;
         long started = Stopwatch.GetTimestamp();
         // A player the server drives (DriveByServer): it counts as connected, so its updates run as a client's player's do

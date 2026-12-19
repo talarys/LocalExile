@@ -7,7 +7,10 @@ its passive tree and gear); templates/<template>.json lists its swaps, each one 
                "gems": [["Tornado Shot", 21, 20], ["Mirage Archer", 20, 20, false]]}],  # name, level, quality, enabled
    "items": {"Helmet": "Rarity: RARE\\n...",            # Path of Building item text, put in that slot,
              "Ring 1": {"unique": "The Taming"}},      # or a unique by name: its current version, top rolls
-   "config": {"conditionOnConsecratedGround": true}}],  # Config inputs: true/false is a boolean, a number a number
+   "config": {"conditionOnConsecratedGround": true},   # Config inputs: true/false is a boolean, a number a number
+   "state": {"charges": ["frenzy", "power", "endurance"],  # the combat state, the same in Path of Building and on the
+             "flasks": true, "buffs": ["onslaught"]}}],    # server: charges at maximum, the flasks in the flask slots
+                                                           # active, buffs on (a variant's state replaces the base's)
  "base": {"skills": [...], "items": {...}, "config": {...}},  # optional: applied to every variant first, in the same
                                                               # shape, so the template's gems can be named, not given by id
  "xml": "ranger-bow-crit"}  # optional: another template's character (its templates/<xml>.xml) in place of its own
@@ -23,6 +26,17 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE / "templates"
+
+
+# Path of Building's Config inputs for a state (Modules/ConfigOptions.lua).
+CHARGE_INPUTS = {"frenzy": "useFrenzyCharges", "power": "usePowerCharges", "endurance": "useEnduranceCharges"}
+BUFF_INPUTS = {"onslaught": "buffOnslaught"}
+
+
+def state_of(build):
+    """The combat state a build is compared in ({"charges": [...], "flasks": bool, "buffs": [...]}), or None."""
+    found = variant_builds().get(build)
+    return (found[1].get("state") or found[1]["base"].get("state")) if found else None
 
 
 def variant_builds():
@@ -104,6 +118,7 @@ def render(template, variant, gems, pob_dir):
     root = ET.parse(TEMPLATES / f"{template}.xml").getroot()
     _apply(root, variant.get("base", {}), gems, pob_dir)
     _apply(root, variant, gems, pob_dir)
+    _apply_state(root, variant.get("state") or variant.get("base", {}).get("state"))
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode")
 
 
@@ -142,6 +157,22 @@ def _apply(root, variant, gems, pob_dir):
             config.remove(old)
         kind = "boolean" if isinstance(value, bool) else "number" if isinstance(value, (int, float)) else "string"
         ET.SubElement(config, "Input", {"name": key, kind: str(value).lower() if kind == "boolean" else str(value)})
+
+
+def _apply_state(root, state):
+    """The state in Path of Building's terms: the Config inputs of the charges and buffs, and every flask slot active."""
+    if not state:
+        return
+    config = root.find("Config").find("ConfigSet")
+    inputs = [CHARGE_INPUTS[c] for c in state.get("charges", [])] + [BUFF_INPUTS[b] for b in state.get("buffs", [])]
+    for key in inputs:
+        for old in [i for i in config.findall("Input") if i.get("name") == key]:
+            config.remove(old)
+        ET.SubElement(config, "Input", {"name": key, "boolean": "true"})
+    if state.get("flasks"):
+        for slot in root.find("Items").find("ItemSet").findall("Slot"):
+            if slot.get("name", "").startswith("Flask "):
+                slot.set("active", "true")
 
 
 def write_all(out_dir, pob_dir, only=None):

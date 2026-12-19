@@ -156,13 +156,22 @@ def has_main_skill(name):
                                            or offence.get("kind", "hit") != "hit")
 
 
+def state_env(builds):
+    """The Gateway's environment with PARITY_STATE_FILE: the builds' combat states by character name (templates' "state")."""
+    states = {character_name(b): generate.state_of(b) for b in builds if generate.state_of(b)}
+    path = HERE / "pob-out" / "states.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(states), encoding="utf-8")
+    return {**os.environ, "PARITY_STATE_FILE": str(path)}
+
+
 def gateway_stage(command, builds, options):
     """One Gateway offline command for the builds' characters, one JSON line each: {build: dump or StageError}."""
     if not builds:
         return {}
     names = {character_name(b): b for b in builds}
     done = run(["dotnet", "run", "--project", str(REPO / "src" / "GameServer.Gateway"), "--", command, *options,
-                *names], capture_output=True, text=True, check=False, cwd=REPO)
+                *names], capture_output=True, text=True, check=False, cwd=REPO, env=state_env(builds))
     dumps = {}
     for line in done.stdout.splitlines():
         if line.startswith("{"):
@@ -399,6 +408,8 @@ def write_report(results, out_dir, exports=None, damage=None, dealt=None, ailing
     bad = False
     for name, (rows, error) in results.items():
         lines += [f"## {name}", ""]
+        if generate.state_of(name):
+            lines += [f"Combat state: {json.dumps(generate.state_of(name))}", ""]
         export_error = exports.get(name, (None, None))[1]
         found = exports.get(name, (None, None))[0]
         lines += export_lines(export_error if export_error else found)
