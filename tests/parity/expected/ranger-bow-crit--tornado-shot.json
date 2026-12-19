@@ -1,0 +1,97 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/ranger-bow-crit--tornado-shot.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 70,
+    "Dex": 212,
+    "Int": 155
+  },
+  "ascendancy": {
+    "nodes": [
+      5443,
+      24848,
+      26067,
+      28995,
+      45313,
+      53086,
+      56856,
+      59837,
+      64028
+    ],
+    "name": "Deadeye"
+  },
+  "Str": 104,
+  "Dex": 427,
+  "Int": 169,
+  "Life": 5212,
+  "Mana": 718,
+  "EnergyShield": 0,
+  "LifeUnreserved": 5212,
+  "ManaUnreserved": 317,
+  "FireResist": 75,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 70,
+  "FireResistTotal": 122,
+  "ColdResistTotal": 170,
+  "LightningResistTotal": 170,
+  "ChaosResistTotal": 70,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 10500,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 100,
+  "MovementSpeedMod": 1.62,
+  "EffectiveMovementSpeedMod": 1.8792,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 12.6,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 4,
+  "PowerChargesMax": 3,
+  "defence": {
+    "takenHit": {
+      "Cold": 250,
+      "Physical": 1000,
+      "Lightning": 250,
+      "Fire": 250,
+      "Chaos": 300
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "blockChance": 0,
+    "enemyLevel": 1,
+    "spellSuppressionChance": 100
+  },
+  "offence": {
+    "hitsPerUse": 1,
+    "critChance": 67.01,
+    "hitRangeByType": {
+      "Physical": [
+        325,
+        975
+      ],
+      "Lightning": [
+        1796.3,
+        26451.7
+      ]
+    },
+    "averageHit": 55166.234192,
+    "averageDamage": 55166.234192,
+    "critMultiplier": 5.08,
+    "totalDPS": 162439.40389265,
+    "skill": "Tornado Shot",
+    "speed": 2.944544,
+    "hitChance": 100,
+    "enemyLevel": 1,
+    "hitByType": {
+      "Cold": 0,
+      "Physical": 650,
+      "Lightning": 14124,
+      "Fire": 0,
+      "Chaos": 0
+    }
+  }
+}

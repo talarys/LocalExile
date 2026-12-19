@@ -37,8 +37,11 @@ local ENEMY_INPUTS = '\t\t\t<Input name="enemyLevel" number="1"/>\n'
 	.. '\t\t\t<Input name="enemyArmour" number="0"/>\n'
 	.. '\t\t\t<Input name="enemyEvasion" number="0"/>\n'
 	.. '\t\t\t<Input name="enemyBlockChance" number="0"/>\n'
+	-- The target stands 6 grid cells from the character (Modules/Core/Game/HitDealt.cs), about 65 units: the distance a
+	-- projectile travels to it (Far Shot and other distance ramps).
+	.. '\t\t\t<Input name="projectileDistance" number="65"/>\n'
 local injected
-xml, injected = xml:gsub("(\n%s*</ConfigSet>)", "\n" .. ENEMY_INPUTS:gsub("%%", "%%%%") .. "%1", 1)
+xml, injected = xml:gsub("(%s*</ConfigSet>)", "\n" .. ENEMY_INPUTS:gsub("%%", "%%%%") .. "%1", 1)
 assert(injected == 1, "build has no config set to hold the enemy hit")
 
 loadBuildFromXML(xml, EB_BUILD_XML)
@@ -123,6 +126,15 @@ local requirements = {
 	Int = output.ReqInt or 0,
 }
 
+-- The main ascendancy and its allocated nodes (its start node included): the export leaves characters unascended, and
+-- run.py puts this in place afterwards (the Gateway's set-ascendancy).
+local spec = mode.spec
+local ascendancy = { name = spec.curAscendClassName ~= "None" and spec.curAscendClassName or nil, nodes = {} }
+for id, node in pairs(spec.allocNodes) do
+	if node.ascendancyName and node.ascendancyName == spec.curAscendClassName then table.insert(ascendancy.nodes, id) end
+end
+table.sort(ascendancy.nodes)
+
 local raw = {}
 for key, value in pairs(output) do
 	local kind = type(value)
@@ -130,5 +142,5 @@ for key, value in pairs(output) do
 end
 
 local out = assert(io.open(EB_OUT, "wb"))
-out:write(dkjson.encode({ build = EB_BUILD_XML, phase1 = phase1, requirements = requirements, defence = defence, offence = offence, raw = raw }, { indent = true, keyorder = phase1Keys }))
+out:write(dkjson.encode({ build = EB_BUILD_XML, phase1 = phase1, requirements = requirements, ascendancy = ascendancy, defence = defence, offence = offence, raw = raw }, { indent = true, keyorder = phase1Keys }))
 out:close()

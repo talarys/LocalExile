@@ -1,0 +1,97 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/ranger-bow-crit--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 70,
+    "Dex": 212,
+    "Int": 155
+  },
+  "ascendancy": {
+    "nodes": [
+      5443,
+      24848,
+      26067,
+      28995,
+      45313,
+      53086,
+      56856,
+      59837,
+      64028
+    ],
+    "name": "Deadeye"
+  },
+  "Str": 104,
+  "Dex": 427,
+  "Int": 169,
+  "Life": 5212,
+  "Mana": 718,
+  "EnergyShield": 0,
+  "LifeUnreserved": 5212,
+  "ManaUnreserved": 317,
+  "FireResist": 75,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 70,
+  "FireResistTotal": 122,
+  "ColdResistTotal": 170,
+  "LightningResistTotal": 170,
+  "ChaosResistTotal": 70,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 10500,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 100,
+  "MovementSpeedMod": 1.62,
+  "EffectiveMovementSpeedMod": 1.8792,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 12.6,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 4,
+  "PowerChargesMax": 3,
+  "defence": {
+    "enemyLevel": 1,
+    "takenHit": {
+      "Lightning": 250,
+      "Fire": 250,
+      "Cold": 250,
+      "Physical": 1000,
+      "Chaos": 300
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "blockChance": 0,
+    "spellSuppressionChance": 100
+  },
+  "offence": {
+    "enemyLevel": 1,
+    "critChance": 67.01,
+    "skill": "Lightning Arrow",
+    "hitsPerUse": 1,
+    "speed": 3.68068,
+    "hitByType": {
+      "Lightning": 20524.35,
+      "Fire": 0,
+      "Cold": 0,
+      "Physical": 416.75,
+      "Chaos": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        208.5,
+        625
+      ],
+      "Lightning": [
+        3122.9,
+        37925.8
+      ]
+    },
+    "hitChance": 100,
+    "averageHit": 78194.2349288,
+    "averageDamage": 78194.2349288,
+    "critMultiplier": 5.08,
+    "totalDPS": 287807.95661774
+  }
+}

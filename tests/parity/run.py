@@ -115,7 +115,7 @@ def update_expected(builds, pob_dir, pob_out):
         source = {"_about": "Path of Building phase 1 numbers for builds/" + name + ".xml, from PobHeadless "
                             "(run.py --update-expected, evryBuild " + datetime.date.today().isoformat() + ").",}
         (EXPECTED / f"{name}.json").write_text(json.dumps({**source, "requirements": dump["requirements"],
-                                                           **dump["phase1"], "defence": dump["defence"],
+                                                           "ascendancy": dump["ascendancy"], **dump["phase1"], "defence": dump["defence"],
                                                            "offence": dump["offence"]},
                                                           indent=2) + "\n", encoding="utf-8")
 
@@ -211,9 +211,28 @@ def export_stage(name, pob_dir, data_dir, db):
     preview = call(request)
     created = call({**request, "operation": "export", "previewKey": preview["previewKey"]})
     set_active_auras(db, character_name(name), code)
+    warnings = created.get("warnings", [])
+    if ascended := set_ascendancy(name):
+        warnings = [w for w in warnings if not w.startswith("Skipped ascendancy")] + [ascended]
     return {"items": created.get("items"), "gems": created.get("gems"),
             "skippedItems": created.get("skippedItems"), "skippedGems": created.get("skippedGems"),
-            "warnings": created.get("warnings", [])}
+            "warnings": warnings}
+
+
+def set_ascendancy(name):
+    """Gives the build's character its Path of Building ascendancy and nodes (expected/<name>.json "ascendancy"), which
+    the export leaves out, through the Gateway's set-ascendancy (the game's own ascendancy rules). Returns the report's
+    line, or None for a build with no ascendancy."""
+    ascendancy = expected_numbers(name).get("ascendancy") or {}
+    if not ascendancy.get("name"):
+        return None
+    nodes = ",".join(str(n) for n in ascendancy.get("nodes", []))
+    done = run(["dotnet", "run", "--project", str(REPO / "src" / "GameServer.Gateway"), "--", "set-ascendancy",
+                character_name(name), ascendancy["name"], *([nodes] if nodes else [])],
+               capture_output=True, text=True, check=False, cwd=REPO)
+    if done.returncode != 0:
+        raise StageError(f"set-ascendancy {name}: {(done.stderr.strip().splitlines() or ['no output'])[-1]}")
+    return f"Ascendancy set after the export: {done.stdout.strip().splitlines()[-1]}"
 
 
 def export_builds(builds, pob_dir, server):
@@ -350,7 +369,7 @@ def export_lines(found):
         return []
     if isinstance(found, str):
         return [f"Export failed: {found}", ""]
-    notes = [w for w in found["warnings"] if w.startswith(("Skipped", "Omitted")) or "unknown" in w or "partial" in w]
+    notes = [w for w in found["warnings"] if w.startswith(("Skipped", "Omitted", "Ascendancy set")) or "unknown" in w or "partial" in w]
     lines = [f"Export: {found['items']} items, {found['gems']} gems; omitted {found['skippedItems']} items, "
              f"{found['skippedGems']} gems."]
     lines += [f"- {w}" for w in notes] or ["- no omitted entries"]

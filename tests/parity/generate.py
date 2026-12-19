@@ -5,8 +5,11 @@ its passive tree and gear); templates/<template>.json lists its swaps, each one 
   {"name": "mirage",                                    # the build is "<template>--<name>"
    "skills": [{"slot": "Body Armour", "main": true,     # replaces the template's skill group in that slot (or adds one)
                "gems": [["Tornado Shot", 21, 20], ["Mirage Archer", 20, 20, false]]}],  # name, level, quality, enabled
-   "items": {"Helmet": "Rarity: UNIQUE\\n..."},          # Path of Building item text, put in that slot
-   "config": {"conditionOnConsecratedGround": true}}]}  # Config inputs: true/false is a boolean, a number a number
+   "items": {"Helmet": "Rarity: RARE\\n...",            # Path of Building item text, put in that slot,
+             "Ring 1": {"unique": "The Taming"}},      # or a unique by name: its current version, top rolls
+   "config": {"conditionOnConsecratedGround": true}}],  # Config inputs: true/false is a boolean, a number a number
+ "base": {"skills": [...], "items": {...}, "config": {...}}}  # optional: applied to every variant first, in the same
+                                                              # shape, so the template's gems can be named, not given by id
 
 Gem names are Path of Building's (Data/Gems.lua of the evryBuild folder): "Tornado Shot", "Mirage Archer Support" or
 "Mirage Archer" both work, and transfigured gems by their full name. The build names need only the JSON; writing the
@@ -28,11 +31,12 @@ def variant_builds():
         template = spec.stem
         if not (TEMPLATES / f"{template}.xml").exists():
             raise ValueError(f"{spec.name} has no {template}.xml")
-        for variant in json.loads(spec.read_text(encoding="utf-8"))["variants"]:
+        data = json.loads(spec.read_text(encoding="utf-8"))
+        for variant in data["variants"]:
             name = f"{template}--{variant['name']}"
             if name in builds:
                 raise ValueError(f"two variants named {name}")
-            builds[name] = (template, variant)
+            builds[name] = (template, {**variant, "base": data.get("base", {})})
     return builds
 
 
@@ -44,12 +48,43 @@ def gem_table(pob_dir):
         fields = dict(re.findall(r'^\t\t(\w+) = "([^"]*)",', body, re.M))
         if "name" not in fields or "grantedEffectId" not in fields:
             continue
-        entry = (key, fields.get("variantId", fields["grantedEffectId"]), fields["grantedEffectId"], fields["name"])
+        # The game's gem id where Path of Building files the gem under another key (SkillGemSupportElementalDamageWithAttacks
+        # is the game's SupportGemWeaponElementalDamage): evryBuild's exporter matches gemId against the game's ids, and
+        # Path of Building still finds the gem by its skillId.
+        entry = (fields.get("gameId", key), fields.get("variantId", fields["grantedEffectId"]), fields["grantedEffectId"],
+                 fields["name"])
         name = fields["name"].lower()
         table.setdefault(name, entry)
         if "SupportGem" in key or "/SkillGemSupport" in key:
             table.setdefault(name + " support", entry)
     return table
+
+
+def unique_text(pob_dir, name):
+    """Path of Building item text of a unique (Data/Uniques): its current version's modifiers at their top rolls."""
+    for path in sorted((Path(pob_dir) / "Data" / "Uniques").glob("*.lua")):
+        for block in re.findall(r"\[\[\n(.*?)\]\]", path.read_text(encoding="utf-8"), re.S):
+            lines = block.strip("\n").split("\n")
+            if lines[0] != name:
+                continue
+            variants = [l for l in lines if l.startswith("Variant: ")]
+            current = str(len(variants)) if variants else None
+            header, mods, implicits = [], [], None
+            for line in lines[2:]:
+                if implicits is None:
+                    if line.startswith("Implicits: "):
+                        implicits = int(line.split(": ")[1])
+                    elif line.startswith(("Requires ", "LevelReq: ", "Radius: ", "Limited to: ")):
+                        header.append(line)
+                    continue
+                tags = re.match(r"((?:\{[^}]*\})*)(.*)", line)
+                wanted = re.search(r"\{variant:([\d,]+)\}", tags.group(1))
+                mods.append((len(mods) < implicits, None if wanted and current not in wanted.group(1).split(",")
+                             else re.sub(r"\((-?[\d.]+)-(-?[\d.]+)\)", r"\2", tags.group(2))))
+            kept = [(imp, m) for imp, m in mods if m is not None]
+            return "\n".join(["Rarity: UNIQUE", lines[0], lines[1], *header,
+                              f"Implicits: {sum(1 for imp, _ in kept if imp)}", *(m for _, m in kept)])
+    raise ValueError(f"no unique named {name!r} in Path of Building's Data/Uniques")
 
 
 def _gem_element(gems, spec):
@@ -63,9 +98,15 @@ def _gem_element(gems, spec):
                               "level": str(level), "quality": str(quality), "enabled": "true" if enabled else "false"})
 
 
-def render(template, variant, gems):
-    """The build file text of one variant of a template."""
+def render(template, variant, gems, pob_dir):
+    """The build file text of one variant of a template: the template's base first, then the variant."""
     root = ET.parse(TEMPLATES / f"{template}.xml").getroot()
+    _apply(root, variant.get("base", {}), gems, pob_dir)
+    _apply(root, variant, gems, pob_dir)
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode")
+
+
+def _apply(root, variant, gems, pob_dir):
     build = root.find("Build")
     skill_set = root.find("Skills").find("SkillSet")
     for group in variant.get("skills", []):
@@ -86,6 +127,8 @@ def render(template, variant, gems):
     for slot, text in variant.get("items", {}).items():
         new_id = str(max([int(i.get("id")) for i in items.findall("Item")] + [0]) + 1)
         item = ET.Element("Item", {"id": new_id})
+        if isinstance(text, dict):
+            text = unique_text(pob_dir, text["unique"])
         item.text = "\n" + text.strip() + "\n"
         items.insert(len(items.findall("Item")), item)
         placed = next((s for s in item_set.findall("Slot") if s.get("name") == slot), None)
@@ -98,7 +141,6 @@ def render(template, variant, gems):
             config.remove(old)
         kind = "boolean" if isinstance(value, bool) else "number" if isinstance(value, (int, float)) else "string"
         ET.SubElement(config, "Input", {"name": key, kind: str(value).lower() if kind == "boolean" else str(value)})
-    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode")
 
 
 def write_all(out_dir, pob_dir, only=None):
@@ -107,4 +149,4 @@ def write_all(out_dir, pob_dir, only=None):
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, (template, variant) in variant_builds().items():
         if only is None or name in only:
-            (out_dir / f"{name}.xml").write_text(render(template, variant, gems), encoding="utf-8")
+            (out_dir / f"{name}.xml").write_text(render(template, variant, gems, pob_dir), encoding="utf-8")

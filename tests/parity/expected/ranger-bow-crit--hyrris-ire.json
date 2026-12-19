@@ -1,0 +1,101 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/ranger-bow-crit--hyrris-ire.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 70,
+    "Dex": 212,
+    "Int": 155
+  },
+  "ascendancy": {
+    "nodes": [
+      5443,
+      24848,
+      26067,
+      28995,
+      45313,
+      53086,
+      56856,
+      59837,
+      64028
+    ],
+    "name": "Deadeye"
+  },
+  "Str": 104,
+  "Dex": 477,
+  "Int": 169,
+  "Life": 4830,
+  "Mana": 718,
+  "EnergyShield": 0,
+  "LifeUnreserved": 4830,
+  "ManaUnreserved": 317,
+  "FireResist": 75,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 35,
+  "FireResistTotal": 122,
+  "ColdResistTotal": 170,
+  "LightningResistTotal": 122,
+  "ChaosResistTotal": 35,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 14001,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 100,
+  "MovementSpeedMod": 1.56,
+  "EffectiveMovementSpeedMod": 1.8096,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 12.6,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 4,
+  "PowerChargesMax": 3,
+  "defence": {
+    "takenHit": {
+      "Cold": 250,
+      "Physical": 1000,
+      "Chaos": 650,
+      "Lightning": 250,
+      "Fire": 250
+    },
+    "enemyLevel": 1,
+    "spellSuppressionChance": 100,
+    "blockChance": 0,
+    "hitSize": 1000,
+    "meleeEvadeChance": 95
+  },
+  "offence": {
+    "hitsPerUse": 1,
+    "speed": 3.68068,
+    "hitByType": {
+      "Cold": 4941.2,
+      "Physical": 416.75,
+      "Chaos": 0,
+      "Lightning": 20524.35,
+      "Fire": 0
+    },
+    "hitRangeByType": {
+      "Cold": [
+        4153.6,
+        5728.8
+      ],
+      "Physical": [
+        208.5,
+        625
+      ],
+      "Lightning": [
+        3122.9,
+        37925.8
+      ]
+    },
+    "hitChance": 100,
+    "averageHit": 96644.7152584,
+    "averageDamage": 96644.7152584,
+    "critMultiplier": 5.08,
+    "totalDPS": 355718.27055729,
+    "enemyLevel": 1,
+    "skill": "Lightning Arrow",
+    "critChance": 67.01
+  }
+}

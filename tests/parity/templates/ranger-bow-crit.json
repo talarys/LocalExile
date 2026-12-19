@@ -1,0 +1,16 @@
+{
+  "_about": "Archetype 1, crit projectile bow, elemental: a level 100 Lightning Arrow Deadeye (evasion and spell suppression, top-tier rares). The tree is a Covens ladder Deadeye's, fitted to 3.29 by treefit.py; the swaps are what poe.ninja shows most Lightning Arrow and Tornado Shot builds use (templates/archetypes.md). Gale Force is at its maximum, 10: each skill use gains one, so the server's run is at 10 after its first uses.",
+  "base": {
+    "skills": [
+      {"slot": "Weapon 1", "main": true, "gems": [["Lightning Arrow", 20, 20], ["Elemental Damage with Attacks", 20, 20], ["Trinity", 20, 20], ["Mirage Archer", 20, 20, false], ["Inspiration", 20, 20], ["Increased Critical Damage", 20, 20]]},
+      {"slot": "Helmet", "gems": [["Wrath", 20, 20], ["Precision", 20, 20]]}
+    ],
+    "config": {"multiplierGaleForce": 10}
+  },
+  "variants": [
+    {"name": "plain"},
+    {"name": "tornado-shot", "skills": [{"slot": "Weapon 1", "main": true, "gems": [["Tornado Shot", 20, 20], ["Elemental Damage with Attacks", 20, 20], ["Trinity", 20, 20], ["Mirage Archer", 20, 20, false], ["Inspiration", 20, 20], ["Increased Critical Damage", 20, 20]]}]},
+    {"name": "the-taming", "items": {"Ring 1": {"unique": "The Taming"}}},
+    {"name": "hyrris-ire", "items": {"Body Armour": {"unique": "Hyrri's Ire"}}}
+  ]
+}
