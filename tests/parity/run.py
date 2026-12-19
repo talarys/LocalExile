@@ -1,11 +1,12 @@
 """Parity run: Path of Building numbers vs LocalExile's character sheet, per build.
 
 python tests/parity/run.py [--build NAME] [--pob EVRYBUILD_DIR] [--area 1_1_2] [--live] [--keep-server] [--port-base 21000]
+                           [--jobs N] [--no-build] [--hit-taken-hits N] [--hit-dealt-uses N]
 python tests/parity/run.py --update-expected --pob EVRYBUILD_DIR [--build NAME]
 
 Offline (default): the builds' characters are exported into the test database (with --pob, evryBuild's exporter, and the
 build's enabled aura gems saved as the character's active auras; without it the database is used as it is), then
-`character-stats --area` (the Gateway, no client or network) computes each character's final stats in a combat area
+`parity-run --area` (the Gateway, no client or network) computes each character's final stats in a combat area
 (--area, default 1_1_2 The Coast: auras are not restored in towns), which compare.py maps against the saved Path of
 Building numbers in expected/<build>.json. A build whose items or gems need more Str/Dex/Int than the character has is
 "invalid" and is not compared (the game disables such items). No Path of Building is needed for a normal run.
@@ -15,6 +16,7 @@ parity-probe mod; a headless session client logs in, plays the character, and `/
 The compare writes reports/<date>/report.md. Exit code 1 when anything mismatches (or a stage fails).
 """
 import argparse
+import contextlib
 import datetime
 import hashlib
 import json
@@ -23,7 +25,9 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -79,6 +83,27 @@ class StageError(RuntimeError):
     pass
 
 
+TIMES = {}  # stage -> [(label, seconds)]: wall time per stage, per build where a stage runs per build
+
+
+@contextlib.contextmanager
+def timed(stage, label=""):
+    started = time.perf_counter()
+    try:
+        yield
+    finally:
+        TIMES.setdefault(stage, []).append((label, time.perf_counter() - started))
+
+
+def timing_lines():
+    """The Timing section: each stage's wall time (seconds) in the order the stages ran, with its count of runs."""
+    lines = ["| stage | runs | total s | mean s |", "|---|---|---|---|"]
+    for stage, runs in TIMES.items():
+        total = sum(t for _, t in runs)
+        lines.append(f"| {stage} | {len(runs)} | {total:.1f} | {total / len(runs):.1f} |")
+    return lines
+
+
 def run(args, **kw):
     if "game:status" not in args:
         print("  $ " + " ".join(map(str, args)), flush=True)
@@ -103,7 +128,9 @@ def expected_numbers(name):
 
 
 HIT_TAKEN_HITS = 1000  # standard monster hits per damage type in hit-taken (the same size as the defence section's)
-HIT_DEALT_USES = 1000  # uses of the main skill on the plain target in hit-dealt
+HIT_DEALT_USES = 1000  # uses of the main skill on the plain target in hit-dealt (both are set by --hit-taken-hits, --hit-dealt-uses)
+GATEWAY = REPO / "src" / "GameServer.Gateway"
+GATEWAY_BIN = GATEWAY / "bin" / "Debug" / "net10.0"
 
 
 def update_expected(builds, pob_dir, pob_out):
@@ -120,23 +147,6 @@ def update_expected(builds, pob_dir, pob_out):
                                                            **dump["phase1"], "defence": dump["defence"],
                                                            "offence": dump["offence"]},
                                                           indent=2) + "\n", encoding="utf-8")
-
-
-def offline_stage(builds, area):
-    """character-stats (the Gateway, no client) for the builds' characters in an area: {build: dump or StageError}."""
-    return gateway_stage("character-stats", builds, ["--area", area])
-
-
-def hit_taken_stage(builds, area):
-    """hit-taken (the Gateway, no client): each build's character takes HIT_TAKEN_HITS plain monster hits per damage type in
-    the area, through the game's hit code. {build: dump or StageError}."""
-    return gateway_stage("hit-taken", builds, ["--area", area, "--n", str(HIT_TAKEN_HITS)])
-
-
-def hit_dealt_stage(builds, area):
-    """hit-dealt (the Gateway, no client): each build's character uses its main skill HIT_DEALT_USES times on the plain
-    target in the area, through the game's skill-use entry in fast-forward frames. {build: dump or StageError}."""
-    return gateway_stage("hit-dealt", builds, ["--area", area, "--n", str(HIT_DEALT_USES)]) if builds else {}
 
 
 def has_main_skill(name):
@@ -156,26 +166,88 @@ def has_main_skill(name):
                                            or offence.get("kind", "hit") != "hit")
 
 
-def gateway_stage(command, builds, options):
-    """One Gateway offline command for the builds' characters, one JSON line each: {build: dump or StageError}."""
-    if not builds:
-        return {}
-    names = {character_name(b): b for b in builds}
-    done = run(["dotnet", "run", "--project", str(REPO / "src" / "GameServer.Gateway"), "--", command, *options,
-                *names], capture_output=True, text=True, check=False, cwd=REPO)
+def build_gateway():
+    """Builds the Gateway and the game module once (the commands then run the built program, not `dotnet run`)."""
+    with timed("build"):
+        for project in (GATEWAY, REPO / "Modules" / "Core" / "Game" / "Game.csproj"):
+            done = run(["dotnet", "build", str(project), "-c", "Debug", "-v", "q"], cwd=REPO, check=False,
+                       capture_output=True, text=True)
+            if done.returncode != 0:
+                errors = sorted({l.strip() for l in done.stdout.splitlines() if ": error " in l})[:5]
+                raise StageError(f"build of {project.name} failed: " + "; ".join(errors))
+    if not gateway_command():
+        raise StageError("the Gateway is not built in " + str(GATEWAY_BIN))
+
+
+def gateway_command():
+    """The built Gateway's command line (the exe on Windows, the dll through dotnet elsewhere), or None when not built."""
+    exe = GATEWAY_BIN / ("GameServer.Gateway.exe" if os.name == "nt" else "GameServer.Gateway")
+    if exe.exists():
+        return [str(exe)]
+    dll = GATEWAY_BIN / "GameServer.Gateway.dll"
+    return ["dotnet", str(dll)] if dll.exists() else None
+
+
+def gateway_run(args, env=None):
+    command = gateway_command()
+    if not command:
+        raise StageError("the Gateway is not built (run without --no-build)")
+    return run([*command, *map(str, args)], capture_output=True, text=True, check=False, cwd=REPO,
+               env={**os.environ, **(env or {})})
+
+
+def parity_job(group, area, env):
+    """One parity-run process for a group of builds: ({(stage, build): dump}, error text or None)."""
+    names = {character_name(b): b for b in group}
+    args = ["parity-run", "--area", area, "--taken-n", HIT_TAKEN_HITS, "--dealt-n", HIT_DEALT_USES,
+            *[character_name(b) + (":dealt" if has_main_skill(b) else "") for b in group]]
+    done = gateway_run(args, env)
     dumps = {}
     for line in done.stdout.splitlines():
         if line.startswith("{"):
             dump = json.loads(line)
-            dumps[names[dump["character"]]] = dump
-    results = {}
-    for build in builds:
-        if build in dumps:
-            results[build] = dumps[build]
-        else:
-            reason = (done.stderr.strip().splitlines() or ["no output"])[-1]
-            results[build] = StageError(f"{command}: {reason}")
-    return results
+            dumps[(dump["stage"], names[dump["character"]])] = dump
+    return dumps, (done.stderr.strip().splitlines() or ["no output"])[-1]
+
+
+def parity_stage(builds, area, jobs):
+    """The offline stages for the builds' characters, in `jobs` parallel processes (parity-run: character-stats, hit-taken
+    and, for a build with a main skill, hit-dealt, one world start each). With several processes each works on its own
+    snapshot of the characters and accounts databases. Returns the three {build: dump or StageError} maps."""
+    stages = ("character-stats", "hit-taken", "hit-dealt")
+    if not builds:
+        return {}, {}, {}
+    # The builds with a hit-dealt run are the long ones: they are dealt out first, round-robin.
+    ordered = sorted(builds, key=lambda b: not has_main_skill(b))
+    jobs = max(1, min(jobs, len(ordered)))
+    groups = [ordered[i::jobs] for i in range(jobs)]
+    tmp = Path(tempfile.mkdtemp(prefix="parity-db-")) if jobs > 1 else None
+    try:
+        envs = [None] * jobs
+        if tmp:
+            for i in range(jobs):
+                folder = tmp / str(i)
+                folder.mkdir()
+                snapshot(REPO / "data" / "characters.db", folder / "characters.db")
+                snapshot(REPO / "data" / "auth.db", folder / "auth.db")
+                envs[i] = {"Game_CHARACTERS_DB": str(folder / "characters.db")}
+        with timed("parity-run", f"{jobs} jobs"):
+            with ThreadPoolExecutor(jobs) as pool:
+                outcomes = list(pool.map(lambda i: parity_job(groups[i], area, envs[i]), range(jobs)))
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+    results = {stage: {} for stage in stages}
+    for group, (dumps, reason) in zip(groups, outcomes):
+        for build in group:
+            for stage in stages:
+                if (stage, build) in dumps:
+                    results[stage][build] = dumps[(stage, build)]
+                elif stage != "hit-dealt" or has_main_skill(build):
+                    results[stage][build] = StageError(f"{stage}: {reason}")
+    wall = sum(d["wallMs"] for dumps, _ in outcomes for (stage, _), d in dumps.items() if stage == "hit-dealt") / 1000
+    TIMES.setdefault("  of which hit-dealt in-process", []).append(("sum over characters", wall))
+    return results["character-stats"], results["hit-taken"], results["hit-dealt"]
 
 
 def set_active_auras(db, character, code):
@@ -213,31 +285,44 @@ def export_stage(name, pob_dir, data_dir, db):
             raise StageError(f"exporter refused {name}: {reply.get('error')}")
         return reply
 
-    preview = call(request)
-    created = call({**request, "operation": "export", "previewKey": preview["previewKey"]})
-    set_active_auras(db, character_name(name), code)
+    with timed("export", name):
+        preview = call(request)
+        created = call({**request, "operation": "export", "previewKey": preview["previewKey"]})
+        set_active_auras(db, character_name(name), code)
     warnings = created.get("warnings", [])
-    if ascended := set_ascendancy(name):
-        warnings = [w for w in warnings if not w.startswith("Skipped ascendancy")] + [ascended]
+    warnings = [w for w in warnings if not w.startswith("Skipped ascendancy")] if expected_numbers(name).get("ascendancy", {}).get("name") else warnings
     return {"items": created.get("items"), "gems": created.get("gems"),
             "skippedItems": created.get("skippedItems"), "skippedGems": created.get("skippedGems"),
             "warnings": warnings}
 
 
-def set_ascendancy(name):
-    """Gives the build's character its Path of Building ascendancy and nodes (expected/<name>.json "ascendancy"), which
-    the export leaves out, through the Gateway's set-ascendancy (the game's own ascendancy rules). Returns the report's
-    line, or None for a build with no ascendancy."""
-    ascendancy = expected_numbers(name).get("ascendancy") or {}
-    if not ascendancy.get("name"):
-        return None
-    nodes = ",".join(str(n) for n in ascendancy.get("nodes", []))
-    done = run(["dotnet", "run", "--project", str(REPO / "src" / "GameServer.Gateway"), "--", "set-ascendancy",
-                character_name(name), ascendancy["name"], *([nodes] if nodes else [])],
-               capture_output=True, text=True, check=False, cwd=REPO)
+def set_ascendancies(builds):
+    """Gives the builds' characters their Path of Building ascendancy and nodes (expected/<name>.json "ascendancy"), which
+    the export leaves out, through the Gateway's set-ascendancy --batch (the game's own ascendancy rules), one process.
+    Returns {build: the report's line, or an error text (a StageError's) for a refused one}; a build with none is absent."""
+    items, names = [], {}
+    for name in builds:
+        ascendancy = expected_numbers(name).get("ascendancy") or {}
+        if not ascendancy.get("name"):
+            continue
+        nodes = ",".join(str(n) for n in ascendancy.get("nodes", []))
+        items.append(f"{character_name(name)}={ascendancy['name']}" + (f"={nodes}" if nodes else ""))
+        names[character_name(name)] = name
+    if not items:
+        return {}
+    with timed("set-ascendancy", f"{len(items)} builds"):
+        done = gateway_run(["set-ascendancy", "--batch", *items])
     if done.returncode != 0:
-        raise StageError(f"set-ascendancy {name}: {(done.stderr.strip().splitlines() or ['no output'])[-1]}")
-    return f"Ascendancy set after the export: {done.stdout.strip().splitlines()[-1]}"
+        reason = (done.stderr.strip().splitlines() or ["no output"])[-1]
+        return {name: StageError(f"set-ascendancy {name}: {reason}") for name in names.values()}
+    found = {}
+    for line in done.stdout.splitlines():
+        if line.startswith("{"):
+            reply = json.loads(line)
+            name = names[reply["character"]]
+            found[name] = (StageError(f"set-ascendancy {name}: {reply['error']}") if reply.get("error")
+                           else f"Ascendancy set after the export: {reply['message']}")
+    return {name: found.get(name, StageError(f"set-ascendancy {name}: no output")) for name in names.values()}
 
 
 def export_builds(builds, pob_dir, server):
@@ -257,6 +342,12 @@ def export_builds(builds, pob_dir, server):
             findings[name] = (export_stage(name, pob_dir, data, data / "characters.db"), None)
         except (StageError, subprocess.CalledProcessError) as e:
             findings[name] = (None, str(e))
+    ascended = set_ascendancies([b for b in builds if findings[b][1] is None])
+    for name, line in ascended.items():
+        if isinstance(line, StageError):
+            findings[name] = (None, str(line))
+        else:
+            findings[name][0]["warnings"].append(line)
     return findings
 
 
@@ -392,6 +483,7 @@ def write_report(results, out_dir, exports=None, damage=None, dealt=None, ailing
     out_dir.mkdir(parents=True, exist_ok=True)
     lines = [f"# Parity report {out_dir.name}", ""]
     summary = []
+    timing = timing_lines() if TIMES else None
     exports = exports or {}
     damage = damage or {}
     dealt = dealt or {}
@@ -441,11 +533,14 @@ def write_report(results, out_dir, exports=None, damage=None, dealt=None, ailing
     lines += ["## Summary", "", "| build | numbers | damage taken | damage dealt | ailments, damage over time |", "|---|---|---|---|---|"]
     for name, counts, damage_text, dealt_text, ailing_text in summary:
         lines.append(f"| {name} | {counts} | {damage_text} | {dealt_text} | {ailing_text} |")
+    if timing:
+        lines += ["", "## Timing", "", *timing]
     (out_dir / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return summary, bad
 
 
 def main():
+    global HIT_TAKEN_HITS, HIT_DEALT_USES
     ap = argparse.ArgumentParser()
     ap.add_argument("--build", action="append", choices=BUILDS)
     ap.add_argument("--live", action="store_true", help="the stats from a running LocalExile server (see README.md)")
@@ -456,10 +551,19 @@ def main():
     ap.add_argument("--pob-out", default=str(HERE / "pob-out"))
     ap.add_argument("--area", default=COMBAT_AREA, help="the WorldAreas id the offline characters are loaded in")
     ap.add_argument("--port-base", type=int, default=21000)
+    ap.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1),
+                    help="parallel Gateway processes for the offline stages (default: min(4, cpu count))")
+    ap.add_argument("--no-build", action="store_true", help="use the Gateway as it is built, do not build it first")
+    ap.add_argument("--hit-taken-hits", type=int, default=HIT_TAKEN_HITS, help="hit-taken: monster hits per damage type")
+    ap.add_argument("--hit-dealt-uses", type=int, default=HIT_DEALT_USES, help="hit-dealt: uses of the main skill")
     args = ap.parse_args()
+    HIT_TAKEN_HITS, HIT_DEALT_USES = args.hit_taken_hits, args.hit_dealt_uses
     builds = args.build or BUILDS
     pob_out = Path(args.pob_out)
     pob_out.mkdir(parents=True, exist_ok=True)
+    run_started = time.perf_counter()
+    if not args.update_expected and not args.no_build:
+        build_gateway()
     if args.update_expected:
         if not args.pob:
             ap.error("--update-expected needs --pob EVRYBUILD_DIR")
@@ -508,9 +612,11 @@ def main():
                 if args.pob:
                     exports.update(export_builds(batch, Path(args.pob), server))
                 offline = [b for b in batch if not exports.get(b, (None, None))[1]]
-                dumps.update(offline_stage(offline, args.area))
-                taken_dumps.update(hit_taken_stage(offline, args.area))
-                dealt_dumps.update(hit_dealt_stage([b for b in offline if has_main_skill(b)], args.area))
+                offline = [b for b in offline if not exports.get(b, (None, None))[1]]
+                stats, taken, hit = parity_stage(offline, args.area, args.jobs)
+                dumps.update(stats)
+                taken_dumps.update(taken)
+                dealt_dumps.update(hit)
         for name in builds:
             print(f"== {name}", flush=True)
             if exports.get(name, (None, None))[1]:
@@ -548,6 +654,7 @@ def main():
             server.stop()
     summary, bad = write_report(results, HERE / "reports" / today, exports, damage, dealt, ailing)
     print((HERE / "reports" / today / "report.md").read_text(encoding="utf-8"))
+    print("\n".join(["Timing", *timing_lines(), f"total {time.perf_counter() - run_started:.1f} s"]), flush=True)
     return 1 if bad else 0
 
 
