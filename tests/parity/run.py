@@ -362,6 +362,45 @@ def set_ascendancies(builds):
     return {name: found.get(name, StageError(f"set-ascendancy {name}: no output")) for name in names.values()}
 
 
+def set_jewels(builds):
+    """Puts the builds' passive tree jewels (the template's "jewels", their Path of Building items are in the build file's
+    <Sockets>) into their sockets, which the export skips, through the Gateway's set-jewels (the game's own socket rules), one
+    process. Returns {build: [report lines], or an error text (a StageError's) when the command failed}; a build with no jewels is
+    absent. A jewel the game refuses is a line, not a failure: the build then runs without it and the report says so."""
+    batch, names = [], {}
+    for name in builds:
+        jewels = generate.jewels_of(name)
+        if not jewels:
+            continue
+        sockets = {s.get("nodeId") for s in ET.parse(build_path(name)).getroot().iter("Socket")}
+        missing = [j["node"] for j in jewels if str(j["node"]) not in sockets]
+        if missing:
+            return {name: StageError(f"set-jewels {name}: the build file has no socket {missing}")}
+        batch.append({"character": character_name(name), "jewels": [{"node": j["node"], **j["server"]} for j in jewels]})
+        names[character_name(name)] = name
+    if not batch:
+        return {}
+    with tempfile.TemporaryDirectory(prefix="parity-jewels-") as folder:
+        file = Path(folder) / "jewels.json"
+        file.write_text(json.dumps(batch), encoding="utf-8")
+        with timed("set-jewels", f"{len(batch)} builds"):
+            done = gateway_run(["set-jewels", "--batch", file])
+    if done.returncode != 0:
+        reason = (done.stderr.strip().splitlines() or ["no output"])[-1]
+        return {name: StageError(f"set-jewels {name}: {reason}") for name in names.values()}
+    found = {}
+    for line in done.stdout.splitlines():
+        if line.startswith("{"):
+            reply = json.loads(line)
+            name = names[reply["character"]]
+            if reply.get("error"):
+                found[name] = StageError(f"set-jewels {name}: {reply['error']}")
+                continue
+            found[name] = [f"Jewel {j['item']} socketed after the export in {j['node']}" if not j.get("error")
+                           else f"Jewel REFUSED in {j['node']}: {j['error']}" for j in reply["jewels"]]
+    return {name: found.get(name, StageError(f"set-jewels {name}: no output")) for name in names.values()}
+
+
 def export_builds(builds, pob_dir, server):
     """Stops this checkout's servers, restores the base database and exports every build into it."""
     if server is not None:
@@ -385,6 +424,14 @@ def export_builds(builds, pob_dir, server):
             findings[name] = (None, str(line))
         else:
             findings[name][0]["warnings"].append(line)
+    jeweled = set_jewels([b for b in builds if findings[b][1] is None])
+    for name, lines in jeweled.items():
+        if isinstance(lines, StageError):
+            findings[name] = (None, str(lines))
+        else:
+            findings[name][0]["warnings"] += lines
+            # the exporter's own "Skipped N passive-tree jewel(s)" note is now only half the story: the jewels above came back
+            findings[name][0]["warnings"] = [w for w in findings[name][0]["warnings"] if not w.startswith("Skipped") or "passive-tree" not in w]
     return findings
 
 
@@ -502,7 +549,7 @@ def export_lines(found):
         return []
     if isinstance(found, str):
         return [f"Export failed: {found}", ""]
-    notes = [w for w in found["warnings"] if w.startswith(("Skipped", "Omitted", "Ascendancy set")) or "unknown" in w or "partial" in w]
+    notes = [w for w in found["warnings"] if w.startswith(("Skipped", "Omitted", "Ascendancy set", "Jewel")) or "unknown" in w or "partial" in w]
     lines = [f"Export: {found['items']} items, {found['gems']} gems; omitted {found['skippedItems']} items, "
              f"{found['skippedGems']} gems."]
     lines += [f"- {w}" for w in notes] or ["- no omitted entries"]

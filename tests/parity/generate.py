@@ -12,6 +12,11 @@ its passive tree and gear); templates/<template>.json lists its swaps, each one 
    "items": {"Helmet": "Rarity: RARE\\n...",            # Path of Building item text, put in that slot,
              "Ring 1": {"unique": "The Taming"}},      # or a unique by name: its current version, top rolls
    "config": {"conditionOnConsecratedGround": true},   # Config inputs: true/false is a boolean, a number a number
+   "jewels": [{"node": 46882, "unique": "Lethal Pride",  # a passive tree jewel in the socket with that node id (the socket must
+                "server": {"timeless": {"name": "Lethal Pride", "seed": 10000, "conqueror": 1}}}],  # be allocated by the tree), as
+                                                           # "unique" (its Path of Building text, top rolls) or "text" (item text);
+                                                           # "server" says how the Gateway's set-jewels makes the same jewel
+                                                           # (run.py: {"spec": {...ItemCrafter spec}}, {"timeless": ...}, {"escape": ...})
    "state": {"charges": ["frenzy", "power", "endurance"],  # the combat state, the same in Path of Building and on the
              "flasks": true, "buffs": ["onslaught"]}}],    # server: charges at maximum, the flasks in the flask slots
                                                            # active, buffs on (a variant's state replaces the base's)
@@ -150,6 +155,41 @@ def render(template, variant, gems, pob_dir):
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode")
 
 
+def jewels_of(build):
+    """The passive tree jewels of a build, [{"node", "server": {...}}]: the template's base jewels, then the variant's (a variant's
+    jewel replaces the base's in the same socket). run.py gives them to the Gateway's set-jewels."""
+    found = variant_builds().get(build)
+    if not found:
+        return []
+    merged = {}
+    for jewel in [*found[1]["base"].get("jewels", []), *found[1].get("jewels", [])]:
+        merged[jewel["node"]] = {"node": jewel["node"], "server": jewel["server"]}
+    return list(merged.values())
+
+
+def _apply_jewels(root, jewels, pob_dir):
+    """Passive tree jewels: an item in <Items> and a <Socket nodeId itemId> in the active Spec (Path of Building's own saved form).
+    The socket must be allocated: a jewel in an unallocated socket does nothing in either program."""
+    items = root.find("Items")
+    spec = root.find("Tree").find("Spec")
+    allocated = set(spec.get("nodes", "").split(","))
+    sockets = spec.find("Sockets")
+    if sockets is None:
+        sockets = ET.SubElement(spec, "Sockets")
+    for jewel in jewels:
+        node = str(jewel["node"])
+        if node not in allocated:
+            raise ValueError(f"jewel socket {node} is not allocated by the template's tree")
+        text = unique_text(pob_dir, jewel["unique"]) if "unique" in jewel and "text" not in jewel else jewel["text"]
+        new_id = str(max([int(i.get("id")) for i in items.findall("Item")] + [0]) + 1)
+        item = ET.Element("Item", {"id": new_id})
+        item.text = "\n" + text.strip() + "\n"
+        items.insert(len(items.findall("Item")), item)
+        for old in [c for c in sockets.findall("Socket") if c.get("nodeId") == node]:
+            sockets.remove(old)
+        ET.SubElement(sockets, "Socket", {"nodeId": node, "itemId": new_id})
+
+
 def _apply(root, variant, gems, pob_dir):
     build = root.find("Build")
     skill_set = root.find("Skills").find("SkillSet")
@@ -185,6 +225,7 @@ def _apply(root, variant, gems, pob_dir):
         if placed is None:
             placed = ET.SubElement(item_set, "Slot", {"name": slot})
         placed.set("itemId", new_id)
+    _apply_jewels(root, variant.get("jewels", []), pob_dir)
     config = root.find("Config").find("ConfigSet")
     for key, value in variant.get("config", {}).items():
         for old in [i for i in config.findall("Input") if i.get("name") == key]:

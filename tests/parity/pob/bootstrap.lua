@@ -5,6 +5,10 @@ package.path = pob .. "/lua/?.lua;" .. pob .. "/lua/?/init.lua;" .. pob .. "/?.l
 
 local packageDofile = dofile
 function dofile(name)
-	if name == "_SimpleGraphic.def.lua" then name = support .. "/_SimpleGraphic.def.lua" end
+	if name == "_SimpleGraphic.def.lua" then
+		local result = packageDofile(support .. "/_SimpleGraphic.def.lua")
+		Inflate = EB_Inflate -- the stub's Inflate returns nothing: a timeless jewel's lookup table needs the real one (LuaHost.cs)
+		return result
+	end
 	return packageDofile(name)
 end

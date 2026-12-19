@@ -124,6 +124,9 @@ if (args is ["hit-dealt", ..]) return HitDealtCommand(args[1..]);
 // `set-ascendancy <character> <ascendancy> [<node>,...]`: a saved character's main ascendancy, checked by the game's rules
 // (Program.SetAscendancy.cs); the parity suite adds the build's ascendancy after its export.
 if (args is ["set-ascendancy", ..]) return SetAscendancyCommand(args[1..]);
+// `set-jewels --batch <file>`: passive tree jewels into saved characters' sockets, through the game's socket rules
+// (Program.SetJewels.cs); the parity suite adds the build's jewels after set-ascendancy.
+if (args is ["set-jewels", ..]) return SetJewelsCommand(args[1..]);
 // `parity-run [--area <id>] [--taken-n N] [--dealt-n N] <name>[:dealt] ...`: character-stats, hit-taken and hit-dealt in one process
 // (Program.ParityRun.cs); the parity suite's offline stages with one world start.
 if (args is ["parity-run", ..]) return ParityRunCommand(args[1..]);
