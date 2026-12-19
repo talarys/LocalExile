@@ -86,5 +86,74 @@
         }
       ]
     }
-  ]
+  ],
+  "base": {
+    "items": {
+      "Amulet": {
+        "unique": "Whispers of Infinity"
+      }
+    },
+    "jewels": [
+      {
+        "node": 26196,
+        "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\n+30% to Critical Strike Multiplier while affected by Precision\n60% increased Attack Damage while affected by Precision\n15% increased Attack Speed while affected by Precision",
+        "server": {
+          "spec": {
+            "unique": "Watcher's Eye",
+            "mods": [
+              {
+                "id": "PrecisionIncreasedCriticalStrikeMultiplier",
+                "values": [
+                  30
+                ]
+              },
+              {
+                "id": "PrecisionIncreasedAttackDamage",
+                "values": [
+                  60
+                ]
+              },
+              {
+                "id": "PrecisionIncreasedAttackSpeed",
+                "values": [
+                  15
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "node": 26725,
+        "text": "Rarity: RARE\nParity Eye\nCobalt Jewel\nItem Level: 84\nImplicits: 0\n12% increased Global Critical Strike Chance\n+12% to Global Critical Strike Multiplier\n8% increased maximum Energy Shield",
+        "server": {
+          "spec": {
+            "base": "Cobalt Jewel",
+            "rarity": "Rare",
+            "itemLevel": 84,
+            "mods": [
+              {
+                "id": "CriticalStrikeChanceJewel",
+                "values": [
+                  12
+                ]
+              },
+              {
+                "id": "CriticalStrikeMultiplierJewel",
+                "values": [
+                  12
+                ]
+              },
+              {
+                "id": "EnergyShieldJewel",
+                "values": [
+                  8
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
 }

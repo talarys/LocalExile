@@ -1,9 +1,27 @@
 {
-  "_about": "Archetype 2, non-crit elemental attack with ailments: a level 100 Slayer using Elemental Hit with a claw and shield (88% of poe.ninja's Slayer Elemental Hit characters), life with armour and evasion, top-tier rares and The Unseen Hue. The tree is poe.ninja's allocation shares (Covens, min level 90, Elemental Hit, Slayer), fitted to 3.29 by treefit.py: the Slayer notables at 60% and more (Masterful Form, Impact, Brutal Fervour, Bane of Legends) and life nodes; the other popular notables (Feed the Fury, Martial Prowess, Fuel the Fight, Prodigious Defence) are cluster jewel nodes, which are not exported. No bloodline reaches 50% (The Unseen Hand 16%).",
+  "_about": "Archetype 2, non-crit elemental attack with ailments: a level 100 Slayer using Elemental Hit with a claw and shield, life with armour and evasion, top-tier rares. Uniques and jewels are what poe.ninja's Covens Slayer Elemental Hit characters (level 90+) use at about 30% or more: The Unseen Hue (96%), The Taming (54%), Arn's Anguish (51%), Ralakesh's Impatience (58%), Admiral's Arrogance (43%), The Squire (45%), Cinderswallow Urn (33%); jewels The Light of Meaning (66%) and Watcher's Eye with Anger and Precision mods (43%). Not in the build: Lethal Pride (85%, Path of Building's headless run cannot load its timeless data here) and cluster jewels (not yet supported, not exported). The tree is a Covens ladder Slayer Elemental Hit character's (Moritz_Forever) allocation fitted to 3.29 by treefit.py: its notables and jewel sockets first, life for what is left; the ascendancy is kept, no Bloodline.",
   "base": {
     "items": {
       "Ring 1": {
         "unique": "The Unseen Hue"
+      },
+      "Ring 2": {
+        "unique": "The Taming"
+      },
+      "Belt": {
+        "unique": "Arn's Anguish"
+      },
+      "Boots": {
+        "unique": "Ralakesh's Impatience"
+      },
+      "Gloves": {
+        "unique": "Admiral's Arrogance"
+      },
+      "Weapon 2": {
+        "unique": "The Squire"
+      },
+      "Flask 1": {
+        "unique": "Cinderswallow Urn"
       }
     },
     "skills": [
@@ -57,6 +75,49 @@
             20
           ]
         ]
+      }
+    ],
+    "state": {
+      "flasks": true
+    },
+    "jewels": [
+      {
+        "node": 60735,
+        "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\n15% increased Attack Speed while affected by Precision\n60% increased Attack Damage while affected by Precision\nDamage Penetrates 15% Fire Resistance while affected by Anger",
+        "server": {
+          "spec": {
+            "unique": "Watcher's Eye",
+            "mods": [
+              {
+                "id": "PrecisionIncreasedAttackSpeed",
+                "values": [
+                  15
+                ]
+              },
+              {
+                "id": "PrecisionIncreasedAttackDamage",
+                "values": [
+                  60
+                ]
+              },
+              {
+                "id": "AngerFirePenetration",
+                "values": [
+                  15
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "node": 61834,
+        "unique": "The Light of Meaning",
+        "server": {
+          "spec": {
+            "unique": "The Light of Meaning"
+          }
+        }
       }
     ]
   },

@@ -1,11 +1,12 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/chaos-poison--toxic-rain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
-    "Str": 0,
+    "Str": 68,
     "Dex": 212,
     "Int": 154
   },
   "ascendancy": {
+    "name": "Pathfinder",
     "nodes": [
       1697,
       14156,
@@ -16,109 +17,99 @@
       51101,
       63293,
       64111
-    ],
-    "name": "Pathfinder"
+    ]
   },
   "ailments": {
     "ignite": {
-      "chance": 0,
       "seconds": 0,
+      "chance": 0,
       "dps": 0
     },
-    "chill": {
-      "chance": 0,
-      "max": 30
-    },
     "poison": {
-      "chance": 65,
-      "seconds": 2.944,
-      "dps": 1670.4943125,
-      "totalDps": 9043.2813123373
+      "seconds": 2.9857142857143,
+      "totalDps": 42534.297897305,
+      "chance": 100,
+      "dps": 4651.309299
     },
     "freeze": {
       "chance": 0
     },
-    "bleed": {
-      "chance": 0,
-      "seconds": 0,
-      "dps": 0
-    },
     "shock": {
       "chance": 0,
       "max": 50
+    },
+    "bleed": {
+      "seconds": 5.6551724137931,
+      "chance": 30,
+      "dps": 547.28683917804
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
     }
   },
   "skillDot": {
-    "stacks": false,
-    "seconds": 1.221,
-    "dps": 1555.883112
+    "seconds": 1.551,
+    "dps": 2638.561912896,
+    "stacks": false
   },
-  "Str": 334,
-  "Dex": 356,
-  "Int": 158,
-  "Life": 10388,
-  "Mana": 749,
-  "EnergyShield": 341,
-  "LifeUnreserved": 10388,
-  "ManaUnreserved": 749,
+  "Str": 284,
+  "Dex": 361,
+  "Int": 168,
+  "Life": 6170,
+  "Mana": 718,
+  "EnergyShield": 780,
+  "LifeUnreserved": 6170,
+  "ManaUnreserved": 0,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
   "ChaosResist": 75,
-  "FireResistTotal": 254,
-  "ColdResistTotal": 246,
-  "LightningResistTotal": 198,
-  "ChaosResistTotal": 256,
+  "FireResistTotal": 123,
+  "ColdResistTotal": 248,
+  "LightningResistTotal": 163,
+  "ChaosResistTotal": 145,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 0,
-  "Evasion": 7486,
-  "BlockChance": 0,
-  "SpellBlockChance": 0,
+  "Armour": 124,
+  "Evasion": 4960,
+  "BlockChance": 6,
+  "SpellBlockChance": 6,
   "SpellSuppressionChance": 8,
-  "MovementSpeedMod": 1.45,
-  "EffectiveMovementSpeedMod": 1.45,
-  "LifeRegenRecovery": 612.9,
-  "ManaRegenRecovery": 21,
+  "MovementSpeedMod": 1.44,
+  "EffectiveMovementSpeedMod": 1.44,
+  "LifeRegenRecovery": 407.7,
+  "ManaRegenRecovery": 17.6,
   "EnduranceChargesMax": 3,
-  "FrenzyChargesMax": 3,
+  "FrenzyChargesMax": 4,
   "PowerChargesMax": 3,
   "defence": {
-    "blockChance": 0,
-    "spellSuppressionChance": 8,
     "enemyLevel": 1,
+    "blockChance": 6,
     "takenHit": {
-      "Lightning": 250,
       "Fire": 240,
       "Cold": 250,
-      "Physical": 1000,
-      "Chaos": 250
+      "Chaos": 250,
+      "Physical": 980,
+      "Lightning": 250
     },
-    "hitSize": 1000,
-    "meleeEvadeChance": 95
+    "spellSuppressionChance": 8,
+    "meleeEvadeChance": 95,
+    "hitSize": 1000
   },
   "offence": {
-    "kind": "hit",
-    "minion": null,
-    "averageHit": 1613.8787,
-    "averageDamage": 1613.8787,
-    "critMultiplier": 1.5,
-    "totalDPS": 3261.16468909,
-    "totemLimit": null,
-    "hitChance": 100,
-    "skill": "Toxic Rain",
-    "speed": 2.0207,
-    "critChance": 7.8,
-    "hitsPerUse": 1,
     "enemyLevel": 1,
+    "hitsPerUse": 1,
+    "kind": "hit",
+    "critChance": 17.55,
     "hitByType": {
-      "Lightning": 0,
       "Fire": 0,
       "Cold": 0,
+      "Chaos": 1342,
       "Physical": 131.8,
-      "Chaos": 1421.5
+      "Lightning": 0
     },
     "hitRangeByType": {
       "Physical": [
@@ -126,9 +117,18 @@
         198
       ],
       "Chaos": [
-        835,
-        2008
+        787,
+        1897
       ]
-    }
+    },
+    "minion": null,
+    "skill": "Toxic Rain",
+    "speed": 2.1877,
+    "averageHit": 1603.12595,
+    "averageDamage": 1603.12595,
+    "critMultiplier": 1.5,
+    "totalDPS": 3507.158640815,
+    "totemLimit": null,
+    "hitChance": 100
   }
 }

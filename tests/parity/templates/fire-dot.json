@@ -1,5 +1,5 @@
 {
-  "_about": "Archetype 7, fire damage over time with life and regeneration: a level 100 Righteous Fire Chieftain (Nebulis, Cloak of Flame). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; the Chieftain notables and the keystones at about 40% or more that exist on the main 3.29 tree, as the 50% ones are jewel-cluster nodes), fitted to 3.29 by treefit.py; no second ascendancy (98% have none). Variant: Scorching Ray of Immolation.",
+  "_about": "Archetype 7, fire damage over time with life and regeneration: a level 100 Righteous Fire Chieftain (Nebulis, Cloak of Flame). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; the Chieftain notables and the keystones at about 40% or more that exist on the main 3.29 tree, as the 50% ones are jewel-cluster nodes), fitted to 3.29 by treefit.py; no second ascendancy (98% have none). Variant: Scorching Ray of Immolation. Phase B: uniques from poe.ninja (Chieftain Righteous Fire, level 90+): Nebulis 88%, Cloak of Flame 81%, Immortal Flesh 40% (Mageblood 37% is the same slot), Annihilation's Approach 41%, Defiance of Destiny 33%, Cinderswallow Urn 36%; jewels Watcher's Eye 53% (Purity of Fire and Determination mods), Rational Doctrine 35% in allocated basic sockets 28475 and 33631. Foulborn The Red Dream (37%) is a Foulborn mutation not in the 3.29 data: not added. Life stays (Righteous Fire scales with it); the tree gained Arsonist, Holy Fire, Breath of Flames, Acrimony, Heart of Flame and the two sockets in place of life filler.",
   "base": {
     "skills": [
       {
@@ -52,6 +52,60 @@
             20
           ]
         ]
+      }
+    ],
+    "items": {
+      "Boots": {
+        "unique": "Annihilation's Approach"
+      },
+      "Amulet": {
+        "unique": "Defiance of Destiny"
+      },
+      "Belt": {
+        "unique": "Immortal Flesh"
+      },
+      "Flask 1": {
+        "unique": "Cinderswallow Urn"
+      }
+    },
+    "jewels": [
+      {
+        "node": 28475,
+        "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\n10% of Physical Damage from Hits taken as Fire Damage while affected by Purity of Fire\n20% of Cold and Lightning Damage taken as Fire Damage while affected by Purity of Fire\n8% additional Physical Damage Reduction while affected by Determination",
+        "server": {
+          "spec": {
+            "unique": "Watcher's Eye",
+            "mods": [
+              {
+                "id": "PurityOfFireTakePhysicalAsFire",
+                "values": [
+                  10
+                ]
+              },
+              {
+                "id": "PurityOfFireColdAndLightningTakenAsFire",
+                "values": [
+                  20
+                ]
+              },
+              {
+                "id": "DeterminationPhysicalDamageReduction",
+                "values": [
+                  8
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "node": 33631,
+        "text": "Rarity: UNIQUE\nRational Doctrine\nCobalt Jewel\nImplicits: 0\nYou have Consecrated Ground around you while\nstationary if Strength is your highest Attribute\n25% chance to create Profane Ground on Critical\nStrike if Intelligence is your highest Attribute\nEffects of Consecrated Ground you create Linger for 4 seconds\nEffects of Profane Ground you create Linger for 4 seconds",
+        "server": {
+          "spec": {
+            "unique": "Rational Doctrine"
+          }
+        }
       }
     ]
   },

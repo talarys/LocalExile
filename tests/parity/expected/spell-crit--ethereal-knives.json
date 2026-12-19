@@ -6,7 +6,6 @@
     "Int": 194
   },
   "ascendancy": {
-    "name": "Elementalist",
     "nodes": [
       12475,
       16023,
@@ -17,53 +16,54 @@
       56461,
       57197,
       61259
-    ]
+    ],
+    "name": "Elementalist"
   },
   "ailments": {
-    "ignite": {
+    "bleed": {
+      "dps": 0,
       "chance": 0,
-      "seconds": 0,
-      "dps": 0
-    },
-    "poison": {
-      "totalDps": 0,
-      "chance": 0,
-      "seconds": 0,
-      "dps": 0
+      "seconds": 0
     },
     "shock": {
-      "max": 50,
-      "chance": 3.58
+      "chance": 8.02,
+      "max": 50
     },
-    "chill": {
-      "max": 40,
-      "chance": 100
+    "ignite": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 0
     },
     "freeze": {
       "chance": 0
     },
-    "bleed": {
+    "poison": {
+      "totalDps": 0,
+      "dps": 0,
       "chance": 0,
-      "seconds": 0,
-      "dps": 0
+      "seconds": 0
+    },
+    "chill": {
+      "chance": 100,
+      "max": 40
     }
   },
   "skillDot": null,
-  "Str": 204,
+  "Str": 234,
   "Dex": 104,
-  "Int": 362,
-  "Life": 7651,
-  "Mana": 1089,
-  "EnergyShield": 3402,
-  "LifeUnreserved": 7651,
-  "ManaUnreserved": 163,
+  "Int": 402,
+  "Life": 6458,
+  "Mana": 1045,
+  "EnergyShield": 3603,
+  "LifeUnreserved": 6458,
+  "ManaUnreserved": 156,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
   "ChaosResist": 75,
-  "FireResistTotal": 169,
-  "ColdResistTotal": 161,
-  "LightningResistTotal": 161,
+  "FireResistTotal": 166,
+  "ColdResistTotal": 158,
+  "LightningResistTotal": 158,
   "ChaosResistTotal": 119,
   "FireResistMax": null,
   "ColdResistMax": null,
@@ -77,50 +77,50 @@
   "MovementSpeedMod": 1.32,
   "EffectiveMovementSpeedMod": 1.32,
   "LifeRegenRecovery": 0,
-  "ManaRegenRecovery": 37.2,
+  "ManaRegenRecovery": 35.7,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "takenHit": {
-      "Physical": 1000,
-      "Chaos": 250,
-      "Lightning": 250,
-      "Fire": 240,
-      "Cold": 250
-    },
+    "blockChance": 0,
     "hitSize": 1000,
     "meleeEvadeChance": 48,
-    "blockChance": 0,
-    "spellSuppressionChance": 8,
-    "enemyLevel": 1
+    "enemyLevel": 1,
+    "takenHit": {
+      "Lightning": 250,
+      "Fire": 240,
+      "Cold": 250,
+      "Physical": 1000,
+      "Chaos": 250
+    },
+    "spellSuppressionChance": 8
   },
   "offence": {
-    "hitsPerUse": 1,
-    "minion": null,
     "hitByType": {
-      "Physical": 0,
-      "Chaos": 0,
-      "Lightning": 11629.5,
+      "Lightning": 16665.8,
       "Fire": 0,
-      "Cold": 0
+      "Cold": 0,
+      "Physical": 0,
+      "Chaos": 0
     },
     "hitRangeByType": {
       "Lightning": [
-        539,
-        22720
+        771.65,
+        32559.95
       ]
     },
-    "skill": "Ethereal Knives of the Massacre",
     "kind": "hit",
-    "speed": 2.04,
-    "averageHit": 13119.983238,
-    "averageDamage": 13119.983238,
-    "enemyLevel": 1,
-    "totalDPS": 26764.76580552,
+    "averageDamage": 22586.9254188,
+    "averageHit": 22586.9254188,
+    "critChance": 8.02,
+    "critMultiplier": 5.43,
+    "skill": "Ethereal Knives of the Massacre",
     "totemLimit": null,
+    "totalDPS": 51799.348960448,
+    "speed": 2.2933333333333,
+    "enemyLevel": 1,
+    "hitsPerUse": 1,
     "hitChance": 100,
-    "critMultiplier": 4.58,
-    "critChance": 3.58
+    "minion": null
   }
 }

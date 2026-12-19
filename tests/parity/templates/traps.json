@@ -1,5 +1,5 @@
 {
-  "_about": "Archetype 12, damage from traps: a level 100 Fire Trap Chieftain (Nebulis, Cloak of Flame, Immortal Flesh, Righteous Fire alongside). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; Chieftain notables and the keystones above 50% on the 3.29 tree), fitted to 3.29 by treefit.py; no second ascendancy. Variants: Ice Trap, Lightning Trap (gem swaps, not from the shares).",
+  "_about": "Archetype 12, damage from traps: a level 100 Fire Trap Chieftain (Nebulis, Cloak of Flame, Immortal Flesh, Righteous Fire alongside). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; Chieftain notables and the keystones above 50% on the 3.29 tree), fitted to 3.29 by treefit.py; no second ascendancy. Variants: Ice Trap, Lightning Trap (gem swaps, not from the shares). Phase B: uniques from poe.ninja (Chieftain Fire Trap, level 90+): Nebulis 78%, Cloak of Flame 92%, Immortal Flesh 51%, Annihilation's Approach 46%; jewels Watcher's Eye 42% (Purity of Fire and Determination mods), Rational Doctrine 30% in allocated basic sockets 28475 and 33631. Foulborn The Red Dream (37%) is not in the 3.29 data. Life stays as in the RF builds; the tree gained Master Sapper, Heart of Flame, Breath of Flames, Explosive Impact and the two sockets in place of life filler.",
   "base": {
     "skills": [
       {
@@ -62,6 +62,51 @@
             20
           ]
         ]
+      }
+    ],
+    "items": {
+      "Boots": {
+        "unique": "Annihilation's Approach"
+      }
+    },
+    "jewels": [
+      {
+        "node": 28475,
+        "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\n10% of Physical Damage from Hits taken as Fire Damage while affected by Purity of Fire\n20% of Cold and Lightning Damage taken as Fire Damage while affected by Purity of Fire\n8% additional Physical Damage Reduction while affected by Determination",
+        "server": {
+          "spec": {
+            "unique": "Watcher's Eye",
+            "mods": [
+              {
+                "id": "PurityOfFireTakePhysicalAsFire",
+                "values": [
+                  10
+                ]
+              },
+              {
+                "id": "PurityOfFireColdAndLightningTakenAsFire",
+                "values": [
+                  20
+                ]
+              },
+              {
+                "id": "DeterminationPhysicalDamageReduction",
+                "values": [
+                  8
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "node": 33631,
+        "text": "Rarity: UNIQUE\nRational Doctrine\nCobalt Jewel\nImplicits: 0\nYou have Consecrated Ground around you while\nstationary if Strength is your highest Attribute\n25% chance to create Profane Ground on Critical\nStrike if Intelligence is your highest Attribute\nEffects of Consecrated Ground you create Linger for 4 seconds\nEffects of Profane Ground you create Linger for 4 seconds",
+        "server": {
+          "spec": {
+            "unique": "Rational Doctrine"
+          }
+        }
       }
     ]
   },

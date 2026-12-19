@@ -6,6 +6,7 @@
     "Int": 194
   },
   "ascendancy": {
+    "name": "Occultist",
     "nodes": [
       17018,
       18378,
@@ -16,115 +17,114 @@
       43242,
       47630,
       48124
-    ],
-    "name": "Occultist"
+    ]
   },
   "ailments": {
-    "bleed": {
+    "ignite": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 0
+    },
+    "poison": {
+      "dps": 0,
       "seconds": 0,
       "chance": 0,
-      "dps": 0
+      "totalDps": 0
     },
     "freeze": {
       "chance": 0
-    },
-    "ignite": {
-      "seconds": 0,
-      "chance": 0,
-      "dps": 0
     },
     "chill": {
       "chance": 100,
       "max": 30
     },
-    "poison": {
-      "seconds": 0,
-      "totalDps": 0,
-      "chance": 0,
-      "dps": 0
-    },
     "shock": {
       "chance": 0,
       "max": 50
+    },
+    "bleed": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 0
     }
   },
   "skillDot": {
-    "seconds": 3.762,
-    "stacks": false,
-    "dps": 159824.78431816
+    "dps": 329409.05452801,
+    "seconds": 4.125,
+    "stacks": false
   },
   "Str": 124,
   "Dex": 122,
-  "Int": 806,
+  "Int": 766,
   "Life": 1,
-  "Mana": 1715,
-  "EnergyShield": 15978,
+  "Mana": 1592,
+  "EnergyShield": 12094,
   "LifeUnreserved": 1,
-  "ManaUnreserved": 257,
+  "ManaUnreserved": 238,
   "FireResist": 75,
   "ColdResist": 75,
   "LightningResist": 76,
   "ChaosResist": 75,
-  "FireResistTotal": 218,
-  "ColdResistTotal": 218,
+  "FireResistTotal": 162,
+  "ColdResistTotal": 313,
   "LightningResistTotal": 218,
-  "ChaosResistTotal": 148,
+  "ChaosResistTotal": 113,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 0,
-  "Evasion": 36,
+  "Armour": 282,
+  "Evasion": 1903,
   "BlockChance": 25,
   "SpellBlockChance": 0,
   "SpellSuppressionChance": 8,
   "MovementSpeedMod": 1.34,
   "EffectiveMovementSpeedMod": 1.34,
   "LifeRegenRecovery": 0,
-  "ManaRegenRecovery": 37.5,
+  "ManaRegenRecovery": 34.8,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "spellSuppressionChance": 8,
-    "hitSize": 1000,
-    "meleeEvadeChance": 12,
     "enemyLevel": 1,
+    "hitSize": 1000,
+    "meleeEvadeChance": 92,
+    "blockChance": 25,
+    "spellSuppressionChance": 8,
     "takenHit": {
-      "Chaos": 0,
       "Lightning": 216,
       "Fire": 225,
+      "Physical": 846,
       "Cold": 225,
-      "Physical": 900
-    },
-    "blockChance": 25
+      "Chaos": 0
+    }
   },
   "offence": {
-    "critMultiplier": 1.5,
-    "totalDPS": 17849.589274725,
-    "critChance": 2.4,
-    "totemLimit": null,
-    "enemyLevel": 1,
-    "hitsPerUse": 1,
-    "minion": null,
-    "speed": 0.33300033300033,
-    "hitByType": {
-      "Chaos": 0,
-      "Lightning": 0,
-      "Fire": 0,
-      "Cold": 52966.716,
-      "Physical": 0
-    },
     "hitRangeByType": {
       "Cold": [
-        42381.78,
-        63551.652
+        61763.924,
+        92613.824
       ]
     },
-    "skill": "Cold Snap",
     "kind": "hit",
+    "totemLimit": null,
+    "averageHit": 78115.140488,
+    "averageDamage": 78115.140488,
+    "critMultiplier": 1.5,
+    "totalDPS": 26012.367794872,
+    "enemyLevel": 1,
     "hitChance": 100,
-    "averageHit": 53602.316592,
-    "averageDamage": 53602.316592
+    "minion": null,
+    "critChance": 2.4,
+    "hitsPerUse": 1,
+    "speed": 0.33300033300033,
+    "skill": "Cold Snap",
+    "hitByType": {
+      "Lightning": 0,
+      "Fire": 0,
+      "Physical": 0,
+      "Cold": 77188.874,
+      "Chaos": 0
+    }
   }
 }

@@ -1,16 +1,232 @@
 {
-  "_about": "Archetype 1, crit projectile bow, elemental: a level 100 Lightning Arrow Deadeye (evasion and spell suppression, top-tier rares). The tree is a Covens ladder Deadeye's, fitted to 3.29 by treefit.py; the swaps are what poe.ninja shows most Lightning Arrow and Tornado Shot builds use (templates/archetypes.md). Gale Force is at its maximum, 10: each skill use gains one, so the server's run is at 10 after its first uses.",
+  "_about": "Archetype 1, crit projectile bow, elemental: a level 100 Lightning Arrow Deadeye (evasion and spell suppression, top-tier rares) with the uniques and jewels poe.ninja's Covens Deadeye Lightning Arrow characters (level 90+) use most: The Taming (78%), The Fledgling (71%), Headhunter (65%), Hyrri's Ire (59%), Yoke of Suffering (43%), Nimis (45%), flasks Dying Sun (58%) and Cinderswallow Urn (54%); jewels Thread of Hope (83%) in the large socket 32763, Unnatural Instinct (69%) in 33989, Watcher's Eye with Wrath mods (63%) in 60735 and a rare crit jewel in 61834. The tree is the allocation of a Covens ladder Lightning Arrow Deadeye (BrainOffBowOn) fitted to 3.29 by treefit.py (its notables first, life only for the remaining points). Hyrri's Truth (34%) shares the amulet slot with Yoke of Suffering, so it is the hyrris-truth variant; Lethal Pride (78%) is not in the build: Path of Building's headless run cannot load its timeless data here (jewels--lethal-pride fails the same way); Forbidden Flame and Flesh (36%) need a matching pair and are not covered; cluster jewels are not yet supported (not exported). Gale Force is at its maximum, 10: each skill use gains one, so the server's run is at 10 after its first uses.",
   "base": {
     "skills": [
-      {"slot": "Weapon 1", "main": true, "gems": [["Lightning Arrow", 20, 20], ["Elemental Damage with Attacks", 20, 20], ["Trinity", 20, 20], ["Mirage Archer", 20, 20, false], ["Inspiration", 20, 20], ["Increased Critical Damage", 20, 20]]},
-      {"slot": "Helmet", "gems": [["Wrath", 20, 20], ["Precision", 20, 20]]}
+      {
+        "slot": "Weapon 1",
+        "main": true,
+        "gems": [
+          [
+            "Lightning Arrow",
+            20,
+            20
+          ],
+          [
+            "Elemental Damage with Attacks",
+            20,
+            20
+          ],
+          [
+            "Trinity",
+            20,
+            20
+          ],
+          [
+            "Mirage Archer",
+            20,
+            20,
+            false
+          ],
+          [
+            "Inspiration",
+            20,
+            20
+          ],
+          [
+            "Increased Critical Damage",
+            20,
+            20
+          ]
+        ]
+      },
+      {
+        "slot": "Helmet",
+        "gems": [
+          [
+            "Wrath",
+            20,
+            20
+          ],
+          [
+            "Precision",
+            20,
+            20
+          ]
+        ]
+      }
     ],
-    "config": {"multiplierGaleForce": 10}
+    "config": {
+      "multiplierGaleForce": 10
+    },
+    "items": {
+      "Ring 1": {
+        "unique": "The Taming"
+      },
+      "Ring 2": {
+        "unique": "Nimis"
+      },
+      "Helmet": {
+        "unique": "The Fledgling"
+      },
+      "Body Armour": {
+        "unique": "Hyrri's Ire"
+      },
+      "Belt": {
+        "unique": "Headhunter"
+      },
+      "Amulet": {
+        "unique": "Yoke of Suffering"
+      },
+      "Flask 1": {
+        "unique": "Dying Sun"
+      },
+      "Flask 2": {
+        "unique": "Cinderswallow Urn"
+      }
+    },
+    "jewels": [
+      {
+        "node": 32763,
+        "unique": "Thread of Hope",
+        "server": {
+          "spec": {
+            "unique": "Thread of Hope"
+          }
+        }
+      },
+      {
+        "node": 33989,
+        "unique": "Unnatural Instinct",
+        "server": {
+          "spec": {
+            "unique": "Unnatural Instinct"
+          }
+        }
+      },
+      {
+        "node": 60735,
+        "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\n100% increased Critical Strike Chance while affected by Wrath\n60% increased Lightning Damage while affected by Wrath\nDamage Penetrates 15% Lightning Resistance while affected by Wrath",
+        "server": {
+          "spec": {
+            "unique": "Watcher's Eye",
+            "mods": [
+              {
+                "id": "WrathIncreasedCriticalStrikeChance",
+                "values": [
+                  100
+                ]
+              },
+              {
+                "id": "WrathIncreasedLightningDamage",
+                "values": [
+                  60
+                ]
+              },
+              {
+                "id": "WrathLightningPenetration",
+                "values": [
+                  15
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "node": 61834,
+        "text": "Rarity: RARE\nParity Eye\nCobalt Jewel\nItem Level: 84\nImplicits: 0\n7% increased maximum Life\n12% increased Critical Strike Chance\n+12% to Critical Strike Multiplier\n12% increased Projectile Damage",
+        "server": {
+          "spec": {
+            "base": "Cobalt Jewel",
+            "rarity": "Rare",
+            "itemLevel": 84,
+            "mods": [
+              {
+                "id": "PercentIncreasedLifeJewel",
+                "values": [
+                  7
+                ]
+              },
+              {
+                "id": "CriticalStrikeChanceJewel",
+                "values": [
+                  12
+                ]
+              },
+              {
+                "id": "CriticalStrikeMultiplierJewel",
+                "values": [
+                  12
+                ]
+              },
+              {
+                "id": "ProjectileDamageJewel",
+                "values": [
+                  12
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "state": {
+      "flasks": true
+    }
   },
   "variants": [
-    {"name": "plain"},
-    {"name": "tornado-shot", "skills": [{"slot": "Weapon 1", "main": true, "gems": [["Tornado Shot", 20, 20], ["Elemental Damage with Attacks", 20, 20], ["Trinity", 20, 20], ["Mirage Archer", 20, 20, false], ["Inspiration", 20, 20], ["Increased Critical Damage", 20, 20]]}]},
-    {"name": "the-taming", "items": {"Ring 1": {"unique": "The Taming"}}},
-    {"name": "hyrris-ire", "items": {"Body Armour": {"unique": "Hyrri's Ire"}}}
+    {
+      "name": "plain"
+    },
+    {
+      "name": "tornado-shot",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Tornado Shot",
+              20,
+              20
+            ],
+            [
+              "Elemental Damage with Attacks",
+              20,
+              20
+            ],
+            [
+              "Trinity",
+              20,
+              20
+            ],
+            [
+              "Mirage Archer",
+              20,
+              20,
+              false
+            ],
+            [
+              "Inspiration",
+              20,
+              20
+            ],
+            [
+              "Increased Critical Damage",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "hyrris-truth",
+      "items": {
+        "Amulet": {
+          "unique": "Hyrri's Truth"
+        }
+      }
+    }
   ]
 }

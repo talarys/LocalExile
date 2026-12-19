@@ -1,9 +1,18 @@
 {
-  "_about": "Archetype 5, physical impale with a shield: a level 100 Slayer using Shield Crush with Impale, a sword and shield, block and spell block, life with armour and evasion. The tree is poe.ninja's allocation shares (Covens, min level 90, Shield Crush), fitted to 3.29 by treefit.py: Glancing Blows (97%), the Slayer notables (Masterful Form, Impact, Brutal Fervour, Bane of Legends, 62% to 65%) and life nodes. Sword and shield is 90%. No bloodline reaches 50%.",
+  "_about": "Archetype 5, physical impale with a shield: a level 100 Slayer using Shield Crush with Impale, a sword and shield, block and spell block, life with armour and evasion. Uniques and jewels are what poe.ninja's Covens Slayer Shield Crush characters (level 90+) use at about 30% or more: Ralakesh's Impatience (45%), Arn's Anguish (39%), Hands of the High Templar (30%), Lion's Roar (48%); jewels Seething Fury (97%), Watcher's Eye with Determination mods (70%, the build runs Determination), Unnatural Instinct (67%). Darkray Vectors (45%, the same share as Ralakesh's Impatience) is the darkray-vectors variant. Not in the build: Emperor's Vigilance (48%, the exporter cannot identify the unique in the client), Replica Dragonfang's Flight (36%, not in Path of Building's 3.29 unique data), Lethal Pride (87%) and the other timeless jewels (Path of Building's headless run fails to load a build with one here), Forbidden Flame and Flesh (34%, a matching pair), cluster jewels (not yet supported, not exported). The tree is a Covens ladder Slayer Shield Crush character's (Mr_Shyi) allocation fitted to 3.29 by treefit.py: Glancing Blows (98%), its notables and jewel sockets first, life for what is left; the ascendancy is kept, no Bloodline.",
   "base": {
     "items": {
       "Boots": {
         "unique": "Ralakesh's Impatience"
+      },
+      "Belt": {
+        "unique": "Arn's Anguish"
+      },
+      "Gloves": {
+        "unique": "Hands of the High Templar"
+      },
+      "Flask 1": {
+        "unique": "Lion's Roar"
       }
     },
     "skills": [
@@ -42,6 +51,68 @@
             20
           ]
         ]
+      },
+      {
+        "slot": "Helmet",
+        "gems": [
+          [
+            "Determination",
+            20,
+            20
+          ]
+        ]
+      }
+    ],
+    "state": {
+      "flasks": true
+    },
+    "jewels": [
+      {
+        "node": 60735,
+        "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\n+8% Chance to Block Attack Damage while affected by Determination\n8% additional Physical Damage Reduction while affected by Determination\n+1000 to Armour while affected by Determination",
+        "server": {
+          "spec": {
+            "unique": "Watcher's Eye",
+            "mods": [
+              {
+                "id": "DeterminationAdditionalBlock",
+                "values": [
+                  8
+                ]
+              },
+              {
+                "id": "DeterminationPhysicalDamageReduction",
+                "values": [
+                  8
+                ]
+              },
+              {
+                "id": "DeterminationAdditionalArmour",
+                "values": [
+                  1000
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "node": 2491,
+        "unique": "Seething Fury",
+        "server": {
+          "spec": {
+            "unique": "Seething Fury"
+          }
+        }
+      },
+      {
+        "node": 32763,
+        "unique": "Unnatural Instinct",
+        "server": {
+          "spec": {
+            "unique": "Unnatural Instinct"
+          }
+        }
       }
     ]
   },
@@ -89,6 +160,14 @@
           ]
         }
       ]
+    },
+    {
+      "name": "darkray-vectors",
+      "items": {
+        "Boots": {
+          "unique": "Darkray Vectors"
+        }
+      }
     }
   ]
 }

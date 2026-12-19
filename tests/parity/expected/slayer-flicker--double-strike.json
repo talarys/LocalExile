@@ -1,7 +1,7 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/slayer-flicker--double-strike.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
-    "Str": 116,
+    "Str": 155,
     "Dex": 155,
     "Int": 0
   },
@@ -10,30 +10,32 @@
     "nodes": [
       10143,
       16306,
+      17315,
       20954,
       33795,
       38180,
       42293,
       45696,
       50845,
+      61393,
       62817
     ]
   },
   "ailments": {
     "poison": {
       "seconds": 0,
-      "totalDps": 0,
       "chance": 0,
+      "totalDps": 0,
       "dps": 0
-    },
-    "shock": {
-      "chance": 14.5,
-      "max": 50
     },
     "bleed": {
       "seconds": 3.5,
-      "chance": 25,
-      "dps": 9707.3113610066
+      "chance": 45,
+      "dps": 19353.53830171
+    },
+    "shock": {
+      "max": 50,
+      "chance": 44.56
     },
     "ignite": {
       "seconds": 2.8,
@@ -41,90 +43,90 @@
       "dps": 0
     },
     "freeze": {
-      "chance": 19.25
+      "chance": 47.64
     },
     "chill": {
-      "chance": 100,
-      "max": 30
+      "max": 30,
+      "chance": 100
     }
   },
   "skillDot": null,
-  "Str": 474,
-  "Dex": 169,
-  "Int": 170,
-  "Life": 10258,
-  "Mana": 755,
+  "Str": 179,
+  "Dex": 309,
+  "Int": 100,
+  "Life": 4025,
+  "Mana": 684,
   "EnergyShield": 0,
-  "LifeUnreserved": 10258,
-  "ManaUnreserved": 755,
-  "FireResist": 76,
+  "LifeUnreserved": 4025,
+  "ManaUnreserved": 342,
+  "FireResist": 75,
   "ColdResist": 75,
   "LightningResist": 75,
-  "ChaosResist": 8,
-  "FireResistTotal": 199,
-  "ColdResistTotal": 175,
-  "LightningResistTotal": 187,
-  "ChaosResistTotal": 8,
+  "ChaosResist": 0,
+  "FireResistTotal": 226,
+  "ColdResistTotal": 104,
+  "LightningResistTotal": 204,
+  "ChaosResistTotal": 0,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 5246,
-  "Evasion": 3854,
-  "BlockChance": 20,
-  "SpellBlockChance": 0,
-  "SpellSuppressionChance": 10,
-  "MovementSpeedMod": 1.3,
-  "EffectiveMovementSpeedMod": 1.3,
-  "LifeRegenRecovery": 892.4,
-  "ManaRegenRecovery": 21.1,
-  "EnduranceChargesMax": 4,
-  "FrenzyChargesMax": 4,
+  "Armour": 23676,
+  "Evasion": 0,
+  "BlockChance": 31,
+  "SpellBlockChance": 6,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.49,
+  "EffectiveMovementSpeedMod": 1.49,
+  "LifeRegenRecovery": 104.7,
+  "ManaRegenRecovery": 19.2,
+  "EnduranceChargesMax": 7,
+  "FrenzyChargesMax": 7,
   "PowerChargesMax": 3,
   "defence": {
     "takenHit": {
-      "Lightning": 189,
-      "Fire": 181.44,
-      "Cold": 189,
-      "Physical": 297,
-      "Chaos": 828
+      "Lightning": 162,
+      "Fire": 162,
+      "Cold": 162,
+      "Chaos": 900,
+      "Physical": 90
     },
-    "enemyLevel": 1,
-    "meleeEvadeChance": 95,
-    "spellSuppressionChance": 10,
-    "blockChance": 20,
-    "hitSize": 1000
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
+    "blockChance": 31,
+    "spellSuppressionChance": 0,
+    "enemyLevel": 1
   },
   "offence": {
-    "totalDPS": 134454.998856,
+    "critChance": 38.4,
+    "totalDPS": 359182.678032,
     "totemLimit": null,
-    "minion": null,
+    "critMultiplier": 2.7,
     "skill": "Double Strike",
     "hitsPerUse": 2,
-    "critChance": 5,
-    "hitChance": 100,
+    "speed": 3.02,
+    "minion": null,
     "hitByType": {
       "Lightning": 0,
       "Fire": 0,
-      "Cold": 2541.5,
-      "Physical": 22108,
-      "Chaos": 0
-    },
-    "hitRangeByType": {
-      "Cold": [
-        2024,
-        3059
-      ],
-      "Physical": [
-        13455,
-        30761
-      ]
+      "Cold": 8521,
+      "Chaos": 0,
+      "Physical": 27700
     },
     "enemyLevel": 1,
+    "hitChance": 100,
     "kind": "hit",
-    "speed": 2.68176,
-    "averageHit": 25265.7375,
-    "averageDamage": 25068.425,
-    "critMultiplier": 1.5
+    "hitRangeByType": {
+      "Physical": [
+        16858,
+        38542
+      ],
+      "Cold": [
+        6770,
+        10272
+      ]
+    },
+    "averageHit": 59866.0688,
+    "averageDamage": 59467.3308
   }
 }

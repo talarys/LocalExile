@@ -6,6 +6,7 @@
     "Int": 194
   },
   "ascendancy": {
+    "name": "Elementalist",
     "nodes": [
       12475,
       16023,
@@ -16,54 +17,53 @@
       56461,
       57197,
       61259
-    ],
-    "name": "Elementalist"
+    ]
   },
   "ailments": {
-    "poison": {
-      "totalDps": 0,
-      "chance": 0,
-      "seconds": 0,
-      "dps": 0
-    },
     "shock": {
       "max": 50,
-      "chance": 21.72
+      "chance": 23.848
     },
     "bleed": {
-      "chance": 0,
       "seconds": 0,
-      "dps": 0
-    },
-    "freeze": {
+      "dps": 0,
       "chance": 0
     },
     "chill": {
       "max": 40,
       "chance": 100
     },
-    "ignite": {
-      "chance": 0,
+    "poison": {
       "seconds": 0,
-      "dps": 0
+      "totalDps": 0,
+      "dps": 0,
+      "chance": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "ignite": {
+      "seconds": 0,
+      "dps": 0,
+      "chance": 0
     }
   },
   "skillDot": null,
-  "Str": 204,
+  "Str": 234,
   "Dex": 104,
-  "Int": 362,
-  "Life": 7651,
-  "Mana": 1089,
-  "EnergyShield": 3402,
-  "LifeUnreserved": 7651,
-  "ManaUnreserved": 163,
+  "Int": 402,
+  "Life": 6458,
+  "Mana": 1045,
+  "EnergyShield": 3603,
+  "LifeUnreserved": 6458,
+  "ManaUnreserved": 156,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
   "ChaosResist": 75,
-  "FireResistTotal": 169,
-  "ColdResistTotal": 161,
-  "LightningResistTotal": 161,
+  "FireResistTotal": 166,
+  "ColdResistTotal": 158,
+  "LightningResistTotal": 158,
   "ChaosResistTotal": 119,
   "FireResistMax": null,
   "ColdResistMax": null,
@@ -77,46 +77,46 @@
   "MovementSpeedMod": 1.32,
   "EffectiveMovementSpeedMod": 1.32,
   "LifeRegenRecovery": 0,
-  "ManaRegenRecovery": 37.2,
+  "ManaRegenRecovery": 35.7,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
+    "enemyLevel": 1,
+    "hitSize": 1000,
     "meleeEvadeChance": 48,
     "blockChance": 0,
     "spellSuppressionChance": 8,
-    "enemyLevel": 1,
     "takenHit": {
       "Lightning": 250,
       "Fire": 240,
       "Cold": 250,
       "Physical": 1000,
       "Chaos": 250
-    },
-    "hitSize": 1000
+    }
   },
   "offence": {
-    "totemLimit": null,
-    "totalDPS": 764939.8252342,
-    "speed": 8.15,
+    "speed": 9.1,
     "skill": "Lightning Tendrils of Eccentricity",
-    "minion": null,
-    "hitsPerUse": 1,
-    "critChance": 21.72,
     "hitRangeByType": {
       "Lightning": [
-        2184,
-        98497
+        3163.65,
+        142692
       ]
     },
-    "hitChance": 100,
     "kind": "hit",
+    "totemLimit": null,
+    "averageHit": 156930.35281998,
+    "averageDamage": 156930.35281998,
     "enemyLevel": 1,
-    "averageHit": 93857.647268,
-    "averageDamage": 93857.647268,
-    "critMultiplier": 4.98,
+    "totalDPS": 1428066.2106618,
+    "critChance": 23.848,
+    "minion": null,
+    "critMultiplier": 5.83,
+    "hitChance": 100,
+    "hitsPerUse": 1,
     "hitByType": {
-      "Lightning": 50340.5,
+      "Lightning": 72927.825,
       "Fire": 0,
       "Cold": 0,
       "Physical": 0,

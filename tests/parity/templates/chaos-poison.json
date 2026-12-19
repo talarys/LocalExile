@@ -1,5 +1,5 @@
 {
-  "_about": "Archetype 8, chaos damage over time with poison and life: a level 100 Poisonous Concoction of Bouncing Pathfinder (Fury Valve, Betrayal's Sting, no weapon, as poe.ninja shows). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; the main-tree notables and keystones at about 50% or more are jewel-cluster nodes, so the usual poison notables stand in), fitted to 3.29 by treefit.py; no second ascendancy (100% have none). Variants: Toxic Rain, Caustic Arrow (a bow and quiver put on). Five flasks (Eternal Life, Quicksilver, Jade, Basalt, Diamond) and the skill's Life part (the skill adds chaos damage from life flask recovery).",
+  "_about": "Archetype 8, chaos damage over time with poison and life: a level 100 Poisonous Concoction of Bouncing Pathfinder (Fury Valve, Betrayal's Sting, no weapon, as poe.ninja shows). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; the main-tree notables and keystones at about 50% or more are jewel-cluster nodes, so the usual poison notables stand in), fitted to 3.29 by treefit.py; no second ascendancy (100% have none). Variants: Toxic Rain, Caustic Arrow (a bow and quiver put on). Five flasks (Eternal Life, Quicksilver, Jade, Basalt, Diamond) and the skill's Life part (the skill adds chaos damage from life flask recovery). Phase B: uniques from poe.ninja (Pathfinder Poisonous Concoction of Bouncing, level 90+): Fury Valve 95%, Betrayal's Sting 94%, Dendrobate 48%, Snakebite 42%, Ralakesh's Impatience 43%, Olesya's Delight 42%, Svalinn 38% (the bow variants replace it with a quiver); jewels The Light of Meaning 71% (Chaos Damage), Watcher's Eye 49% (Malevolence mods; the template now runs Malevolence and Purity of Elements in the helmet), Unnatural Instinct 33%, Replica Reckless Defence 34% in allocated basic sockets 36634, 26196, 26725, 54127 (33631 is allocated and left empty: Brutal Restraint, 48%, is not added because PobHeadless cannot load its timeless data, evryBuild ships BrutalRestraint.zip without the .bin). Not added: Impossible Escape 45% (needs a socket within reach of a keystone and a keystone choice; not set up), Forbidden Flame and Forbidden Flesh 32% (second ascendancy, not needed), Doppelganger Guise 29%. Tree: filler replaced by Swift Venoms, Fatal Toxins, Hunter's Gambit and the five sockets.",
   "base": {
     "skills": [
       {
@@ -41,6 +41,21 @@
             20
           ]
         ]
+      },
+      {
+        "slot": "Helmet",
+        "gems": [
+          [
+            "Malevolence",
+            20,
+            20
+          ],
+          [
+            "Purity of Elements",
+            20,
+            20
+          ]
+        ]
       }
     ],
     "items": {
@@ -48,8 +63,81 @@
       "Flask 2": "Rarity: NORMAL\nQuicksilver Flask\nItem Level: 86\nImplicits: 0",
       "Flask 3": "Rarity: NORMAL\nJade Flask\nItem Level: 86\nImplicits: 0",
       "Flask 4": "Rarity: NORMAL\nBasalt Flask\nItem Level: 86\nImplicits: 0",
-      "Flask 5": "Rarity: NORMAL\nDiamond Flask\nItem Level: 86\nImplicits: 0"
-    }
+      "Flask 5": "Rarity: NORMAL\nDiamond Flask\nItem Level: 86\nImplicits: 0",
+      "Body Armour": {
+        "unique": "Dendrobate"
+      },
+      "Gloves": {
+        "unique": "Snakebite"
+      },
+      "Boots": {
+        "unique": "Ralakesh's Impatience"
+      },
+      "Belt": {
+        "unique": "Olesya's Delight"
+      },
+      "Weapon 2": {
+        "unique": "Svalinn"
+      }
+    },
+    "jewels": [
+      {
+        "node": 36634,
+        "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\n+22% to Damage over Time Multiplier while affected by Malevolence\nDamaging Ailments you inflict deal Damage 15% faster while affected by Malevolence\n12% increased Recovery rate of Life and Energy Shield while affected by Malevolence",
+        "server": {
+          "spec": {
+            "unique": "Watcher's Eye",
+            "mods": [
+              {
+                "id": "MalevolenceDamageOverTimeMultiplier",
+                "values": [
+                  22
+                ]
+              },
+              {
+                "id": "MalevolenceYourAilmentsDealDamageFaster",
+                "values": [
+                  15
+                ]
+              },
+              {
+                "id": "MalevolenceLifeAndEnergyShieldRecoveryRate",
+                "values": [
+                  12
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "node": 26196,
+        "text": "Rarity: UNIQUE\nThe Light of Meaning\nPrismatic Jewel\nVariant: Life\nVariant: Energy Shield\nVariant: Mana\nVariant: Armour\nVariant: Evasion Rating\nVariant: Attributes\nVariant: Global Crit Chance\nVariant: Physical Damage\nVariant: Lightning Damage\nVariant: Cold Damage\nVariant: Fire Damage\nVariant: Chaos Damage\nVariant: Chaos Resistance\nSelected Variant: 12\nLimited to: 1\nRadius: Large\nImplicits: 0\nSelected Variant: 1\nPassive Skills in Radius also grant 6% increased Chaos Damage",
+        "server": {
+          "spec": {
+            "unique": "The Light of Meaning (Chaos Damage)"
+          }
+        }
+      },
+      {
+        "node": 26725,
+        "text": "Rarity: UNIQUE\nUnnatural Instinct\nViridian Jewel\nLimited to: 1\nRadius: Small\nImplicits: 0\nAllocated Small Passive Skills in Radius grant nothing\nGrants all bonuses of Unallocated Small Passive Skills in Radius",
+        "server": {
+          "spec": {
+            "unique": "Unnatural Instinct"
+          }
+        }
+      },
+      {
+        "node": 54127,
+        "text": "Rarity: UNIQUE\nReplica Reckless Defence\nCobalt Jewel\nVariant: Pre 3.25.0\nVariant: Current\nSelected Variant: 2\nImplicits: 0\n+6% Chance to Block Attack Damage\n+6% Chance to Block Spell Damage\n+10% chance to be Frozen, Shocked and Ignited",
+        "server": {
+          "spec": {
+            "unique": "Replica Reckless Defence (Current)"
+          }
+        }
+      }
+    ]
   },
   "variants": [
     {

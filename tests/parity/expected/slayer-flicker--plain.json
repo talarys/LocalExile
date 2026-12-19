@@ -1,7 +1,7 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/slayer-flicker--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
-    "Str": 116,
+    "Str": 155,
     "Dex": 155,
     "Int": 0
   },
@@ -9,122 +9,124 @@
     "nodes": [
       10143,
       16306,
+      17315,
       20954,
       33795,
       38180,
       42293,
       45696,
       50845,
+      61393,
       62817
     ],
     "name": "Slayer"
   },
   "ailments": {
     "freeze": {
-      "chance": 19.25
-    },
-    "poison": {
-      "dps": 0,
-      "seconds": 0,
-      "totalDps": 0,
-      "chance": 0
-    },
-    "ignite": {
-      "dps": 0,
-      "seconds": 2.8,
-      "chance": 0
-    },
-    "bleed": {
-      "dps": 0,
-      "seconds": 0,
-      "chance": 0
+      "chance": 47.64
     },
     "chill": {
       "max": 30,
       "chance": 100
     },
+    "poison": {
+      "dps": 0,
+      "chance": 0,
+      "totalDps": 0,
+      "seconds": 0
+    },
+    "bleed": {
+      "dps": 17650.586516976,
+      "chance": 20,
+      "seconds": 3.5
+    },
+    "ignite": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 2.8
+    },
     "shock": {
       "max": 50,
-      "chance": 14.5
+      "chance": 44.56
     }
   },
   "skillDot": null,
-  "Str": 474,
-  "Dex": 169,
-  "Int": 170,
-  "Life": 10258,
-  "Mana": 755,
+  "Str": 179,
+  "Dex": 309,
+  "Int": 100,
+  "Life": 4025,
+  "Mana": 684,
   "EnergyShield": 0,
-  "LifeUnreserved": 10258,
-  "ManaUnreserved": 755,
-  "FireResist": 76,
+  "LifeUnreserved": 4025,
+  "ManaUnreserved": 342,
+  "FireResist": 75,
   "ColdResist": 75,
   "LightningResist": 75,
-  "ChaosResist": 8,
-  "FireResistTotal": 199,
-  "ColdResistTotal": 175,
-  "LightningResistTotal": 187,
-  "ChaosResistTotal": 8,
+  "ChaosResist": 0,
+  "FireResistTotal": 226,
+  "ColdResistTotal": 104,
+  "LightningResistTotal": 204,
+  "ChaosResistTotal": 0,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 5246,
-  "Evasion": 3854,
-  "BlockChance": 20,
-  "SpellBlockChance": 0,
-  "SpellSuppressionChance": 10,
-  "MovementSpeedMod": 1.5,
-  "EffectiveMovementSpeedMod": 1.5,
-  "LifeRegenRecovery": 892.4,
-  "ManaRegenRecovery": 21.1,
-  "EnduranceChargesMax": 4,
-  "FrenzyChargesMax": 4,
+  "Armour": 23676,
+  "Evasion": 0,
+  "BlockChance": 31,
+  "SpellBlockChance": 6,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.69,
+  "EffectiveMovementSpeedMod": 1.69,
+  "LifeRegenRecovery": 104.7,
+  "ManaRegenRecovery": 19.2,
+  "EnduranceChargesMax": 7,
+  "FrenzyChargesMax": 7,
   "PowerChargesMax": 3,
   "defence": {
-    "takenHit": {
-      "Physical": 297,
-      "Chaos": 828,
-      "Lightning": 189,
-      "Fire": 181.44,
-      "Cold": 189
-    },
     "hitSize": 1000,
-    "meleeEvadeChance": 95,
-    "blockChance": 20,
-    "spellSuppressionChance": 10,
-    "enemyLevel": 1
+    "meleeEvadeChance": 0,
+    "spellSuppressionChance": 0,
+    "blockChance": 31,
+    "enemyLevel": 1,
+    "takenHit": {
+      "Physical": 90,
+      "Lightning": 162,
+      "Fire": 162,
+      "Chaos": 900,
+      "Cold": 162
+    }
   },
   "offence": {
-    "averageHit": 25222.6875,
-    "averageDamage": 25025.63125,
-    "critMultiplier": 1.5,
-    "totalDPS": 126516.57827175,
-    "skill": "Flicker Strike",
+    "totalDPS": 376494.5448768,
+    "critChance": 38.4,
     "totemLimit": null,
-    "minion": null,
+    "speed": 6.342,
     "hitsPerUse": 1,
-    "hitChance": 100,
-    "speed": 5.05548,
     "enemyLevel": 1,
-    "hitRangeByType": {
-      "Physical": [
-        13432,
-        30708
-      ],
-      "Cold": [
-        2021,
-        3054
-      ]
-    },
+    "minion": null,
     "hitByType": {
-      "Physical": 22070,
-      "Chaos": 0,
+      "Physical": 27653,
       "Lightning": 0,
       "Fire": 0,
-      "Cold": 2537.5
+      "Chaos": 0,
+      "Cold": 8506
     },
+    "hitRangeByType": {
+      "Cold": [
+        6758,
+        10254
+      ],
+      "Physical": [
+        16829,
+        38477
+      ]
+    },
+    "critMultiplier": 2.7,
     "kind": "hit",
-    "critChance": 5
+    "hitChance": 100,
+    "averageHit": 59763.5952,
+    "averageDamage": 59365.2704,
+    "skill": "Flicker Strike"
   }
 }

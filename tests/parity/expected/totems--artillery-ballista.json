@@ -6,7 +6,6 @@
     "Int": 155
   },
   "ascendancy": {
-    "name": "Hierophant",
     "nodes": [
       1105,
       14870,
@@ -17,53 +16,54 @@
       34434,
       40510,
       44797
-    ]
+    ],
+    "name": "Hierophant"
   },
   "ailments": {
-    "chill": {
-      "chance": 0,
-      "max": 30
+    "shock": {
+      "chance": 67.58,
+      "max": 50
     },
     "poison": {
-      "dps": 0,
-      "totalDps": 0,
       "chance": 0,
-      "seconds": 0
+      "seconds": 0,
+      "totalDps": 0,
+      "dps": 0
     },
-    "ignite": {
-      "dps": 317.89431634536,
-      "chance": 57.15,
-      "seconds": 4
+    "bleed": {
+      "chance": 0,
+      "seconds": 4.7619047619048,
+      "dps": 0
     },
     "freeze": {
       "chance": 0
     },
-    "bleed": {
-      "dps": 0,
+    "chill": {
       "chance": 0,
-      "seconds": 0
+      "max": 30
     },
-    "shock": {
-      "chance": 57.15,
-      "max": 50
+    "ignite": {
+      "chance": 67.58,
+      "seconds": 4,
+      "dps": 371.44997652907
     }
   },
   "skillDot": null,
-  "Str": 209,
-  "Dex": 370,
-  "Int": 514,
-  "Life": 7073,
-  "Mana": 1837,
-  "EnergyShield": 1847,
-  "LifeUnreserved": 7073,
-  "ManaUnreserved": 918,
+  "Str": 249,
+  "Dex": 360,
+  "Int": 554,
+  "Life": 5405,
+  "Mana": 1798,
+  "EnergyShield": 2120,
+  "LifeUnreserved": 5405,
+  "ManaUnreserved": 899,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
   "ChaosResist": 8,
-  "FireResistTotal": 203,
-  "ColdResistTotal": 149,
-  "LightningResistTotal": 195,
+  "FireResistTotal": 197,
+  "ColdResistTotal": 143,
+  "LightningResistTotal": 189,
   "ChaosResistTotal": 8,
   "FireResistMax": null,
   "ColdResistMax": null,
@@ -76,55 +76,55 @@
   "SpellSuppressionChance": 0,
   "MovementSpeedMod": 1.27,
   "EffectiveMovementSpeedMod": 1.27,
-  "LifeRegenRecovery": 834.6,
-  "ManaRegenRecovery": 321.5,
+  "LifeRegenRecovery": 681,
+  "ManaRegenRecovery": 314.7,
   "EnduranceChargesMax": 4,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 4,
   "defence": {
+    "hitSize": 1000,
+    "meleeEvadeChance": 5,
+    "blockChance": 0,
     "spellSuppressionChance": 0,
+    "enemyLevel": 1,
     "takenHit": {
       "Lightning": 210,
       "Fire": 201.6,
       "Cold": 210,
       "Chaos": 920,
       "Physical": 840
-    },
-    "hitSize": 1000,
-    "meleeEvadeChance": 5,
-    "blockChance": 0,
-    "enemyLevel": 1
+    }
   },
   "offence": {
-    "hitsPerUse": 1,
+    "kind": "totem",
+    "hitChance": 100,
+    "averageHit": 13525.3619116,
+    "averageDamage": 13525.3619116,
+    "critMultiplier": 3.94,
+    "critChance": 67.58,
     "totemLimit": 9,
+    "totalDPS": 14794.717127004,
+    "speed": 1.09385,
     "minion": null,
+    "hitsPerUse": 1,
+    "skill": "Artillery Ballista",
+    "enemyLevel": 1,
     "hitByType": {
-      "Lightning": 3682,
-      "Fire": 196.5,
+      "Lightning": 4307.8,
+      "Fire": 220.5,
       "Cold": 0,
       "Chaos": 0,
       "Physical": 0
     },
     "hitRangeByType": {
       "Lightning": [
-        793.8,
-        6570.2
+        919.8,
+        7695.8
       ],
       "Fire": [
-        98,
-        295
+        110,
+        331
       ]
-    },
-    "hitChance": 100,
-    "kind": "totem",
-    "skill": "Artillery Ballista",
-    "averageHit": 9951.881935,
-    "averageDamage": 9951.881935,
-    "critMultiplier": 3.74,
-    "critChance": 57.15,
-    "speed": 1.01035,
-    "totalDPS": 10054.883913027,
-    "enemyLevel": 1
+    }
   }
 }

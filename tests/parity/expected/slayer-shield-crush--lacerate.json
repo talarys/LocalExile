@@ -1,13 +1,15 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/slayer-shield-crush--lacerate.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
-    "Str": 133,
+    "Str": 155,
     "Dex": 133,
-    "Int": 35
+    "Int": 51
   },
   "ascendancy": {
     "nodes": [
+      3184,
       10143,
+      15286,
       16306,
       20954,
       33795,
@@ -20,6 +22,15 @@
     "name": "Slayer"
   },
   "ailments": {
+    "shock": {
+      "chance": 0,
+      "max": 50
+    },
+    "bleed": {
+      "seconds": 5,
+      "chance": 25,
+      "dps": 17049.26844209
+    },
     "freeze": {
       "chance": 0
     },
@@ -27,100 +38,91 @@
       "chance": 0,
       "max": 30
     },
-    "shock": {
-      "chance": 0,
-      "max": 50
-    },
-    "bleed": {
-      "chance": 25,
-      "seconds": 5,
-      "dps": 13673.236627299
-    },
     "poison": {
-      "chance": 0,
       "totalDps": 0,
       "seconds": 0,
+      "chance": 0,
       "dps": 0
     },
     "ignite": {
-      "chance": 0,
       "seconds": 0,
+      "chance": 0,
       "dps": 0
     }
   },
   "skillDot": null,
-  "Str": 528,
-  "Dex": 158,
-  "Int": 194,
-  "Life": 11258,
-  "Mana": 768,
-  "EnergyShield": 22,
-  "LifeUnreserved": 11258,
-  "ManaUnreserved": 768,
-  "FireResist": 76,
+  "Str": 268,
+  "Dex": 368,
+  "Int": 74,
+  "Life": 5053,
+  "Mana": 671,
+  "EnergyShield": 106,
+  "LifeUnreserved": 5053,
+  "ManaUnreserved": 360,
+  "FireResist": 75,
   "ColdResist": 75,
   "LightningResist": 75,
-  "ChaosResist": 64,
-  "FireResistTotal": 240,
-  "ColdResistTotal": 170,
-  "LightningResistTotal": 187,
-  "ChaosResistTotal": 64,
+  "ChaosResist": 56,
+  "FireResistTotal": 254,
+  "ColdResistTotal": 148,
+  "LightningResistTotal": 185,
+  "ChaosResistTotal": 56,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 7677,
-  "Evasion": 4796,
-  "BlockChance": 60,
-  "SpellBlockChance": 44,
+  "Armour": 21455,
+  "Evasion": 7247,
+  "BlockChance": 65,
+  "SpellBlockChance": 65,
   "SpellSuppressionChance": 0,
-  "MovementSpeedMod": 1.19,
-  "EffectiveMovementSpeedMod": 1.19,
-  "LifeRegenRecovery": 979.4,
-  "ManaRegenRecovery": 21.5,
-  "EnduranceChargesMax": 4,
-  "FrenzyChargesMax": 4,
+  "MovementSpeedMod": 1.27,
+  "EffectiveMovementSpeedMod": 1.27,
+  "LifeRegenRecovery": 131.4,
+  "ManaRegenRecovery": 11.7,
+  "EnduranceChargesMax": 6,
+  "FrenzyChargesMax": 6,
   "PowerChargesMax": 3,
   "defence": {
-    "meleeEvadeChance": 95,
-    "blockChance": 60,
-    "spellSuppressionChance": 0,
     "enemyLevel": 1,
     "takenHit": {
-      "Chaos": 324,
-      "Lightning": 225,
-      "Fire": 216,
+      "Physical": 99,
       "Cold": 225,
-      "Physical": 351
+      "Chaos": 396,
+      "Lightning": 225,
+      "Fire": 225
     },
-    "hitSize": 1000
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "spellSuppressionChance": 0,
+    "blockChance": 65
   },
   "offence": {
+    "averageDamage": 34368.88,
+    "critMultiplier": 1.8,
+    "totalDPS": 59473.9720848,
+    "totemLimit": null,
+    "critChance": 15,
     "hitRangeByType": {
       "Physical": [
-        15672,
-        35319
+        18731,
+        42642
       ]
     },
-    "critChance": 12.5,
-    "kind": "hit",
-    "averageHit": 27088.96875,
-    "averageDamage": 27088.96875,
-    "critMultiplier": 1.5,
-    "totalDPS": 32887.09162125,
-    "totemLimit": null,
-    "hitChance": 100,
-    "speed": 1.21404,
-    "skill": "Lacerate",
     "hitsPerUse": 1,
     "enemyLevel": 1,
-    "minion": null,
+    "speed": 1.73046,
     "hitByType": {
+      "Physical": 30686.5,
+      "Cold": 0,
       "Chaos": 0,
       "Lightning": 0,
-      "Fire": 0,
-      "Cold": 0,
-      "Physical": 25495.5
-    }
+      "Fire": 0
+    },
+    "skill": "Lacerate",
+    "hitChance": 100,
+    "kind": "hit",
+    "minion": null,
+    "averageHit": 34368.88
   }
 }

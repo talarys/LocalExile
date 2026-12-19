@@ -90,5 +90,73 @@
         }
       ]
     }
-  ]
+  ],
+  "base": {
+    "jewels": [
+      {
+        "node": 26196,
+        "text": "Rarity: UNIQUE\nThe Light of Meaning\nPrismatic Jewel\nLimited to: 1\nRadius: Large\nImplicits: 0\nPassive Skills in Radius also grant 6% increased Lightning Damage",
+        "server": {
+          "spec": {
+            "unique": "The Light of Meaning (Lightning Damage)"
+          }
+        }
+      },
+      {
+        "node": 26725,
+        "unique": "Unnatural Instinct",
+        "server": {
+          "spec": {
+            "unique": "Unnatural Instinct"
+          }
+        }
+      },
+      {
+        "node": 36634,
+        "unique": "Self-Flagellation",
+        "server": {
+          "spec": {
+            "unique": "Self-Flagellation"
+          }
+        }
+      },
+      {
+        "node": 61419,
+        "text": "Rarity: RARE\nParity Eye\nCobalt Jewel\nItem Level: 84\nImplicits: 0\n16% increased Totem Damage\n14% increased Spell Critical Strike Chance\n+15% to Critical Strike Multiplier for Spell Damage\n12% increased Spell Damage",
+        "server": {
+          "spec": {
+            "base": "Cobalt Jewel",
+            "rarity": "Rare",
+            "itemLevel": 84,
+            "mods": [
+              {
+                "id": "TotemDamageJewel",
+                "values": [
+                  16
+                ]
+              },
+              {
+                "id": "SpellCritChanceJewel",
+                "values": [
+                  14
+                ]
+              },
+              {
+                "id": "SpellCritMultiplier",
+                "values": [
+                  15
+                ]
+              },
+              {
+                "id": "SpellDamageJewel",
+                "values": [
+                  12
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
 }

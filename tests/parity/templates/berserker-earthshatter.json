@@ -1,5 +1,5 @@
 {
-  "_about": "Archetype 3, two-handed physical slam: a level 100 Berserker with Earthshatter, Seismic and Intimidating Cry exerts (Autoexertion), life with armour and evasion, endurance charges . The tree is poe.ninja's allocation shares (Covens, min level 90, Earthshatter, Berserker), fitted to 3.29 by treefit.py: the Berserker notables at 65% and more (Crave the Slaughter, War Bringer, Rite of Ruin, Aspect of Carnage), Resolute Technique (58%) and life nodes; Lead By Example, Mob Mentality, Warning Call are cluster jewel nodes, which are not exported. The weapon is a two-handed axe (94%). No bloodline reaches 50%.",
+  "_about": "Archetype 3, two-handed physical slam: a level 100 Berserker with Earthshatter, Seismic and Intimidating Cry exerts (Autoexertion), life with armour and evasion, endurance charges. Uniques and jewels are what poe.ninja's Covens Berserker Earthshatter characters (level 90+) use at about 30% or more: Ashes of the Stars (35%), Mageblood (30%, with its usual flasks); jewels The Light of Meaning (62%) and Stormshroud (43%). Not in the build: Echoes of Creation (39%, the exporter skips it: base 'Shaper Item' is unknown in the client data), Glorious Vanity (34%) and the other timeless jewels (Path of Building's headless run fails to load a build with one here), Impossible Escape (49%, a random keystone roll), Forbidden Flame and Flesh (48%, a matching pair), cluster jewels (not yet supported, not exported). The weapon is a two-handed axe (94%). The tree is a Covens ladder Berserker Earthshatter character's (donut_zerkerrr) allocation fitted to 3.29 by treefit.py: its notables and jewel sockets first, life for what is left; the ascendancy is kept, no Bloodline.",
   "base": {
     "skills": [
       {
@@ -67,8 +67,42 @@
     "state": {
       "charges": [
         "endurance"
-      ]
-    }
+      ],
+      "flasks": true
+    },
+    "items": {
+      "Amulet": {
+        "unique": "Ashes of the Stars"
+      },
+      "Belt": {
+        "unique": "Mageblood"
+      },
+      "Flask 1": "Rarity: NORMAL\nQuicksilver Flask\nItem Level: 86\nImplicits: 0",
+      "Flask 2": "Rarity: NORMAL\nGranite Flask\nItem Level: 86\nImplicits: 0",
+      "Flask 3": "Rarity: NORMAL\nBasalt Flask\nItem Level: 86\nImplicits: 0",
+      "Flask 4": "Rarity: NORMAL\nRuby Flask\nItem Level: 86\nImplicits: 0",
+      "Flask 5": "Rarity: NORMAL\nSapphire Flask\nItem Level: 86\nImplicits: 0"
+    },
+    "jewels": [
+      {
+        "node": 54127,
+        "unique": "The Light of Meaning",
+        "server": {
+          "spec": {
+            "unique": "The Light of Meaning"
+          }
+        }
+      },
+      {
+        "node": 55190,
+        "unique": "Stormshroud",
+        "server": {
+          "spec": {
+            "unique": "Stormshroud"
+          }
+        }
+      }
+    ]
   },
   "variants": [
     {

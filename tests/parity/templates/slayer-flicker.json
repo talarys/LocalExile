@@ -1,5 +1,5 @@
 {
-  "_about": "Archetype 4, fast dual-wield strike melee: a level 100 Slayer using Flicker Strike with two swords, life leech, armour and evasion with spell suppression. The tree is poe.ninja's allocation shares (Covens, min level 90, Flicker Strike, Slayer), fitted to 3.29 by treefit.py: Masterful Form, Brutal Fervour, Bane of Legends, Impact (71% and more) and life nodes; Feed the Fury, Martial Prowess, Fuel the Fight are cluster jewel nodes, not exported. Most ladder characters use sword and shield (39%) or a two-handed sword (26%); dual wield (4%) is kept here as the archetype asks. No bloodline reaches 50%.",
+  "_about": "Archetype 4, fast dual-wield strike melee: a level 100 Slayer using Flicker Strike with two swords, life leech, armour and evasion with spell suppression. Uniques and jewels are what poe.ninja's Covens Slayer Flicker Strike characters (level 90+) use at about 30% or more: Replica Farrul's Fur (66%), Yoke of Suffering (61%), Darkray Vectors (35%), Heatshiver (33%), Kalandra's Touch (34%); jewels Watcher's Eye with Determination mods (50%, the build runs Determination), Intuitive Leap (41%) and Thread of Hope (39%). Not in the build: Elegant Hubris (50%) and the other timeless jewels (Path of Building's headless run fails to load a build with one here), Svalinn (41%, needs a shield, dual wield is kept as the archetype asks; most ladder characters use sword and shield 39%), Forbidden Flame and Flesh (44%, a matching pair), Impossible Escape (43%, a random keystone roll), cluster jewels (not yet supported, not exported). The tree is a Covens ladder Slayer Flicker Strike character's (arena) allocation fitted to 3.29 by treefit.py: its notables and jewel sockets first, life for what is left; the ascendancy is kept, no Bloodline.",
   "base": {
     "items": {
       "Body Armour": {
@@ -7,6 +7,15 @@
       },
       "Amulet": {
         "unique": "Yoke of Suffering"
+      },
+      "Boots": {
+        "unique": "Darkray Vectors"
+      },
+      "Helmet": {
+        "unique": "Heatshiver"
+      },
+      "Ring 2": {
+        "unique": "Kalandra's Touch"
       }
     },
     "skills": [
@@ -45,14 +54,74 @@
             20
           ]
         ]
+      },
+      {
+        "slot": "Gloves",
+        "gems": [
+          [
+            "Determination",
+            20,
+            20
+          ]
+        ]
       }
     ],
     "state": {
       "charges": [
         "frenzy",
         "endurance"
-      ]
-    }
+      ],
+      "flasks": true
+    },
+    "jewels": [
+      {
+        "node": 60735,
+        "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\n+8% Chance to Block Attack Damage while affected by Determination\n8% additional Physical Damage Reduction while affected by Determination\n+1000 to Armour while affected by Determination",
+        "server": {
+          "spec": {
+            "unique": "Watcher's Eye",
+            "mods": [
+              {
+                "id": "DeterminationAdditionalBlock",
+                "values": [
+                  8
+                ]
+              },
+              {
+                "id": "DeterminationPhysicalDamageReduction",
+                "values": [
+                  8
+                ]
+              },
+              {
+                "id": "DeterminationAdditionalArmour",
+                "values": [
+                  1000
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "node": 2491,
+        "unique": "Intuitive Leap",
+        "server": {
+          "spec": {
+            "unique": "Intuitive Leap"
+          }
+        }
+      },
+      {
+        "node": 54127,
+        "unique": "Thread of Hope",
+        "server": {
+          "spec": {
+            "unique": "Thread of Hope"
+          }
+        }
+      }
+    ]
   },
   "variants": [
     {

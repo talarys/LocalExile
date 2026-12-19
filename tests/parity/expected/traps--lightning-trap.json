@@ -20,17 +20,15 @@
     "name": "Chieftain"
   },
   "ailments": {
-    "bleed": {
-      "chance": 0,
-      "dps": 0,
-      "seconds": 0
+    "shock": {
+      "chance": 24.8,
+      "max": 50
     },
     "freeze": {
       "chance": 0
     },
-    "poison": {
+    "bleed": {
       "chance": 0,
-      "totalDps": 0,
       "dps": 0,
       "seconds": 0
     },
@@ -39,88 +37,90 @@
       "dps": 0,
       "seconds": 5.25
     },
-    "shock": {
-      "chance": 24.8,
-      "max": 50
-    },
     "chill": {
       "chance": 0,
       "max": 30
+    },
+    "poison": {
+      "chance": 0,
+      "totalDps": 0,
+      "dps": 0,
+      "seconds": 0
     }
   },
   "skillDot": null,
-  "Str": 615,
-  "Dex": 114,
+  "Str": 605,
+  "Dex": 204,
   "Int": 194,
-  "Life": 11432,
-  "Mana": 768,
+  "Life": 9280,
+  "Mana": 731,
   "EnergyShield": 79,
-  "LifeUnreserved": 11432,
-  "ManaUnreserved": 115,
+  "LifeUnreserved": 9280,
+  "ManaUnreserved": 109,
   "FireResist": 80,
   "ColdResist": 80,
   "LightningResist": 80,
   "ChaosResist": 75,
-  "FireResistTotal": 160,
-  "ColdResistTotal": 318,
-  "LightningResistTotal": 270,
+  "FireResistTotal": 167,
+  "ColdResistTotal": 277,
+  "LightningResistTotal": 229,
   "ChaosResistTotal": 156,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 14481,
-  "Evasion": 25,
+  "Armour": 12886,
+  "Evasion": 951,
   "BlockChance": 46,
   "SpellBlockChance": 0,
-  "SpellSuppressionChance": 0,
-  "MovementSpeedMod": 1.29,
-  "EffectiveMovementSpeedMod": 1.29,
-  "LifeRegenRecovery": 1470.1,
-  "ManaRegenRecovery": 37.5,
+  "SpellSuppressionChance": 18,
+  "MovementSpeedMod": 1.49,
+  "EffectiveMovementSpeedMod": 1.49,
+  "LifeRegenRecovery": 1261.4,
+  "ManaRegenRecovery": 31.9,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
     "blockChance": 46,
-    "spellSuppressionChance": 0,
-    "enemyLevel": 1,
+    "takenHit": {
+      "Physical": 10,
+      "Fire": 380,
+      "Cold": 160,
+      "Chaos": 250,
+      "Lightning": 160
+    },
+    "spellSuppressionChance": 18,
     "hitSize": 1000,
     "meleeEvadeChance": 0,
-    "takenHit": {
-      "Lightning": 200,
-      "Fire": 280,
-      "Cold": 200,
-      "Physical": 62,
-      "Chaos": 250
-    }
+    "enemyLevel": 1
   },
   "offence": {
+    "kind": "trap",
+    "averageHit": 26069.9077,
+    "averageDamage": 26069.9077,
     "critMultiplier": 1.5,
-    "skill": "Lightning Trap",
     "critChance": 6,
-    "speed": 1.725,
+    "enemyLevel": 1,
     "totemLimit": null,
-    "hitChance": 100,
     "minion": null,
-    "totalDPS": 32571.1500225,
-    "hitByType": {
-      "Lightning": 18331.87,
-      "Fire": 0,
-      "Cold": 0,
-      "Physical": 0,
-      "Chaos": 0
-    },
+    "hitChance": 100,
+    "totalDPS": 46925.83386,
+    "speed": 1.8,
+    "skill": "Lightning Trap",
+    "hitsPerUse": 1,
     "hitRangeByType": {
       "Lightning": [
-        7293.62,
-        29370.12
+        10070.1,
+        40551.08
       ]
     },
-    "hitsPerUse": 1,
-    "kind": "trap",
-    "enemyLevel": 1,
-    "averageHit": 18881.8261,
-    "averageDamage": 18881.8261
+    "hitByType": {
+      "Physical": 0,
+      "Fire": 0,
+      "Cold": 0,
+      "Chaos": 0,
+      "Lightning": 25310.59
+    }
   }
 }

@@ -48,8 +48,89 @@
       "Helmet": {
         "unique": "The Dark Monarch",
         "variant": "Raised Spectres"
+      },
+      "Weapon 2": {
+        "unique": "Bitterbind Point",
+        "variant": "Maximum Number of Spectres (Current)"
       }
-    }
+    },
+    "jewels": [
+      {
+        "node": 26196,
+        "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\nRegenerate 2.5% of Energy Shield per Second while affected by Discipline\n15% increased Energy Shield Recovery Rate while affected by Discipline\n40% faster start of Energy Shield Recharge while affected by Discipline",
+        "server": {
+          "spec": {
+            "unique": "Watcher's Eye",
+            "mods": [
+              {
+                "id": "DisciplineEnergyShieldRegen",
+                "values": [
+                  2.5
+                ]
+              },
+              {
+                "id": "DisciplineEnergyShieldRecoveryRate",
+                "values": [
+                  15
+                ]
+              },
+              {
+                "id": "DisciplineFasterStartOfRecharge",
+                "values": [
+                  40
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "node": 26725,
+        "unique": "Unending Hunger",
+        "server": {
+          "spec": {
+            "unique": "Unending Hunger"
+          }
+        }
+      },
+      {
+        "node": 36634,
+        "text": "Rarity: RARE\nParity Eye\nCobalt Jewel\nItem Level: 84\nImplicits: 0\nMinions deal 16% increased Damage\nMinions have 12% increased maximum Life\n8% increased maximum Energy Shield\nMinions have +15% to all Elemental Resistances",
+        "server": {
+          "spec": {
+            "base": "Cobalt Jewel",
+            "rarity": "Rare",
+            "itemLevel": 84,
+            "mods": [
+              {
+                "id": "MinionDamageJewel",
+                "values": [
+                  16
+                ]
+              },
+              {
+                "id": "MinionLifeJewel",
+                "values": [
+                  12
+                ]
+              },
+              {
+                "id": "EnergyShieldJewel",
+                "values": [
+                  8
+                ]
+              },
+              {
+                "id": "MinionElementalResistancesJewel",
+                "values": [
+                  15
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
   },
   "variants": [
     {

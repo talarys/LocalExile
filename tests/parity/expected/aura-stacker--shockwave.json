@@ -20,119 +20,119 @@
     "name": "Guardian"
   },
   "ailments": {
-    "shock": {
-      "chance": 34.093,
-      "max": 50
+    "ignite": {
+      "dps": 7947.6099135427,
+      "seconds": 4,
+      "chance": 61.21
     },
     "bleed": {
+      "dps": 0,
       "seconds": 0,
-      "chance": 0,
-      "dps": 0
-    },
-    "ignite": {
-      "seconds": 4,
-      "chance": 56.062,
-      "dps": 8312.780219719
+      "chance": 0
     },
     "freeze": {
-      "chance": 34.093
-    },
-    "chill": {
-      "chance": 100,
-      "max": 30
+      "chance": 61.21
     },
     "poison": {
-      "totalDps": 0,
-      "seconds": 0,
       "chance": 0,
-      "dps": 0
+      "dps": 0,
+      "seconds": 0,
+      "totalDps": 0
+    },
+    "chill": {
+      "max": 30,
+      "chance": 100
+    },
+    "shock": {
+      "max": 50,
+      "chance": 61.21
     }
   },
   "skillDot": null,
   "Str": 358,
-  "Dex": 184,
-  "Int": 498,
-  "Life": 6575,
-  "Mana": 4375,
-  "EnergyShield": 621,
-  "LifeUnreserved": 6575,
-  "ManaUnreserved": 672,
-  "FireResist": 76,
-  "ColdResist": 80,
-  "LightningResist": 80,
-  "ChaosResist": 8,
-  "FireResistTotal": 314,
-  "ColdResistTotal": 300,
-  "LightningResistTotal": 306,
-  "ChaosResistTotal": 8,
+  "Dex": 244,
+  "Int": 578,
+  "Life": 3889,
+  "Mana": 4328,
+  "EnergyShield": 968,
+  "LifeUnreserved": 3889,
+  "ManaUnreserved": 1532,
+  "FireResist": 75,
+  "ColdResist": 81,
+  "LightningResist": 81,
+  "ChaosResist": 0,
+  "FireResistTotal": 298,
+  "ColdResistTotal": 311,
+  "LightningResistTotal": 319,
+  "ChaosResistTotal": 0,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
   "Armour": 4100,
-  "Evasion": 20,
+  "Evasion": 22,
   "BlockChance": 25,
   "SpellBlockChance": 0,
   "SpellSuppressionChance": 0,
-  "MovementSpeedMod": 1.35,
-  "EffectiveMovementSpeedMod": 1.35,
-  "LifeRegenRecovery": 365.5,
-  "ManaRegenRecovery": 210.4,
+  "MovementSpeedMod": 1.4,
+  "EffectiveMovementSpeedMod": 1.4,
+  "LifeRegenRecovery": 359.6,
+  "ManaRegenRecovery": 176.2,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
+    "blockChance": 25,
     "takenHit": {
-      "Cold": 200,
-      "Fire": 240,
-      "Lightning": 200,
       "Physical": 550,
-      "Chaos": 920
+      "Fire": 250,
+      "Cold": 190,
+      "Chaos": 1000,
+      "Lightning": 190
     },
-    "hitSize": 1000,
-    "meleeEvadeChance": 0,
+    "meleeEvadeChance": 2,
     "enemyLevel": 1,
     "spellSuppressionChance": 0,
-    "blockChance": 25
+    "hitSize": 1000
   },
   "offence": {
-    "totalDPS": 65206.624911183,
-    "skill": "Static Strike",
+    "hitsPerUse": 1,
     "minion": null,
-    "hitChance": 100,
-    "totemLimit": null,
-    "speed": 2.2644,
-    "critChance": 26.77,
     "hitByType": {
-      "Cold": 2268.315,
-      "Fire": 5098.555,
-      "Lightning": 12909.94425,
-      "Physical": 1342.9675,
-      "Chaos": 0
+      "Physical": 1641.885,
+      "Fire": 5560.73,
+      "Cold": 2457.84,
+      "Chaos": 0,
+      "Lightning": 13160.35
     },
     "hitRangeByType": {
       "Cold": [
-        1590.68,
-        2945.95
-      ],
-      "Lightning": [
-        3903.2175,
-        21916.671
+        1723.68,
+        3192
       ],
       "Physical": [
-        941.64,
-        1744.295
+        1151.115,
+        2132.655
       ],
       "Fire": [
-        4208.12,
-        5988.99
+        4589.83,
+        6531.63
+      ],
+      "Lightning": [
+        3819.76,
+        22500.94
       ]
     },
-    "hitsPerUse": 1,
+    "speed": 2.6196,
     "kind": "hit",
-    "averageHit": 28796.425062349,
+    "hitChance": 100,
+    "averageHit": 55802.8016343,
+    "averageDamage": 55802.8016343,
+    "skill": "Static Strike",
+    "totalDPS": 146181.01916121,
+    "totemLimit": null,
     "enemyLevel": 1,
-    "averageDamage": 28796.425062349,
-    "critMultiplier": 2.24
+    "critMultiplier": 3.54,
+    "critChance": 56.9
   }
 }

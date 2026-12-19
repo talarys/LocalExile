@@ -6,6 +6,7 @@
     "Int": 245
   },
   "ascendancy": {
+    "name": "Necromancer",
     "nodes": [
       14603,
       18309,
@@ -14,24 +15,9 @@
       54159,
       55646,
       60791
-    ],
-    "name": "Necromancer"
+    ]
   },
   "ailments": {
-    "poison": {
-      "totalDps": 0,
-      "dps": 0,
-      "chance": 0,
-      "seconds": 0
-    },
-    "freeze": {
-      "chance": 0
-    },
-    "ignite": {
-      "dps": 0,
-      "chance": 0,
-      "seconds": 0
-    },
     "shock": {
       "chance": 0,
       "max": 50
@@ -40,85 +26,99 @@
       "chance": 0,
       "max": 30
     },
-    "bleed": {
-      "dps": 0,
+    "poison": {
       "chance": 0,
-      "seconds": 0
+      "totalDps": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "ignite": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "bleed": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
     }
   },
   "skillDot": null,
-  "Str": 244,
-  "Dex": 154,
-  "Int": 742,
+  "Str": 254,
+  "Dex": 164,
+  "Int": 647,
   "Life": 1,
-  "Mana": 1655,
-  "EnergyShield": 4543,
+  "Mana": 1331,
+  "EnergyShield": 7745,
   "LifeUnreserved": 1,
-  "ManaUnreserved": 399,
-  "FireResist": 76,
+  "ManaUnreserved": 199,
+  "FireResist": 75,
   "ColdResist": 75,
   "LightningResist": 75,
-  "ChaosResist": 45,
-  "FireResistTotal": 295,
-  "ColdResistTotal": 189,
-  "LightningResistTotal": 209,
-  "ChaosResistTotal": 45,
+  "ChaosResist": 61,
+  "FireResistTotal": 238,
+  "ColdResistTotal": 186,
+  "LightningResistTotal": 176,
+  "ChaosResistTotal": 61,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 2083,
+  "Armour": 3556,
   "Evasion": 20,
-  "BlockChance": 45,
-  "SpellBlockChance": 9,
+  "BlockChance": 25,
+  "SpellBlockChance": 0,
   "SpellSuppressionChance": 0,
   "MovementSpeedMod": 1.27,
   "EffectiveMovementSpeedMod": 1.27,
   "LifeRegenRecovery": 0,
-  "ManaRegenRecovery": 43.4,
+  "ManaRegenRecovery": 29.1,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "takenHit": {
-      "Cold": 250,
-      "Physical": 610,
-      "Lightning": 710,
-      "Fire": 240,
-      "Chaos": 0
-    },
+    "spellSuppressionChance": 0,
     "enemyLevel": 1,
     "hitSize": 1000,
     "meleeEvadeChance": 0,
-    "spellSuppressionChance": 0,
-    "blockChance": 45
+    "blockChance": 25,
+    "takenHit": {
+      "Chaos": 0,
+      "Lightning": 580,
+      "Fire": 250,
+      "Physical": 480,
+      "Cold": 250
+    }
   },
   "offence": {
-    "totemLimit": null,
     "hitByType": {
-      "Cold": 0,
-      "Physical": 0,
+      "Chaos": 0,
       "Lightning": 0,
       "Fire": 0,
-      "Chaos": 0
+      "Physical": 0,
+      "Cold": 0
     },
-    "hitRangeByType": [],
-    "critChance": 0,
+    "enemyLevel": 1,
     "kind": "minion",
-    "minion": {
-      "critChance": 5,
-      "hitChance": 100,
-      "speed": 3.7894736842105,
-      "averageHit": 1810.76
-    },
+    "critChance": 0,
     "averageHit": 0,
     "averageDamage": 0,
     "critMultiplier": 1.5,
-    "totalDPS": 0,
-    "enemyLevel": 1,
-    "speed": 3.7,
-    "hitChance": 100,
     "skill": "Summon Raging Spirit",
-    "hitsPerUse": 1
+    "totemLimit": null,
+    "minion": {
+      "critChance": 10.25,
+      "averageHit": 2457.465075,
+      "speed": 4.3684210526316,
+      "hitChance": 100
+    },
+    "totalDPS": 0,
+    "hitChance": 100,
+    "hitsPerUse": 1,
+    "speed": 3.7,
+    "hitRangeByType": []
   }
 }

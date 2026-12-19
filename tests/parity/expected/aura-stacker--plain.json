@@ -6,7 +6,6 @@
     "Int": 155
   },
   "ascendancy": {
-    "name": "Guardian",
     "nodes": [
       409,
       3458,
@@ -17,122 +16,123 @@
       32992,
       39728,
       40010
-    ]
+    ],
+    "name": "Guardian"
   },
   "ailments": {
+    "ignite": {
+      "seconds": 4,
+      "dps": 9538.0153163946,
+      "chance": 61.21
+    },
+    "freeze": {
+      "chance": 61.21
+    },
     "shock": {
       "max": 50,
-      "chance": 34.093
+      "chance": 61.21
     },
     "chill": {
       "max": 30,
       "chance": 100
     },
-    "poison": {
-      "seconds": 0,
-      "chance": 0,
-      "totalDps": 0,
-      "dps": 0
-    },
     "bleed": {
       "seconds": 0,
-      "chance": 0,
-      "dps": 0
+      "dps": 0,
+      "chance": 0
     },
-    "ignite": {
-      "seconds": 4,
-      "chance": 56.062,
-      "dps": 9975.2790275087
-    },
-    "freeze": {
-      "chance": 34.093
+    "poison": {
+      "seconds": 0,
+      "dps": 0,
+      "totalDps": 0,
+      "chance": 0
     }
   },
   "skillDot": null,
   "Str": 358,
-  "Dex": 184,
-  "Int": 498,
-  "Life": 6575,
-  "Mana": 4375,
-  "EnergyShield": 621,
-  "LifeUnreserved": 6575,
-  "ManaUnreserved": 672,
-  "FireResist": 76,
-  "ColdResist": 80,
-  "LightningResist": 80,
-  "ChaosResist": 8,
-  "FireResistTotal": 314,
-  "ColdResistTotal": 300,
-  "LightningResistTotal": 306,
-  "ChaosResistTotal": 8,
+  "Dex": 244,
+  "Int": 578,
+  "Life": 3889,
+  "Mana": 4328,
+  "EnergyShield": 968,
+  "LifeUnreserved": 3889,
+  "ManaUnreserved": 1532,
+  "FireResist": 75,
+  "ColdResist": 81,
+  "LightningResist": 81,
+  "ChaosResist": 0,
+  "FireResistTotal": 298,
+  "ColdResistTotal": 311,
+  "LightningResistTotal": 319,
+  "ChaosResistTotal": 0,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
   "Armour": 4100,
-  "Evasion": 20,
+  "Evasion": 22,
   "BlockChance": 25,
   "SpellBlockChance": 0,
   "SpellSuppressionChance": 0,
-  "MovementSpeedMod": 1.35,
-  "EffectiveMovementSpeedMod": 1.35,
-  "LifeRegenRecovery": 365.5,
-  "ManaRegenRecovery": 210.4,
+  "MovementSpeedMod": 1.4,
+  "EffectiveMovementSpeedMod": 1.4,
+  "LifeRegenRecovery": 359.6,
+  "ManaRegenRecovery": 176.2,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "spellSuppressionChance": 0,
+    "meleeEvadeChance": 2,
     "enemyLevel": 1,
-    "takenHit": {
-      "Lightning": 200,
-      "Fire": 240,
-      "Physical": 550,
-      "Cold": 200,
-      "Chaos": 920
-    },
+    "spellSuppressionChance": 0,
+    "blockChance": 25,
     "hitSize": 1000,
-    "meleeEvadeChance": 0,
-    "blockChance": 25
+    "takenHit": {
+      "Cold": 190,
+      "Physical": 550,
+      "Chaos": 1000,
+      "Lightning": 190,
+      "Fire": 250
+    }
   },
   "offence": {
-    "kind": "hit",
-    "averageHit": 33562.001145575,
-    "averageDamage": 33562.001145575,
-    "critMultiplier": 2.24,
-    "totalDPS": 75997.79539404,
-    "totemLimit": null,
     "minion": null,
-    "speed": 2.2644,
-    "skill": "Static Strike",
-    "hitsPerUse": 1,
-    "critChance": 26.77,
     "hitChance": 100,
+    "averageDamage": 65200.83444735,
+    "skill": "Static Strike",
     "hitByType": {
-      "Lightning": 15050.77875,
-      "Fire": 5937.785,
-      "Physical": 1555.1025,
-      "Cold": 2654.015,
-      "Chaos": 0
+      "Cold": 2881.445,
+      "Physical": 1912.8725,
+      "Chaos": 0,
+      "Lightning": 15378.125,
+      "Fire": 6491.73
     },
+    "critChance": 56.9,
+    "hitsPerUse": 1,
+    "kind": "hit",
+    "speed": 2.6196,
+    "averageHit": 65200.83444735,
+    "enemyLevel": 1,
+    "critMultiplier": 3.54,
+    "totalDPS": 170800.10591828,
+    "totemLimit": null,
     "hitRangeByType": {
+      "Physical": [
+        1341.305,
+        2484.44
+      ],
       "Cold": [
-        1860.67,
-        3447.36
+        2020.27,
+        3742.62
       ],
       "Lightning": [
-        4558.176,
-        25543.3815
+        4470.13,
+        26286.12
       ],
       "Fire": [
-        4901.05,
-        6974.52
-      ],
-      "Physical": [
-        1090.6,
-        2019.605
+        5358.57,
+        7624.89
       ]
-    },
-    "enemyLevel": 1
+    }
   }
 }

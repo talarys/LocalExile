@@ -6,7 +6,6 @@
     "Int": 155
   },
   "ascendancy": {
-    "name": "Assassin",
     "nodes": [
       1945,
       4242,
@@ -17,114 +16,115 @@
       48239,
       55686,
       58229
-    ]
+    ],
+    "name": "Assassin"
   },
   "ailments": {
-    "ignite": {
-      "chance": 0,
-      "dps": 0,
-      "seconds": 0
-    },
     "poison": {
       "chance": 0,
-      "dps": 0,
+      "seconds": 0,
       "totalDps": 0,
-      "seconds": 0
+      "dps": 0
     },
     "bleed": {
       "chance": 0,
-      "dps": 0,
-      "seconds": 0
+      "seconds": 0,
+      "dps": 0
+    },
+    "ignite": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
     },
     "shock": {
       "chance": 0,
       "max": 50
     },
+    "freeze": {
+      "chance": 0
+    },
     "chill": {
       "chance": 0,
       "max": 30
-    },
-    "freeze": {
-      "chance": 0
     }
   },
   "skillDot": null,
-  "Str": 224,
-  "Dex": 353,
-  "Int": 538,
+  "Str": 174,
+  "Dex": 303,
+  "Int": 548,
   "Life": 1,
-  "Mana": 1495,
-  "EnergyShield": 5278,
+  "Mana": 672,
+  "EnergyShield": 7820,
   "LifeUnreserved": 1,
-  "ManaUnreserved": 785,
-  "FireResist": 76,
+  "ManaUnreserved": 250,
+  "FireResist": 75,
   "ColdResist": 75,
   "LightningResist": 75,
-  "ChaosResist": 8,
-  "FireResistTotal": 295,
-  "ColdResistTotal": 241,
-  "LightningResistTotal": 241,
-  "ChaosResistTotal": 8,
+  "ChaosResist": 0,
+  "FireResistTotal": 284,
+  "ColdResistTotal": 192,
+  "LightningResistTotal": 238,
+  "ChaosResistTotal": 0,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
   "Armour": 0,
-  "Evasion": 2825,
+  "Evasion": 3673,
   "BlockChance": 20,
   "SpellBlockChance": 0,
   "SpellSuppressionChance": 0,
   "MovementSpeedMod": 1.4,
   "EffectiveMovementSpeedMod": 1.4,
   "LifeRegenRecovery": 0,
-  "ManaRegenRecovery": 38.7,
+  "ManaRegenRecovery": 11.8,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 4,
   "defence": {
-    "meleeEvadeChance": 94,
-    "spellSuppressionChance": 0,
-    "enemyLevel": 1,
-    "blockChance": 20,
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
     "takenHit": {
       "Lightning": 250,
-      "Fire": 240,
+      "Fire": 250,
       "Physical": 1000,
       "Cold": 250,
       "Chaos": 0
     },
-    "hitSize": 1000
+    "spellSuppressionChance": 0,
+    "enemyLevel": 1,
+    "blockChance": 20
   },
   "offence": {
-    "hitChance": 100,
-    "hitsPerUse": 1,
-    "enemyLevel": 1,
+    "kind": "hit",
     "totemLimit": null,
+    "averageHit": 31304.302568,
+    "averageDamage": 31304.302568,
+    "critMultiplier": 8.7404667046101,
+    "enemyLevel": 1,
+    "minion": null,
+    "totalDPS": 171656.25253915,
+    "speed": 5.4834715504769,
+    "hitsPerUse": 1,
+    "hitChance": 100,
     "hitByType": {
       "Lightning": 0,
       "Fire": 0,
       "Physical": 0,
       "Cold": 0,
-      "Chaos": 4508.5
+      "Chaos": 5111
     },
-    "hitRangeByType": {
-      "Physical": [
-        207,
-        652
-      ],
-      "Chaos": [
-        182,
-        412
-      ]
-    },
-    "speed": 4.4065559799538,
-    "kind": "hit",
-    "totalDPS": 64081.904935495,
-    "averageHit": 14542.401192,
-    "averageDamage": 14542.401192,
-    "critMultiplier": 5.9782060105529,
-    "critChance": 44.705904,
     "skill": "Forbidden Rite of Soul Sacrifice",
-    "minion": null
+    "critChance": 66.209031,
+    "hitRangeByType": {
+      "Chaos": [
+        493,
+        1182
+      ],
+      "Physical": [
+        228,
+        718
+      ]
+    }
   }
 }

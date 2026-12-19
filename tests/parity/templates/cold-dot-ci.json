@@ -1,5 +1,5 @@
 {
-  "_about": "Archetype 9, cold damage over time with Chaos Inoculation and energy shield: a level 100 Vortex Occultist (all rares, as poe.ninja shows). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; notables and keystones at about 50% or more that exist on the 3.29 tree), fitted to 3.29 by treefit.py; no second ascendancy (97% have none). Variant: Cold Snap.",
+  "_about": "Archetype 9, cold damage over time with Chaos Inoculation and energy shield: a level 100 Vortex Occultist (all rares, as poe.ninja shows). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; notables and keystones at about 50% or more that exist on the 3.29 tree), fitted to 3.29 by treefit.py; no second ascendancy (97% have none). Variant: Cold Snap. Phase B: uniques from poe.ninja (Occultist Vortex, level 90+): Eye of Malice 63%, Vaal Caress 63%, Rumi's Concoction 31%; jewels The Light of Meaning 51% (Energy Shield) and Watcher's Eye 32% (Discipline mods) in allocated basic sockets 26196 and 61419. Elegant Hubris (68%) is not added: PobHeadless cannot load its timeless data (ElegantHubris.bin is out of date and the compressed fallback fails), so its allocated socket 41263 is left empty. Not added: Unholy Accomplice 39% (adds life, useless under Chaos Inoculation), Kalandra's Touch 39% (reflects the other ring). Tree: filler replaced by Season of Ice, Acrimony, Entropy, Harsh Lessons, Frost Walker, Heart of Ice, Breath of Rime and the three sockets.",
   "base": {
     "skills": [
       {
@@ -52,6 +52,57 @@
             20
           ]
         ]
+      }
+    ],
+    "items": {
+      "Helmet": {
+        "unique": "Eye of Malice"
+      },
+      "Gloves": {
+        "unique": "Vaal Caress"
+      },
+      "Flask 1": {
+        "unique": "Rumi's Concoction"
+      }
+    },
+    "jewels": [
+      {
+        "node": 26196,
+        "text": "Rarity: UNIQUE\nThe Light of Meaning\nPrismatic Jewel\nVariant: Life\nVariant: Energy Shield\nVariant: Mana\nVariant: Armour\nVariant: Evasion Rating\nVariant: Attributes\nVariant: Global Crit Chance\nVariant: Physical Damage\nVariant: Lightning Damage\nVariant: Cold Damage\nVariant: Fire Damage\nVariant: Chaos Damage\nVariant: Chaos Resistance\nSelected Variant: 2\nLimited to: 1\nRadius: Large\nImplicits: 0\nSelected Variant: 1\nPassive Skills in Radius also grant 3% increased Energy Shield",
+        "server": {
+          "spec": {
+            "unique": "The Light of Meaning (Energy Shield)"
+          }
+        }
+      },
+      {
+        "node": 61419,
+        "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\nRegenerate 2.5% of Energy Shield per Second while affected by Discipline\n15% increased Energy Shield Recovery Rate while affected by Discipline\n40% faster start of Energy Shield Recharge while affected by Discipline",
+        "server": {
+          "spec": {
+            "unique": "Watcher's Eye",
+            "mods": [
+              {
+                "id": "DisciplineEnergyShieldRegen",
+                "values": [
+                  2.5
+                ]
+              },
+              {
+                "id": "DisciplineEnergyShieldRecoveryRate",
+                "values": [
+                  15
+                ]
+              },
+              {
+                "id": "DisciplineFasterStartOfRecharge",
+                "values": [
+                  40
+                ]
+              }
+            ]
+          }
+        }
       }
     ]
   },

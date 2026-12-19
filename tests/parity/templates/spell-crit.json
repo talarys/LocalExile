@@ -1,5 +1,5 @@
 {
-  "_about": "Archetype 6, self-cast crit spell with a life and energy shield hybrid: a level 100 Lightning Tendrils (of Eccentricity) Elementalist with Marylene's Fallacy and a rare staff. Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; notables and keystones at about 50% or more that exist on the 3.29 tree), fitted to 3.29 by treefit.py; no second ascendancy (99% have none). Gems and items are what most of those characters use. Variant: Ethereal Knives of the Massacre.",
+  "_about": "Archetype 6, self-cast crit spell with a life and energy shield hybrid: a level 100 Lightning Tendrils (of Eccentricity) Elementalist with Marylene's Fallacy and a rare staff. Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; notables and keystones at about 50% or more that exist on the 3.29 tree), fitted to 3.29 by treefit.py; no second ascendancy (99% have none). Gems and items are what most of those characters use. Variant: Ethereal Knives of the Massacre. Phase B: uniques from poe.ninja (Elementalist Lightning Tendrils, level 90+): Marylene's Fallacy 96%, Coruscating Elixir 55%, The Wise Oak 48% (flasks); jewels Watcher's Eye 83% (Wrath mods), The Light of Meaning 82% (Energy Shield), Brutal Restraint 51% (Nasima, seed 8000) in allocated basic sockets 26196, 33631, 26725. Natural Affinity (43%) is a cluster jewel and Stormshroud 27%: not added; cluster jewels are not yet supported. Tree: the life filler was pruned and replaced by Arcane Potency, Doom Cast, Annihilation, Nimbleness, Arcanist's Dominion, Storm Weaver, Lightning Walker and the three sockets.",
   "base": {
     "skills": [
       {
@@ -52,6 +52,54 @@
             20
           ]
         ]
+      }
+    ],
+    "items": {
+      "Flask 1": {
+        "unique": "Coruscating Elixir"
+      },
+      "Flask 2": {
+        "unique": "The Wise Oak"
+      }
+    },
+    "jewels": [
+      {
+        "node": 26196,
+        "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\n100% increased Critical Strike Chance while affected by Wrath\n60% increased Lightning Damage while affected by Wrath\nDamage Penetrates 15% Lightning Resistance while affected by Wrath",
+        "server": {
+          "spec": {
+            "unique": "Watcher's Eye",
+            "mods": [
+              {
+                "id": "WrathIncreasedCriticalStrikeChance",
+                "values": [
+                  100
+                ]
+              },
+              {
+                "id": "WrathIncreasedLightningDamage",
+                "values": [
+                  60
+                ]
+              },
+              {
+                "id": "WrathLightningPenetration",
+                "values": [
+                  15
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "node": 33631,
+        "text": "Rarity: UNIQUE\nThe Light of Meaning\nPrismatic Jewel\nVariant: Life\nVariant: Energy Shield\nVariant: Mana\nVariant: Armour\nVariant: Evasion Rating\nVariant: Attributes\nVariant: Global Crit Chance\nVariant: Physical Damage\nVariant: Lightning Damage\nVariant: Cold Damage\nVariant: Fire Damage\nVariant: Chaos Damage\nVariant: Chaos Resistance\nSelected Variant: 2\nLimited to: 1\nRadius: Large\nImplicits: 0\nSelected Variant: 1\nPassive Skills in Radius also grant 3% increased Energy Shield",
+        "server": {
+          "spec": {
+            "unique": "The Light of Meaning (Energy Shield)"
+          }
+        }
       }
     ]
   },

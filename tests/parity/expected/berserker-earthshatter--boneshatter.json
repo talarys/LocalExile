@@ -7,6 +7,8 @@
   },
   "ascendancy": {
     "nodes": [
+      5865,
+      9271,
       24528,
       29294,
       32251,
@@ -20,107 +22,107 @@
     "name": "Berserker"
   },
   "ailments": {
+    "freeze": {
+      "chance": 0
+    },
     "chill": {
       "max": 30,
       "chance": 0
     },
-    "freeze": {
-      "chance": 0
-    },
-    "poison": {
-      "totalDps": 0,
+    "ignite": {
+      "chance": 0,
       "dps": 0,
-      "seconds": 0,
-      "chance": 0
+      "seconds": 0
     },
     "bleed": {
+      "chance": 0,
       "dps": 0,
-      "seconds": 0,
-      "chance": 0
+      "seconds": 0
     },
     "shock": {
       "max": 50,
       "chance": 0
     },
-    "ignite": {
+    "poison": {
+      "totalDps": 0,
+      "chance": 0,
       "dps": 0,
-      "seconds": 0,
-      "chance": 0
+      "seconds": 0
     }
   },
   "skillDot": null,
-  "Str": 457,
-  "Dex": 159,
-  "Int": 224,
-  "Life": 10148,
-  "Mana": 1019,
-  "EnergyShield": 31,
-  "LifeUnreserved": 10148,
-  "ManaUnreserved": 611,
-  "FireResist": 76,
-  "ColdResist": 75,
-  "LightningResist": 75,
-  "ChaosResist": 39,
-  "FireResistTotal": 204,
-  "ColdResistTotal": 185,
-  "LightningResistTotal": 193,
-  "ChaosResistTotal": 39,
+  "Str": 408,
+  "Dex": 235,
+  "Int": 60,
+  "Life": 5712,
+  "Mana": 664,
+  "EnergyShield": 0,
+  "LifeUnreserved": 5712,
+  "ManaUnreserved": 426,
+  "FireResist": 85,
+  "ColdResist": 84,
+  "LightningResist": 80,
+  "ChaosResist": 59,
+  "FireResistTotal": 243,
+  "ColdResistTotal": 200,
+  "LightningResistTotal": 218,
+  "ChaosResistTotal": 59,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 5492,
-  "Evasion": 3156,
+  "Armour": 20461,
+  "Evasion": 0,
   "BlockChance": 0,
   "SpellBlockChance": 0,
   "SpellSuppressionChance": 0,
-  "MovementSpeedMod": 1.27,
-  "EffectiveMovementSpeedMod": 1.27,
-  "LifeRegenRecovery": 619,
-  "ManaRegenRecovery": 28.5,
-  "EnduranceChargesMax": 3,
+  "MovementSpeedMod": 1.72,
+  "EffectiveMovementSpeedMod": 1.72,
+  "LifeRegenRecovery": 239.9,
+  "ManaRegenRecovery": 11.6,
+  "EnduranceChargesMax": 4,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "meleeEvadeChance": 95,
-    "enemyLevel": 1,
     "spellSuppressionChance": 0,
-    "blockChance": 0,
     "takenHit": {
-      "Fire": 232.32,
-      "Cold": 242,
-      "Physical": 396,
-      "Chaos": 671,
-      "Lightning": 242
+      "Fire": 138.6,
+      "Cold": 147.84,
+      "Chaos": 451,
+      "Physical": 110,
+      "Lightning": 184.8
     },
-    "hitSize": 1000
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
+    "enemyLevel": 1,
+    "blockChance": 0
   },
   "offence": {
+    "averageDamage": 533093.937228,
+    "critMultiplier": 2.47,
+    "totalDPS": 710870.10341479,
+    "hitChance": 100,
+    "speed": 1.33348,
+    "enemyLevel": 1,
+    "hitsPerUse": 1,
+    "totemLimit": null,
+    "minion": null,
+    "critChance": 21.24,
     "hitRangeByType": {
       "Physical": [
-        155844.82074975,
-        244250.46577172
+        317550,
+        494952
       ]
     },
     "skill": "Boneshatter of Complex Trauma",
-    "minion": null,
-    "averageHit": 200047.64326074,
-    "averageDamage": 200047.64326074,
-    "critMultiplier": 0,
-    "totalDPS": 236560.33910869,
-    "totemLimit": null,
-    "enemyLevel": 1,
-    "speed": 1.18252,
-    "hitsPerUse": 1,
-    "critChance": 0,
-    "hitChance": 100,
     "kind": "hit",
     "hitByType": {
       "Fire": 0,
       "Cold": 0,
-      "Physical": 200047.64326074,
       "Chaos": 0,
+      "Physical": 406251,
       "Lightning": 0
-    }
+    },
+    "averageHit": 533093.937228
   }
 }

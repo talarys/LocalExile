@@ -3,11 +3,14 @@
   "requirements": {
     "Str": 155,
     "Dex": 133,
-    "Int": 35
+    "Int": 51
   },
   "ascendancy": {
+    "name": "Slayer",
     "nodes": [
+      3184,
       10143,
+      15286,
       16306,
       20954,
       33795,
@@ -16,16 +19,20 @@
       45696,
       50845,
       62817
-    ],
-    "name": "Slayer"
+    ]
   },
   "ailments": {
+    "freeze": {
+      "chance": 0
+    },
     "chill": {
       "chance": 0,
       "max": 30
     },
-    "freeze": {
-      "chance": 0
+    "bleed": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0
     },
     "ignite": {
       "chance": 0,
@@ -35,13 +42,8 @@
     "poison": {
       "chance": 0,
       "dps": 0,
-      "totalDps": 0,
-      "seconds": 0
-    },
-    "bleed": {
-      "chance": 0,
-      "dps": 0,
-      "seconds": 0
+      "seconds": 0,
+      "totalDps": 0
     },
     "shock": {
       "chance": 0,
@@ -49,78 +51,78 @@
     }
   },
   "skillDot": null,
-  "Str": 528,
-  "Dex": 158,
-  "Int": 194,
-  "Life": 11258,
-  "Mana": 768,
-  "EnergyShield": 22,
-  "LifeUnreserved": 11258,
-  "ManaUnreserved": 768,
-  "FireResist": 76,
+  "Str": 268,
+  "Dex": 368,
+  "Int": 74,
+  "Life": 5053,
+  "Mana": 671,
+  "EnergyShield": 106,
+  "LifeUnreserved": 5053,
+  "ManaUnreserved": 360,
+  "FireResist": 75,
   "ColdResist": 75,
   "LightningResist": 75,
-  "ChaosResist": 64,
-  "FireResistTotal": 240,
-  "ColdResistTotal": 170,
-  "LightningResistTotal": 187,
-  "ChaosResistTotal": 64,
+  "ChaosResist": 56,
+  "FireResistTotal": 254,
+  "ColdResistTotal": 148,
+  "LightningResistTotal": 185,
+  "ChaosResistTotal": 56,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 7677,
-  "Evasion": 4796,
-  "BlockChance": 60,
-  "SpellBlockChance": 44,
+  "Armour": 21455,
+  "Evasion": 7247,
+  "BlockChance": 65,
+  "SpellBlockChance": 65,
   "SpellSuppressionChance": 0,
-  "MovementSpeedMod": 1.19,
-  "EffectiveMovementSpeedMod": 1.19,
-  "LifeRegenRecovery": 979.4,
-  "ManaRegenRecovery": 21.5,
-  "EnduranceChargesMax": 4,
-  "FrenzyChargesMax": 4,
+  "MovementSpeedMod": 1.27,
+  "EffectiveMovementSpeedMod": 1.27,
+  "LifeRegenRecovery": 131.4,
+  "ManaRegenRecovery": 11.7,
+  "EnduranceChargesMax": 6,
+  "FrenzyChargesMax": 6,
   "PowerChargesMax": 3,
   "defence": {
-    "hitSize": 1000,
-    "meleeEvadeChance": 95,
     "spellSuppressionChance": 0,
+    "meleeEvadeChance": 95,
     "enemyLevel": 1,
-    "blockChance": 60,
+    "hitSize": 1000,
     "takenHit": {
-      "Lightning": 225,
-      "Fire": 216,
+      "Fire": 225,
       "Cold": 225,
-      "Chaos": 324,
-      "Physical": 351
-    }
+      "Chaos": 396,
+      "Physical": 99,
+      "Lightning": 225
+    },
+    "blockChance": 65
   },
   "offence": {
-    "speed": 1.675,
-    "critChance": 12.5,
     "hitsPerUse": 1,
-    "hitChance": 100,
+    "minion": null,
     "hitByType": {
-      "Lightning": 0,
       "Fire": 0,
       "Cold": 0,
       "Chaos": 0,
-      "Physical": 17900.5
+      "Physical": 22234,
+      "Lightning": 0
     },
+    "skill": "Shield Crush",
+    "totemLimit": null,
+    "kind": "hit",
+    "totalDPS": 59453.716,
+    "averageHit": 24902.08,
+    "averageDamage": 24902.08,
+    "critMultiplier": 1.8,
+    "critChance": 15,
+    "enemyLevel": 1,
+    "speed": 2.3875,
+    "hitChance": 100,
     "hitRangeByType": {
       "Physical": [
-        14201,
-        21600
+        17684,
+        26784
       ]
-    },
-    "minion": null,
-    "kind": "hit",
-    "skill": "Shield Crush",
-    "averageHit": 19019.28125,
-    "averageDamage": 19019.28125,
-    "enemyLevel": 1,
-    "totalDPS": 31857.29609375,
-    "totemLimit": null,
-    "critMultiplier": 1.5
+    }
   }
 }

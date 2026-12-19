@@ -18,107 +18,107 @@
     "name": "Necromancer"
   },
   "ailments": {
+    "ignite": {
+      "dps": 0,
+      "seconds": 0,
+      "chance": 0
+    },
     "shock": {
       "max": 50,
       "chance": 0
     },
-    "ignite": {
-      "chance": 0,
-      "dps": 0,
-      "seconds": 0
+    "freeze": {
+      "chance": 0
     },
     "poison": {
       "totalDps": 0,
-      "chance": 0,
       "dps": 0,
-      "seconds": 0
+      "seconds": 0,
+      "chance": 0
+    },
+    "bleed": {
+      "dps": 0,
+      "seconds": 0,
+      "chance": 0
     },
     "chill": {
       "max": 30,
       "chance": 0
-    },
-    "bleed": {
-      "chance": 0,
-      "dps": 0,
-      "seconds": 0
-    },
-    "freeze": {
-      "chance": 0
     }
   },
   "skillDot": null,
-  "Str": 244,
-  "Dex": 154,
-  "Int": 742,
+  "Str": 254,
+  "Dex": 164,
+  "Int": 647,
   "Life": 1,
-  "Mana": 1655,
-  "EnergyShield": 5319,
+  "Mana": 1331,
+  "EnergyShield": 8975,
   "LifeUnreserved": 1,
-  "ManaUnreserved": 399,
-  "FireResist": 76,
+  "ManaUnreserved": 199,
+  "FireResist": 75,
   "ColdResist": 75,
   "LightningResist": 75,
-  "ChaosResist": 45,
-  "FireResistTotal": 295,
-  "ColdResistTotal": 189,
-  "LightningResistTotal": 209,
-  "ChaosResistTotal": 45,
+  "ChaosResist": 61,
+  "FireResistTotal": 238,
+  "ColdResistTotal": 186,
+  "LightningResistTotal": 176,
+  "ChaosResistTotal": 61,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 2678,
-  "Evasion": 26,
-  "BlockChance": 45,
-  "SpellBlockChance": 9,
+  "Armour": 4449,
+  "Evasion": 29,
+  "BlockChance": 25,
+  "SpellBlockChance": 0,
   "SpellSuppressionChance": 0,
   "MovementSpeedMod": 1.27,
   "EffectiveMovementSpeedMod": 1.27,
   "LifeRegenRecovery": 0,
-  "ManaRegenRecovery": 43.4,
+  "ManaRegenRecovery": 29.1,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
     "hitSize": 1000,
-    "meleeEvadeChance": 5,
+    "meleeEvadeChance": 7,
+    "blockChance": 25,
     "takenHit": {
-      "Cold": 250,
-      "Physical": 610,
       "Chaos": 0,
-      "Lightning": 650,
-      "Fire": 240
+      "Cold": 250,
+      "Fire": 250,
+      "Lightning": 530,
+      "Physical": 470
     },
     "enemyLevel": 1,
-    "spellSuppressionChance": 0,
-    "blockChance": 45
+    "spellSuppressionChance": 0
   },
   "offence": {
-    "hitChance": 100,
-    "totemLimit": null,
-    "hitsPerUse": 1,
-    "minion": {
-      "critChance": 1,
-      "hitChance": 100,
-      "averageHit": 4795.719125,
-      "speed": 0.8
-    },
-    "enemyLevel": 1,
-    "hitByType": {
-      "Cold": 0,
-      "Physical": 0,
-      "Chaos": 0,
-      "Lightning": 0,
-      "Fire": 0
-    },
     "hitRangeByType": [],
-    "skill": "Raise Spectre",
     "kind": "minion",
-    "speed": 1.9058823529412,
+    "hitChance": 100,
     "averageHit": 0,
     "averageDamage": 0,
     "critMultiplier": 1.5,
+    "speed": 1.9058823529412,
+    "totemLimit": null,
+    "minion": {
+      "averageHit": 5950.150245,
+      "hitChance": 100,
+      "critChance": 2.05,
+      "speed": 0.96
+    },
     "totalDPS": 0,
-    "critChance": 0
+    "enemyLevel": 1,
+    "hitsPerUse": 1,
+    "skill": "Raise Spectre",
+    "critChance": 0,
+    "hitByType": {
+      "Chaos": 0,
+      "Cold": 0,
+      "Fire": 0,
+      "Lightning": 0,
+      "Physical": 0
+    }
   }
 }

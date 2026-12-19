@@ -1,0 +1,128 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/slayer-shield-crush--darkray-vectors.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 155,
+    "Dex": 133,
+    "Int": 51
+  },
+  "ascendancy": {
+    "name": "Slayer",
+    "nodes": [
+      3184,
+      10143,
+      15286,
+      16306,
+      20954,
+      33795,
+      38180,
+      42293,
+      45696,
+      50845,
+      62817
+    ]
+  },
+  "ailments": {
+    "poison": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0,
+      "totalDps": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "bleed": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    },
+    "ignite": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0
+    },
+    "shock": {
+      "chance": 0,
+      "max": 50
+    }
+  },
+  "skillDot": null,
+  "Str": 268,
+  "Dex": 368,
+  "Int": 74,
+  "Life": 5053,
+  "Mana": 671,
+  "EnergyShield": 90,
+  "LifeUnreserved": 5053,
+  "ManaUnreserved": 360,
+  "FireResist": 75,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 31,
+  "FireResistTotal": 254,
+  "ColdResistTotal": 123,
+  "LightningResistTotal": 225,
+  "ChaosResistTotal": 31,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 21927,
+  "Evasion": 8159,
+  "BlockChance": 65,
+  "SpellBlockChance": 65,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.07,
+  "EffectiveMovementSpeedMod": 1.07,
+  "LifeRegenRecovery": 131.4,
+  "ManaRegenRecovery": 11.7,
+  "EnduranceChargesMax": 7,
+  "FrenzyChargesMax": 7,
+  "PowerChargesMax": 3,
+  "defence": {
+    "enemyLevel": 1,
+    "blockChance": 65,
+    "spellSuppressionChance": 0,
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "takenHit": {
+      "Physical": 99,
+      "Lightning": 225,
+      "Fire": 225,
+      "Chaos": 621,
+      "Cold": 225
+    }
+  },
+  "offence": {
+    "hitsPerUse": 1,
+    "hitChance": 100,
+    "hitByType": {
+      "Physical": 21794,
+      "Lightning": 0,
+      "Fire": 0,
+      "Chaos": 0,
+      "Cold": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        17334,
+        26254
+      ]
+    },
+    "minion": null,
+    "critChance": 7.5,
+    "speed": 2.3875,
+    "enemyLevel": 1,
+    "averageDamage": 23101.64,
+    "critMultiplier": 1.8,
+    "totalDPS": 55155.1655,
+    "totemLimit": null,
+    "averageHit": 23101.64,
+    "kind": "hit",
+    "skill": "Shield Crush"
+  }
+}

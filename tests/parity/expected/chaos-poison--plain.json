@@ -1,12 +1,11 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/chaos-poison--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
-    "Str": 0,
-    "Dex": 183,
+    "Str": 123,
+    "Dex": 155,
     "Int": 154
   },
   "ascendancy": {
-    "name": "Pathfinder",
     "nodes": [
       1697,
       14156,
@@ -17,114 +16,115 @@
       51101,
       63293,
       64111
-    ]
+    ],
+    "name": "Pathfinder"
   },
   "ailments": {
-    "poison": {
-      "totalDps": 79328.355871565,
-      "seconds": 2.944,
-      "chance": 65,
-      "dps": 2136.417
-    },
     "shock": {
       "chance": 0,
       "max": 50
     },
-    "bleed": {
-      "seconds": 0,
-      "chance": 0,
-      "dps": 0
-    },
-    "freeze": {
-      "chance": 0
-    },
-    "ignite": {
-      "seconds": 0,
-      "chance": 0,
-      "dps": 0
+    "poison": {
+      "chance": 100,
+      "seconds": 2.9857142857143,
+      "totalDps": 404887.77516726,
+      "dps": 6380.96865
     },
     "chill": {
       "chance": 0,
       "max": 30
+    },
+    "bleed": {
+      "chance": 30,
+      "seconds": 5.6551724137931,
+      "dps": 78.043820244985
+    },
+    "ignite": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "freeze": {
+      "chance": 0
     }
   },
   "skillDot": null,
-  "Str": 334,
-  "Dex": 356,
-  "Int": 158,
-  "Life": 9771,
-  "Mana": 749,
-  "EnergyShield": 341,
-  "LifeUnreserved": 9771,
-  "ManaUnreserved": 749,
+  "Str": 284,
+  "Dex": 361,
+  "Int": 168,
+  "Life": 5758,
+  "Mana": 718,
+  "EnergyShield": 780,
+  "LifeUnreserved": 5758,
+  "ManaUnreserved": 0,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
   "ChaosResist": 75,
-  "FireResistTotal": 254,
-  "ColdResistTotal": 246,
-  "LightningResistTotal": 198,
-  "ChaosResistTotal": 256,
+  "FireResistTotal": 123,
+  "ColdResistTotal": 248,
+  "LightningResistTotal": 163,
+  "ChaosResistTotal": 145,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 0,
-  "Evasion": 7486,
-  "BlockChance": 0,
-  "SpellBlockChance": 0,
+  "Armour": 884,
+  "Evasion": 4960,
+  "BlockChance": 29,
+  "SpellBlockChance": 21,
   "SpellSuppressionChance": 8,
-  "MovementSpeedMod": 1.45,
-  "EffectiveMovementSpeedMod": 1.45,
-  "LifeRegenRecovery": 576.5,
-  "ManaRegenRecovery": 21,
+  "MovementSpeedMod": 1.41,
+  "EffectiveMovementSpeedMod": 1.41,
+  "LifeRegenRecovery": 380.5,
+  "ManaRegenRecovery": 17.6,
   "EnduranceChargesMax": 3,
-  "FrenzyChargesMax": 3,
+  "FrenzyChargesMax": 4,
   "PowerChargesMax": 3,
   "defence": {
-    "hitSize": 1000,
-    "meleeEvadeChance": 95,
-    "spellSuppressionChance": 8,
-    "blockChance": 0,
-    "enemyLevel": 1,
     "takenHit": {
+      "Lightning": 250,
+      "Physical": 850,
       "Chaos": 250,
       "Cold": 250,
-      "Fire": 240,
-      "Lightning": 250,
-      "Physical": 1000
-    }
+      "Fire": 240
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "blockChance": 29,
+    "spellSuppressionChance": 8,
+    "enemyLevel": 1
   },
   "offence": {
-    "speed": 1.26,
-    "enemyLevel": 1,
-    "hitChance": 100,
-    "minion": null,
-    "critChance": 7.2,
     "hitByType": {
-      "Chaos": 2970,
-      "Cold": 0,
-      "Fire": 0,
       "Lightning": 0,
-      "Physical": 19
+      "Physical": 19,
+      "Chaos": 2899,
+      "Cold": 0,
+      "Fire": 0
     },
     "hitRangeByType": {
       "Chaos": [
-        1531,
-        2328
+        1499,
+        2251
       ],
       "Physical": [
         9,
         29
       ]
     },
+    "speed": 1.38,
+    "critChance": 16.2,
+    "hitChance": 100,
+    "averageHit": 3154.358,
+    "averageDamage": 3154.358,
     "critMultiplier": 1.5,
-    "kind": "hit",
-    "hitsPerUse": 11,
-    "averageHit": 3096.604,
-    "averageDamage": 3096.604,
+    "totalDPS": 47883.15444,
+    "totemLimit": null,
+    "enemyLevel": 1,
     "skill": "Poisonous Concoction of Bouncing",
-    "totalDPS": 42918.93144,
-    "totemLimit": null
+    "minion": null,
+    "hitsPerUse": 11,
+    "kind": "hit"
   }
 }
