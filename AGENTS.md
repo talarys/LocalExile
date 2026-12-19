@@ -16,6 +16,7 @@ build; edits to the servers require restarting Gateway (`scripts/dev/live.ps1 -O
 | Live testing, `-Session` / `-PortBase`, hot reload | [Agents/docs/dev/live-testing.md](Agents/docs/dev/live-testing.md) |
 | PR checks, queue scripts, fast-close policy | [Agents/docs/dev/pr-checks.md](Agents/docs/dev/pr-checks.md) |
 | Pre-PR checklist (parity, lifecycle, co-op, saves, dead code) | [Agents/docs/dev/review-checklist.md](Agents/docs/dev/review-checklist.md) |
+| Parity suite against Path of Building (setup, running, writing builds) | [Agents/docs/dev/parity-tests.md](Agents/docs/dev/parity-tests.md) |
 
 ## What goes where
 
