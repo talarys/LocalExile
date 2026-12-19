@@ -19,6 +19,36 @@
     ],
     "name": "Deadeye"
   },
+  "ailments": {
+    "chill": {
+      "chance": 0,
+      "max": 30
+    },
+    "ignite": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 4
+    },
+    "poison": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0,
+      "totalDps": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "shock": {
+      "chance": 67.01,
+      "max": 50
+    },
+    "bleed": {
+      "chance": 10,
+      "dps": 215.65790407019,
+      "seconds": 5
+    }
+  },
+  "skillDot": null,
   "Str": 104,
   "Dex": 427,
   "Int": 169,
@@ -53,45 +83,48 @@
   "PowerChargesMax": 3,
   "defence": {
     "takenHit": {
-      "Cold": 250,
-      "Physical": 1000,
-      "Lightning": 250,
       "Fire": 250,
-      "Chaos": 300
+      "Cold": 250,
+      "Chaos": 300,
+      "Physical": 1000,
+      "Lightning": 250
     },
-    "hitSize": 1000,
+    "enemyLevel": 1,
     "meleeEvadeChance": 95,
     "blockChance": 0,
-    "enemyLevel": 1,
-    "spellSuppressionChance": 100
+    "spellSuppressionChance": 100,
+    "hitSize": 1000
   },
   "offence": {
-    "hitsPerUse": 1,
-    "critChance": 67.01,
+    "hitChance": 100,
+    "hitByType": {
+      "Fire": 0,
+      "Cold": 0,
+      "Chaos": 0,
+      "Physical": 650,
+      "Lightning": 14124
+    },
     "hitRangeByType": {
-      "Physical": [
-        325,
-        975
-      ],
       "Lightning": [
         1796.3,
         26451.7
+      ],
+      "Physical": [
+        325,
+        975
       ]
     },
+    "totalDPS": 162439.40389265,
+    "kind": "hit",
+    "minion": null,
     "averageHit": 55166.234192,
     "averageDamage": 55166.234192,
     "critMultiplier": 5.08,
-    "totalDPS": 162439.40389265,
-    "skill": "Tornado Shot",
-    "speed": 2.944544,
-    "hitChance": 100,
     "enemyLevel": 1,
-    "hitByType": {
-      "Cold": 0,
-      "Physical": 650,
-      "Lightning": 14124,
-      "Fire": 0,
-      "Chaos": 0
-    }
+    "totemLimit": null,
+    "speed": 2.944544,
+    "skill": "Tornado Shot",
+    "critChance": 67.01,
+    "hitsPerUse": 1
   }
 }

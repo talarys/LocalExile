@@ -6,7 +6,6 @@
     "Int": 35
   },
   "ascendancy": {
-    "name": "Slayer",
     "nodes": [
       10143,
       16306,
@@ -17,35 +16,36 @@
       45696,
       50845,
       62817
-    ]
+    ],
+    "name": "Slayer"
   },
   "ailments": {
-    "bleed": {
-      "seconds": 0,
+    "chill": {
       "chance": 0,
-      "dps": 0
+      "max": 30
     },
     "freeze": {
       "chance": 0
     },
-    "shock": {
-      "max": 50,
-      "chance": 0
+    "ignite": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0
     },
     "poison": {
-      "seconds": 0,
       "chance": 0,
+      "dps": 0,
       "totalDps": 0,
-      "dps": 0
+      "seconds": 0
     },
-    "chill": {
-      "max": 30,
-      "chance": 0
-    },
-    "ignite": {
-      "seconds": 0,
+    "bleed": {
       "chance": 0,
-      "dps": 0
+      "dps": 0,
+      "seconds": 0
+    },
+    "shock": {
+      "chance": 0,
+      "max": 50
     }
   },
   "skillDot": null,
@@ -60,11 +60,11 @@
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
-  "ChaosResist": 39,
+  "ChaosResist": 64,
   "FireResistTotal": 240,
-  "ColdResistTotal": 145,
+  "ColdResistTotal": 170,
   "LightningResistTotal": 187,
-  "ChaosResistTotal": 39,
+  "ChaosResistTotal": 64,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
@@ -74,53 +74,53 @@
   "BlockChance": 60,
   "SpellBlockChance": 44,
   "SpellSuppressionChance": 0,
-  "MovementSpeedMod": 0.94,
-  "EffectiveMovementSpeedMod": 0.94,
+  "MovementSpeedMod": 1.19,
+  "EffectiveMovementSpeedMod": 1.19,
   "LifeRegenRecovery": 979.4,
   "ManaRegenRecovery": 21.5,
   "EnduranceChargesMax": 4,
   "FrenzyChargesMax": 4,
   "PowerChargesMax": 3,
   "defence": {
+    "hitSize": 1000,
     "meleeEvadeChance": 95,
-    "takenHit": {
-      "Fire": 216,
-      "Physical": 351,
-      "Cold": 225,
-      "Chaos": 549,
-      "Lightning": 225
-    },
+    "spellSuppressionChance": 0,
     "enemyLevel": 1,
     "blockChance": 60,
-    "spellSuppressionChance": 0,
-    "hitSize": 1000
+    "takenHit": {
+      "Lightning": 225,
+      "Fire": 216,
+      "Cold": 225,
+      "Chaos": 324,
+      "Physical": 351
+    }
   },
   "offence": {
-    "kind": "hit",
-    "critChance": 5,
-    "averageHit": 20002.3625,
-    "averageDamage": 20002.3625,
-    "critMultiplier": 1.5,
-    "totalDPS": 42505.0203125,
-    "totemLimit": null,
-    "minion": null,
+    "speed": 1.675,
+    "critChance": 12.5,
     "hitsPerUse": 1,
-    "enemyLevel": 1,
-    "speed": 2.125,
     "hitChance": 100,
     "hitByType": {
+      "Lightning": 0,
       "Fire": 0,
-      "Physical": 19514.5,
       "Cold": 0,
       "Chaos": 0,
-      "Lightning": 0
+      "Physical": 17900.5
     },
     "hitRangeByType": {
       "Physical": [
-        15482,
-        23547
+        14201,
+        21600
       ]
     },
-    "skill": "Shield Crush"
+    "minion": null,
+    "kind": "hit",
+    "skill": "Shield Crush",
+    "averageHit": 19019.28125,
+    "averageDamage": 19019.28125,
+    "enemyLevel": 1,
+    "totalDPS": 31857.29609375,
+    "totemLimit": null,
+    "critMultiplier": 1.5
   }
 }

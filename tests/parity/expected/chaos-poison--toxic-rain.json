@@ -6,7 +6,6 @@
     "Int": 154
   },
   "ascendancy": {
-    "name": "Pathfinder",
     "nodes": [
       1697,
       14156,
@@ -17,41 +16,42 @@
       51101,
       63293,
       64111
-    ]
+    ],
+    "name": "Pathfinder"
   },
   "ailments": {
-    "shock": {
-      "max": 50,
-      "chance": 0
+    "ignite": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
     },
     "chill": {
-      "max": 30,
-      "chance": 0
+      "chance": 0,
+      "max": 30
+    },
+    "poison": {
+      "chance": 65,
+      "seconds": 2.944,
+      "dps": 1670.4943125,
+      "totalDps": 9043.2813123373
     },
     "freeze": {
       "chance": 0
     },
-    "ignite": {
-      "seconds": 0,
-      "dps": 0,
-      "chance": 0
-    },
-    "poison": {
-      "seconds": 2.944,
-      "totalDps": 9043.2813123373,
-      "dps": 1670.4943125,
-      "chance": 65
-    },
     "bleed": {
+      "chance": 0,
       "seconds": 0,
-      "dps": 0,
-      "chance": 0
+      "dps": 0
+    },
+    "shock": {
+      "chance": 0,
+      "max": 50
     }
   },
   "skillDot": {
+    "stacks": false,
     "seconds": 1.221,
-    "dps": 1224.844152,
-    "stacks": false
+    "dps": 1555.883112
   },
   "Str": 334,
   "Dex": 356,
@@ -86,49 +86,49 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "takenHit": {
-      "Fire": 240,
-      "Cold": 250,
-      "Chaos": 250,
-      "Physical": 1000,
-      "Lightning": 250
-    },
-    "hitSize": 1000,
-    "meleeEvadeChance": 95,
+    "blockChance": 0,
     "spellSuppressionChance": 8,
     "enemyLevel": 1,
-    "blockChance": 0
+    "takenHit": {
+      "Lightning": 250,
+      "Fire": 240,
+      "Cold": 250,
+      "Physical": 1000,
+      "Chaos": 250
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 95
   },
   "offence": {
-    "totemLimit": null,
+    "kind": "hit",
     "minion": null,
+    "averageHit": 1613.8787,
+    "averageDamage": 1613.8787,
+    "critMultiplier": 1.5,
+    "totalDPS": 3261.16468909,
+    "totemLimit": null,
+    "hitChance": 100,
+    "skill": "Toxic Rain",
+    "speed": 2.0207,
+    "critChance": 7.8,
     "hitsPerUse": 1,
-    "totalDPS": 2568.32728009,
+    "enemyLevel": 1,
     "hitByType": {
+      "Lightning": 0,
       "Fire": 0,
       "Cold": 0,
-      "Chaos": 1119.5,
-      "Physical": 103.8,
-      "Lightning": 0
+      "Physical": 131.8,
+      "Chaos": 1421.5
     },
     "hitRangeByType": {
       "Physical": [
-        51.6,
-        156
+        65.6,
+        198
       ],
       "Chaos": [
-        658,
-        1581
+        835,
+        2008
       ]
-    },
-    "speed": 2.0207,
-    "kind": "hit",
-    "hitChance": 100,
-    "averageHit": 1271.0087,
-    "averageDamage": 1271.0087,
-    "critMultiplier": 1.5,
-    "critChance": 7.8,
-    "skill": "Toxic Rain",
-    "enemyLevel": 1
+    }
   }
 }

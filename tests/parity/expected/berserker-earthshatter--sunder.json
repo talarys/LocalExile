@@ -21,31 +21,31 @@
   },
   "ailments": {
     "poison": {
-      "totalDps": 0,
+      "dps": 0,
       "seconds": 0,
-      "chance": 0,
-      "dps": 0
-    },
-    "shock": {
-      "chance": 0,
-      "max": 50
+      "totalDps": 0,
+      "chance": 0
     },
     "ignite": {
+      "dps": 0,
       "seconds": 0,
-      "chance": 0,
-      "dps": 0
+      "chance": 0
+    },
+    "shock": {
+      "max": 50,
+      "chance": 0
     },
     "chill": {
-      "chance": 0,
-      "max": 30
-    },
-    "freeze": {
+      "max": 30,
       "chance": 0
     },
     "bleed": {
+      "dps": 0,
       "seconds": 0,
-      "chance": 0,
-      "dps": 0
+      "chance": 0
+    },
+    "freeze": {
+      "chance": 0
     }
   },
   "skillDot": null,
@@ -82,45 +82,45 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "enemyLevel": 1,
-    "spellSuppressionChance": 0,
-    "blockChance": 0,
     "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "enemyLevel": 1,
+    "blockChance": 0,
+    "spellSuppressionChance": 0,
     "takenHit": {
+      "Physical": 396,
       "Lightning": 242,
       "Fire": 232.32,
-      "Physical": 396,
       "Cold": 242,
       "Chaos": 671
-    },
-    "meleeEvadeChance": 95
+    }
   },
   "offence": {
-    "averageDamage": 305791.58077011,
-    "critMultiplier": 0,
-    "totalDPS": 319062.93537553,
-    "hitChance": 100,
-    "totemLimit": null,
-    "minion": null,
-    "speed": 1.0434,
-    "enemyLevel": 1,
-    "hitsPerUse": 1,
     "hitByType": {
+      "Physical": 305791.58077011,
       "Lightning": 0,
       "Fire": 0,
-      "Physical": 305791.58077011,
       "Cold": 0,
       "Chaos": 0
     },
+    "hitChance": 100,
+    "hitsPerUse": 1,
+    "minion": null,
+    "skill": "Sunder",
+    "critChance": 0,
     "hitRangeByType": {
       "Physical": [
         237011.67393212,
         374571.48760811
       ]
     },
-    "critChance": 0,
+    "speed": 1.0434,
     "kind": "hit",
-    "skill": "Sunder",
-    "averageHit": 305791.58077011
+    "enemyLevel": 1,
+    "averageHit": 305791.58077011,
+    "averageDamage": 305791.58077011,
+    "critMultiplier": 0,
+    "totalDPS": 319062.93537553,
+    "totemLimit": null
   }
 }

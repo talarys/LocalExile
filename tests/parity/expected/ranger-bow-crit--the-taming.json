@@ -19,6 +19,36 @@
       64028
     ]
   },
+  "ailments": {
+    "ignite": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 4
+    },
+    "shock": {
+      "chance": 67.879,
+      "max": 50
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "bleed": {
+      "chance": 10,
+      "dps": 169.45974060402,
+      "seconds": 5
+    },
+    "poison": {
+      "chance": 0,
+      "dps": 0,
+      "totalDps": 0,
+      "seconds": 0
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    }
+  },
+  "skillDot": null,
   "Str": 104,
   "Dex": 372,
   "Int": 169,
@@ -52,30 +82,39 @@
   "FrenzyChargesMax": 4,
   "PowerChargesMax": 3,
   "defence": {
-    "takenHit": {
-      "Fire": 250,
-      "Cold": 250,
-      "Physical": 1000,
-      "Chaos": 300,
-      "Lightning": 250
-    },
     "hitSize": 1000,
     "meleeEvadeChance": 95,
+    "enemyLevel": 1,
     "blockChance": 0,
-    "spellSuppressionChance": 100,
-    "enemyLevel": 1
+    "takenHit": {
+      "Chaos": 300,
+      "Lightning": 250,
+      "Fire": 250,
+      "Cold": 250,
+      "Physical": 1000
+    },
+    "spellSuppressionChance": 100
   },
   "offence": {
-    "hitChance": 100,
+    "kind": "hit",
+    "enemyLevel": 1,
+    "averageHit": 71785.5298016,
+    "averageDamage": 71785.5298016,
+    "critMultiplier": 5.08,
     "critChance": 64.31,
+    "totemLimit": null,
+    "skill": "Lightning Arrow",
     "speed": 3.68068,
+    "minion": null,
     "hitsPerUse": 1,
+    "totalDPS": 264219.56383015,
+    "hitChance": 100,
     "hitByType": {
+      "Chaos": 0,
+      "Lightning": 19392.45,
       "Fire": 0,
       "Cold": 0,
-      "Physical": 416.75,
-      "Chaos": 0,
-      "Lightning": 19392.45
+      "Physical": 416.75
     },
     "hitRangeByType": {
       "Lightning": [
@@ -86,12 +125,6 @@
         208.5,
         625
       ]
-    },
-    "skill": "Lightning Arrow",
-    "averageHit": 71785.5298016,
-    "averageDamage": 71785.5298016,
-    "critMultiplier": 5.08,
-    "totalDPS": 264219.56383015,
-    "enemyLevel": 1
+    }
   }
 }

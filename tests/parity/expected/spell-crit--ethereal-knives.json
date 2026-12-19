@@ -1,11 +1,12 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/spell-crit--ethereal-knives.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
-    "Str": 113,
+    "Str": 117,
     "Dex": 98,
     "Int": 194
   },
   "ascendancy": {
+    "name": "Elementalist",
     "nodes": [
       12475,
       16023,
@@ -16,36 +17,35 @@
       56461,
       57197,
       61259
-    ],
-    "name": "Elementalist"
+    ]
   },
   "ailments": {
-    "poison": {
-      "dps": 0,
-      "chance": 0,
-      "totalDps": 0,
-      "seconds": 0
-    },
     "ignite": {
-      "dps": 0,
       "chance": 0,
-      "seconds": 0
+      "seconds": 0,
+      "dps": 0
     },
-    "bleed": {
-      "dps": 0,
+    "poison": {
+      "totalDps": 0,
       "chance": 0,
-      "seconds": 0
+      "seconds": 0,
+      "dps": 0
     },
-    "freeze": {
-      "chance": 0
+    "shock": {
+      "max": 50,
+      "chance": 3.58
     },
     "chill": {
       "max": 40,
       "chance": 100
     },
-    "shock": {
-      "max": 50,
-      "chance": 3.26
+    "freeze": {
+      "chance": 0
+    },
+    "bleed": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
     }
   },
   "skillDot": null,
@@ -82,30 +82,28 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
+    "takenHit": {
+      "Physical": 1000,
+      "Chaos": 250,
+      "Lightning": 250,
+      "Fire": 240,
+      "Cold": 250
+    },
     "hitSize": 1000,
     "meleeEvadeChance": 48,
-    "enemyLevel": 1,
     "blockChance": 0,
     "spellSuppressionChance": 8,
-    "takenHit": {
-      "Fire": 240,
-      "Physical": 1000,
-      "Cold": 250,
-      "Chaos": 250,
-      "Lightning": 250
-    }
+    "enemyLevel": 1
   },
   "offence": {
-    "speed": 2.04,
-    "enemyLevel": 1,
     "hitsPerUse": 1,
-    "skill": "Ethereal Knives of the Massacre",
+    "minion": null,
     "hitByType": {
-      "Fire": 0,
       "Physical": 0,
-      "Cold": 0,
       "Chaos": 0,
-      "Lightning": 11629.5
+      "Lightning": 11629.5,
+      "Fire": 0,
+      "Cold": 0
     },
     "hitRangeByType": {
       "Lightning": [
@@ -113,14 +111,16 @@
         22720
       ]
     },
-    "minion": null,
+    "skill": "Ethereal Knives of the Massacre",
     "kind": "hit",
-    "hitChance": 100,
-    "averageHit": 12986.755686,
-    "critChance": 3.26,
-    "critMultiplier": 4.58,
-    "totalDPS": 26492.98159944,
+    "speed": 2.04,
+    "averageHit": 13119.983238,
+    "averageDamage": 13119.983238,
+    "enemyLevel": 1,
+    "totalDPS": 26764.76580552,
     "totemLimit": null,
-    "averageDamage": 12986.755686
+    "hitChance": 100,
+    "critMultiplier": 4.58,
+    "critChance": 3.58
   }
 }

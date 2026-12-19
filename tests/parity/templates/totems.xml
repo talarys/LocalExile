@@ -12,11 +12,11 @@ Prophecy Wand
 Item Level: 86
 Quality: 20
 Sockets: B-B-B
-Implicits: 1
-+1 to Level of all Lightning Spell Gems
+Implicits: 0
++1 to Level of all Spell Skill Gems
 Adds 3 to 80 Lightning Damage to Spells
 100% increased Spell Damage
-38% increased Critical Strike Chance for Spells
+70% increased Critical Strike Chance for Spells
 +46% to Cold Resistance
 +60 to maximum Mana
 12% increased Cast Speed
@@ -49,7 +49,7 @@ Implicits: 0
 +55 to Intelligence
 +46% to Lightning Resistance
 +48 to maximum Mana
-38% increased Critical Strike Chance for Spells
++50 to Dexterity
 		</Item>
 		<Item id="4">
 Rarity: UNIQUE
@@ -130,7 +130,7 @@ Implicits: 1
 +46% to Lightning Resistance
 +46% to Cold Resistance
 +40 to Intelligence
-40% increased Critical Strike Chance for Spells
++50 to Dexterity
 +70 to maximum Mana
 		</Item>
 		<Item id="10">

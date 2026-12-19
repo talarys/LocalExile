@@ -20,7 +20,7 @@
     "name": "Occultist"
   },
   "ailments": {
-    "ignite": {
+    "bleed": {
       "seconds": 0,
       "chance": 0,
       "dps": 0
@@ -28,30 +28,30 @@
     "freeze": {
       "chance": 0
     },
-    "poison": {
-      "seconds": 0,
-      "chance": 0,
-      "dps": 0,
-      "totalDps": 0
-    },
-    "chill": {
-      "max": 30,
-      "chance": 100
-    },
-    "bleed": {
+    "ignite": {
       "seconds": 0,
       "chance": 0,
       "dps": 0
     },
+    "chill": {
+      "chance": 100,
+      "max": 30
+    },
+    "poison": {
+      "seconds": 0,
+      "totalDps": 0,
+      "chance": 0,
+      "dps": 0
+    },
     "shock": {
-      "max": 50,
-      "chance": 0
+      "chance": 0,
+      "max": 50
     }
   },
   "skillDot": {
     "seconds": 3.762,
-    "dps": 156777.30872994,
-    "stacks": false
+    "stacks": false,
+    "dps": 159824.78431816
   },
   "Str": 124,
   "Dex": 122,
@@ -86,45 +86,45 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "enemyLevel": 1,
     "spellSuppressionChance": 8,
-    "blockChance": 25,
+    "hitSize": 1000,
+    "meleeEvadeChance": 12,
+    "enemyLevel": 1,
     "takenHit": {
-      "Cold": 225,
-      "Physical": 900,
       "Chaos": 0,
       "Lightning": 216,
-      "Fire": 225
+      "Fire": 225,
+      "Cold": 225,
+      "Physical": 900
     },
-    "hitSize": 1000,
-    "meleeEvadeChance": 12
+    "blockChance": 25
   },
   "offence": {
-    "enemyLevel": 1,
-    "skill": "Cold Snap",
+    "critMultiplier": 1.5,
+    "totalDPS": 17849.589274725,
     "critChance": 2.4,
+    "totemLimit": null,
+    "enemyLevel": 1,
     "hitsPerUse": 1,
+    "minion": null,
+    "speed": 0.33300033300033,
     "hitByType": {
-      "Cold": 51363.648,
-      "Physical": 0,
       "Chaos": 0,
       "Lightning": 0,
-      "Fire": 0
+      "Fire": 0,
+      "Cold": 52966.716,
+      "Physical": 0
     },
     "hitRangeByType": {
       "Cold": [
-        41099.52,
-        61627.776
+        42381.78,
+        63551.652
       ]
     },
-    "minion": null,
+    "skill": "Cold Snap",
     "kind": "hit",
-    "speed": 0.33300033300033,
-    "averageHit": 51980.011776,
-    "averageDamage": 51980.011776,
-    "critMultiplier": 1.5,
-    "totalDPS": 17309.361230769,
-    "totemLimit": null,
-    "hitChance": 100
+    "hitChance": 100,
+    "averageHit": 53602.316592,
+    "averageDamage": 53602.316592
   }
 }

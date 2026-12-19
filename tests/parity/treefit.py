@@ -48,7 +48,9 @@ def load_tree(pob, version):
 
 
 def fit(nodes, adj, cls, ascendancy, wanted_nodes, masteries, want, drop, points):
-    start = next(n for n, d in nodes.items() if d["start"] and d["name"].upper() == cls.upper())
+    # the tree names two class starts by number (Shadow "SIX", Scion "Seven"), the others by class
+    start_name = {"SHADOW": "SIX", "SCION": "SEVEN"}.get(cls.upper(), cls.upper())
+    start = next(n for n, d in nodes.items() if d["start"] and d["name"].upper() == start_name)
     asc_start = next(n for n, d in nodes.items() if d["ascStart"] and d["asc"] == ascendancy)
 
     def walkable(n):  # a main-tree node a path may use

@@ -6,7 +6,6 @@
     "Int": 155
   },
   "ascendancy": {
-    "name": "Assassin",
     "nodes": [
       1945,
       4242,
@@ -17,46 +16,47 @@
       48239,
       55686,
       58229
-    ]
+    ],
+    "name": "Assassin"
   },
   "ailments": {
     "poison": {
       "totalDps": 0,
-      "dps": 0,
       "chance": 0,
+      "dps": 0,
       "seconds": 0
-    },
-    "chill": {
-      "chance": 100,
-      "max": 30
-    },
-    "ignite": {
-      "dps": 0,
-      "chance": 0,
-      "seconds": 4
     },
     "freeze": {
-      "chance": 62.849917
+      "chance": 63.564325
     },
     "bleed": {
-      "dps": 0,
       "chance": 0,
+      "dps": 0,
       "seconds": 0
     },
-    "shock": {
+    "ignite": {
       "chance": 0,
-      "max": 50
+      "dps": 0,
+      "seconds": 4
+    },
+    "chill": {
+      "max": 30,
+      "chance": 100
+    },
+    "shock": {
+      "max": 50,
+      "chance": 0
     }
   },
   "skillDot": null,
-  "Str": 199,
-  "Dex": 348,
-  "Int": 518,
+  "Str": 224,
+  "Dex": 353,
+  "Int": 538,
   "Life": 1,
-  "Mana": 1479,
-  "EnergyShield": 5210,
+  "Mana": 1495,
+  "EnergyShield": 5278,
   "LifeUnreserved": 1,
-  "ManaUnreserved": 775,
+  "ManaUnreserved": 785,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
@@ -70,61 +70,61 @@
   "LightningResistMax": null,
   "ChaosResistMax": null,
   "Armour": 0,
-  "Evasion": 2809,
+  "Evasion": 2825,
   "BlockChance": 20,
   "SpellBlockChance": 0,
   "SpellSuppressionChance": 0,
   "MovementSpeedMod": 1.4,
   "EffectiveMovementSpeedMod": 1.4,
   "LifeRegenRecovery": 0,
-  "ManaRegenRecovery": 38.3,
+  "ManaRegenRecovery": 38.7,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 4,
   "defence": {
-    "enemyLevel": 1,
-    "spellSuppressionChance": 0,
-    "hitSize": 1000,
-    "meleeEvadeChance": 94,
-    "blockChance": 20,
     "takenHit": {
       "Physical": 1000,
-      "Lightning": 250,
-      "Fire": 240,
       "Cold": 250,
-      "Chaos": 0
-    }
+      "Chaos": 0,
+      "Lightning": 250,
+      "Fire": 240
+    },
+    "blockChance": 20,
+    "spellSuppressionChance": 0,
+    "enemyLevel": 1,
+    "hitSize": 1000,
+    "meleeEvadeChance": 94
   },
   "offence": {
-    "totalDPS": 56256.389488751,
-    "enemyLevel": 1,
-    "totemLimit": null,
-    "minion": null,
-    "speed": 4.0640228020609,
-    "hitsPerUse": 1,
     "hitChance": 100,
+    "minion": null,
+    "speed": 4.4065559799538,
     "hitByType": {
       "Physical": 0,
+      "Cold": 4238.42,
+      "Chaos": 0,
       "Lightning": 0,
-      "Fire": 0,
-      "Cold": 3908.78,
-      "Chaos": 0
+      "Fire": 0
     },
     "hitRangeByType": {
       "Physical": [
-        157,
-        493
+        207,
+        652
       ],
       "Chaos": [
-        93,
-        211
+        129,
+        291
       ]
     },
-    "averageHit": 13842.53785688,
+    "critMultiplier": 6.1149086623453,
     "kind": "hit",
+    "hitsPerUse": 1,
+    "averageHit": 15385.6341368,
+    "averageDamage": 15385.6341368,
+    "critChance": 51.4191,
+    "totalDPS": 67797.658110897,
+    "totemLimit": null,
     "skill": "Ice Nova",
-    "critChance": 50.466556,
-    "averageDamage": 13842.53785688,
-    "critMultiplier": 6.0358023242165
+    "enemyLevel": 1
   }
 }

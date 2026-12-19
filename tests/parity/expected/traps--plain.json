@@ -25,11 +25,14 @@
       "chance": 6,
       "dps": 12034.7238375
     },
-    "shock": {
+    "poison": {
+      "seconds": 0,
       "chance": 0,
-      "max": 50
+      "totalDps": 0,
+      "dps": 0
     },
-    "freeze": {
+    "chill": {
+      "max": 30,
       "chance": 0
     },
     "bleed": {
@@ -37,20 +40,17 @@
       "chance": 0,
       "dps": 0
     },
-    "poison": {
-      "totalDps": 0,
-      "seconds": 0,
-      "chance": 0,
-      "dps": 0
+    "freeze": {
+      "chance": 0
     },
-    "chill": {
-      "chance": 0,
-      "max": 30
+    "shock": {
+      "max": 50,
+      "chance": 0
     }
   },
   "skillDot": {
-    "stacks": false,
     "seconds": 1.32,
+    "stacks": false,
     "dps": 77770.40585808
   },
   "Str": 615,
@@ -86,45 +86,45 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
+    "takenHit": {
+      "Fire": 280,
+      "Cold": 200,
+      "Chaos": 250,
+      "Physical": 62,
+      "Lightning": 200
+    },
     "hitSize": 1000,
     "meleeEvadeChance": 0,
     "blockChance": 46,
     "spellSuppressionChance": 0,
-    "enemyLevel": 1,
-    "takenHit": {
-      "Physical": 62,
-      "Fire": 280,
-      "Cold": 200,
-      "Chaos": 250,
-      "Lightning": 200
-    }
+    "enemyLevel": 1
   },
   "offence": {
+    "critChance": 6,
+    "totalDPS": 31873.11825,
+    "totemLimit": null,
+    "minion": null,
+    "speed": 1.725,
+    "hitsPerUse": 1,
+    "hitChance": 100,
+    "critMultiplier": 1.5,
+    "hitByType": {
+      "Fire": 17939,
+      "Cold": 0,
+      "Chaos": 0,
+      "Physical": 0,
+      "Lightning": 0
+    },
     "hitRangeByType": {
       "Fire": [
         14348,
         21530
       ]
     },
-    "kind": "trap",
-    "speed": 1.725,
-    "averageHit": 18477.17,
-    "averageDamage": 18477.17,
-    "critMultiplier": 1.5,
     "enemyLevel": 1,
-    "totemLimit": null,
+    "kind": "trap",
     "skill": "Fire Trap",
-    "totalDPS": 31873.11825,
-    "hitChance": 100,
-    "critChance": 6,
-    "hitsPerUse": 1,
-    "minion": null,
-    "hitByType": {
-      "Physical": 0,
-      "Fire": 17939,
-      "Cold": 0,
-      "Chaos": 0,
-      "Lightning": 0
-    }
+    "averageHit": 18477.17,
+    "averageDamage": 18477.17
   }
 }

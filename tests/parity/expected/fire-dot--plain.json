@@ -20,38 +20,38 @@
     ]
   },
   "ailments": {
-    "bleed": {
-      "dps": 0,
-      "chance": 0,
-      "seconds": 0
-    },
     "shock": {
-      "chance": 0,
-      "max": 50
+      "max": 50,
+      "chance": 0
     },
-    "poison": {
-      "dps": 0,
-      "totalDps": 0,
+    "bleed": {
       "chance": 0,
-      "seconds": 0
+      "seconds": 0,
+      "dps": 0
+    },
+    "chill": {
+      "max": 30,
+      "chance": 0
     },
     "freeze": {
       "chance": 0
     },
     "ignite": {
-      "dps": 0,
       "chance": 0,
-      "seconds": 0
+      "seconds": 0,
+      "dps": 0
     },
-    "chill": {
+    "poison": {
+      "totalDps": 0,
       "chance": 0,
-      "max": 30
+      "seconds": 0,
+      "dps": 0
     }
   },
   "skillDot": {
-    "dps": 141667.73475008,
     "stacks": false,
-    "seconds": null
+    "seconds": null,
+    "dps": 140407.34565088
   },
   "Str": 675,
   "Dex": 114,
@@ -86,6 +86,8 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
+    "spellSuppressionChance": 0,
+    "hitSize": 1000,
     "meleeEvadeChance": 0,
     "takenHit": {
       "Physical": 114,
@@ -94,23 +96,16 @@
       "Fire": 280,
       "Cold": 200
     },
-    "spellSuppressionChance": 0,
-    "blockChance": 46,
     "enemyLevel": 1,
-    "hitSize": 1000
+    "blockChance": 46
   },
   "offence": {
-    "averageHit": 0,
-    "averageDamage": 0,
-    "critMultiplier": 1.5,
-    "critChance": 0,
     "totemLimit": null,
-    "skill": "Righteous Fire",
     "minion": null,
-    "totalDPS": 0,
-    "speed": 0,
-    "hitsPerUse": 1,
     "hitChance": 100,
+    "hitsPerUse": 1,
+    "critChance": 0,
+    "speed": 0,
     "hitByType": {
       "Physical": 0,
       "Chaos": 0,
@@ -119,7 +114,12 @@
       "Cold": 0
     },
     "hitRangeByType": [],
+    "critMultiplier": 1.5,
+    "kind": "hit",
+    "skill": "Righteous Fire",
+    "averageHit": 0,
+    "averageDamage": 0,
     "enemyLevel": 1,
-    "kind": "hit"
+    "totalDPS": 0
   }
 }

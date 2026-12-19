@@ -6,7 +6,6 @@
     "Int": 0
   },
   "ascendancy": {
-    "name": "Berserker",
     "nodes": [
       24528,
       29294,
@@ -17,35 +16,36 @@
       59920,
       63583,
       63673
-    ]
+    ],
+    "name": "Berserker"
   },
   "ailments": {
-    "shock": {
-      "chance": 0,
-      "max": 50
+    "ignite": {
+      "seconds": 0,
+      "dps": 0,
+      "chance": 0
     },
-    "chill": {
-      "chance": 0,
-      "max": 30
+    "poison": {
+      "totalDps": 0,
+      "seconds": 0,
+      "dps": 0,
+      "chance": 0
+    },
+    "bleed": {
+      "seconds": 0,
+      "dps": 0,
+      "chance": 0
     },
     "freeze": {
       "chance": 0
     },
-    "bleed": {
-      "dps": 0,
-      "chance": 0,
-      "seconds": 0
+    "chill": {
+      "max": 30,
+      "chance": 0
     },
-    "ignite": {
-      "dps": 0,
-      "chance": 0,
-      "seconds": 0
-    },
-    "poison": {
-      "dps": 0,
-      "totalDps": 0,
-      "chance": 0,
-      "seconds": 0
+    "shock": {
+      "max": 50,
+      "chance": 0
     }
   },
   "skillDot": null,
@@ -82,38 +82,36 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "hitSize": 1000,
-    "enemyLevel": 1,
-    "blockChance": 0,
     "takenHit": {
-      "Fire": 232.32,
-      "Cold": 242,
-      "Chaos": 671,
       "Physical": 396,
-      "Lightning": 242
+      "Lightning": 242,
+      "Fire": 232.32,
+      "Chaos": 671,
+      "Cold": 242
     },
-    "spellSuppressionChance": 0,
-    "meleeEvadeChance": 95
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "blockChance": 0,
+    "enemyLevel": 1,
+    "spellSuppressionChance": 0
   },
   "offence": {
-    "kind": "hit",
     "averageHit": 152196.26608195,
     "averageDamage": 152196.26608195,
-    "skill": "Earthshatter",
+    "critMultiplier": 0,
     "totalDPS": 169388.35629856,
     "totemLimit": null,
+    "enemyLevel": 1,
+    "critChance": 0,
+    "hitsPerUse": 1,
     "minion": null,
     "speed": 1.11296,
-    "enemyLevel": 1,
-    "hitChance": 100,
-    "hitsPerUse": 1,
-    "critMultiplier": 0,
     "hitByType": {
-      "Fire": 0,
-      "Cold": 0,
-      "Chaos": 0,
       "Physical": 152196.26608195,
-      "Lightning": 0
+      "Lightning": 0,
+      "Fire": 0,
+      "Chaos": 0,
+      "Cold": 0
     },
     "hitRangeByType": {
       "Physical": [
@@ -121,6 +119,8 @@
         186429.0159056
       ]
     },
-    "critChance": 0
+    "hitChance": 100,
+    "skill": "Earthshatter",
+    "kind": "hit"
   }
 }

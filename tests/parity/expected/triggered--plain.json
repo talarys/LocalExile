@@ -20,43 +20,43 @@
     ]
   },
   "ailments": {
-    "chill": {
-      "max": 30,
-      "chance": 0
-    },
-    "bleed": {
-      "seconds": 0,
-      "dps": 0,
-      "chance": 0
-    },
-    "freeze": {
-      "chance": 0
-    },
-    "shock": {
-      "max": 50,
-      "chance": 0
-    },
     "ignite": {
-      "seconds": 0,
+      "chance": 0,
       "dps": 0,
-      "chance": 0
+      "seconds": 0
     },
     "poison": {
-      "seconds": 0,
+      "chance": 0,
       "dps": 0,
       "totalDps": 0,
+      "seconds": 0
+    },
+    "bleed": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0
+    },
+    "shock": {
+      "chance": 0,
+      "max": 50
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    },
+    "freeze": {
       "chance": 0
     }
   },
   "skillDot": null,
-  "Str": 199,
-  "Dex": 348,
-  "Int": 518,
+  "Str": 224,
+  "Dex": 353,
+  "Int": 538,
   "Life": 1,
-  "Mana": 1479,
-  "EnergyShield": 5210,
+  "Mana": 1495,
+  "EnergyShield": 5278,
   "LifeUnreserved": 1,
-  "ManaUnreserved": 775,
+  "ManaUnreserved": 785,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
@@ -70,61 +70,61 @@
   "LightningResistMax": null,
   "ChaosResistMax": null,
   "Armour": 0,
-  "Evasion": 2809,
+  "Evasion": 2825,
   "BlockChance": 20,
   "SpellBlockChance": 0,
   "SpellSuppressionChance": 0,
   "MovementSpeedMod": 1.4,
   "EffectiveMovementSpeedMod": 1.4,
   "LifeRegenRecovery": 0,
-  "ManaRegenRecovery": 38.3,
+  "ManaRegenRecovery": 38.7,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 4,
   "defence": {
-    "takenHit": {
-      "Fire": 240,
-      "Cold": 250,
-      "Chaos": 0,
-      "Physical": 1000,
-      "Lightning": 250
-    },
-    "spellSuppressionChance": 0,
-    "hitSize": 1000,
     "meleeEvadeChance": 94,
+    "spellSuppressionChance": 0,
     "enemyLevel": 1,
-    "blockChance": 20
+    "blockChance": 20,
+    "takenHit": {
+      "Lightning": 250,
+      "Fire": 240,
+      "Physical": 1000,
+      "Cold": 250,
+      "Chaos": 0
+    },
+    "hitSize": 1000
   },
   "offence": {
+    "hitChance": 100,
+    "hitsPerUse": 1,
+    "enemyLevel": 1,
+    "totemLimit": null,
     "hitByType": {
+      "Lightning": 0,
       "Fire": 0,
-      "Cold": 0,
-      "Chaos": 3369,
       "Physical": 0,
-      "Lightning": 0
+      "Cold": 0,
+      "Chaos": 4508.5
     },
     "hitRangeByType": {
       "Physical": [
-        157,
-        493
+        207,
+        652
       ],
       "Chaos": [
-        135,
-        305
+        182,
+        412
       ]
     },
-    "totalDPS": 43130.858753988,
+    "speed": 4.4065559799538,
     "kind": "hit",
-    "minion": null,
-    "averageHit": 10612.848612,
-    "averageDamage": 10612.848612,
-    "critMultiplier": 5.9045386989825,
-    "critChance": 43.839964,
-    "totemLimit": null,
-    "speed": 4.0640228020609,
-    "enemyLevel": 1,
-    "hitChance": 100,
+    "totalDPS": 64081.904935495,
+    "averageHit": 14542.401192,
+    "averageDamage": 14542.401192,
+    "critMultiplier": 5.9782060105529,
+    "critChance": 44.705904,
     "skill": "Forbidden Rite of Soul Sacrifice",
-    "hitsPerUse": 1
+    "minion": null
   }
 }

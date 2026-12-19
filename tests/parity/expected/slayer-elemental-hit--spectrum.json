@@ -6,6 +6,7 @@
     "Int": 70
   },
   "ascendancy": {
+    "name": "Slayer",
     "nodes": [
       10143,
       16306,
@@ -16,36 +17,35 @@
       45696,
       50845,
       62817
-    ],
-    "name": "Slayer"
+    ]
   },
   "ailments": {
-    "chill": {
-      "max": 30,
-      "chance": 100
+    "shock": {
+      "chance": 54.2377,
+      "max": 50
+    },
+    "bleed": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "poison": {
+      "totalDps": 0,
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "ignite": {
+      "seconds": 4,
+      "chance": 54.2377,
+      "dps": 4276.5288587595
     },
     "freeze": {
       "chance": 54.2377
     },
-    "ignite": {
-      "dps": 4276.5288587595,
-      "seconds": 4,
-      "chance": 54.2377
-    },
-    "poison": {
-      "chance": 0,
-      "dps": 0,
-      "seconds": 0,
-      "totalDps": 0
-    },
-    "bleed": {
-      "dps": 0,
-      "seconds": 0,
-      "chance": 0
-    },
-    "shock": {
-      "max": 50,
-      "chance": 54.2377
+    "chill": {
+      "chance": 100,
+      "max": 30
     }
   },
   "skillDot": null,
@@ -82,42 +82,31 @@
   "FrenzyChargesMax": 4,
   "PowerChargesMax": 3,
   "defence": {
-    "enemyLevel": 1,
     "spellSuppressionChance": 0,
+    "enemyLevel": 1,
     "hitSize": 1000,
     "meleeEvadeChance": 95,
-    "blockChance": 0,
     "takenHit": {
       "Physical": 387,
       "Fire": 216,
       "Cold": 225,
       "Chaos": 549,
       "Lightning": 225
-    }
+    },
+    "blockChance": 0
   },
   "offence": {
-    "enemyLevel": 1,
-    "averageDamage": 8874.44535,
-    "critChance": 10.27,
+    "skill": "Elemental Hit of the Spectrum",
+    "critMultiplier": 1.5,
     "totalDPS": 26389.05069276,
     "totemLimit": null,
+    "critChance": 10.27,
     "minion": null,
-    "skill": "Elemental Hit of the Spectrum",
-    "hitChance": 100,
     "hitsPerUse": 1,
     "speed": 2.9736,
-    "hitByType": {
-      "Physical": 0,
-      "Fire": 3253,
-      "Cold": 1990.5,
-      "Chaos": 0,
-      "Lightning": 3197.5
-    },
+    "hitChance": 100,
+    "enemyLevel": 1,
     "hitRangeByType": {
-      "Cold": [
-        1390,
-        2591
-      ],
       "Lightning": [
         402,
         5993
@@ -125,10 +114,21 @@
       "Fire": [
         2372,
         4134
+      ],
+      "Cold": [
+        1390,
+        2591
       ]
     },
-    "critMultiplier": 1.5,
+    "hitByType": {
+      "Physical": 0,
+      "Fire": 3253,
+      "Cold": 1990.5,
+      "Chaos": 0,
+      "Lightning": 3197.5
+    },
     "kind": "hit",
+    "averageDamage": 8874.44535,
     "averageHit": 8874.44535
   }
 }

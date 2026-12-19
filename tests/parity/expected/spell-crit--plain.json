@@ -1,12 +1,11 @@
 {
   "_about": "Path of Building phase 1 numbers for builds/spell-crit--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
-    "Str": 113,
+    "Str": 117,
     "Dex": 48,
     "Int": 194
   },
   "ascendancy": {
-    "name": "Elementalist",
     "nodes": [
       12475,
       16023,
@@ -17,35 +16,36 @@
       56461,
       57197,
       61259
-    ]
+    ],
+    "name": "Elementalist"
   },
   "ailments": {
-    "ignite": {
-      "seconds": 0,
+    "poison": {
+      "totalDps": 0,
       "chance": 0,
+      "seconds": 0,
       "dps": 0
     },
-    "chill": {
-      "chance": 100,
-      "max": 40
+    "shock": {
+      "max": 50,
+      "chance": 21.72
     },
     "bleed": {
-      "seconds": 0,
       "chance": 0,
+      "seconds": 0,
       "dps": 0
     },
     "freeze": {
       "chance": 0
     },
-    "poison": {
-      "totalDps": 0,
-      "seconds": 0,
-      "chance": 0,
-      "dps": 0
+    "chill": {
+      "max": 40,
+      "chance": 100
     },
-    "shock": {
-      "chance": 21.568,
-      "max": 50
+    "ignite": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
     }
   },
   "skillDot": null,
@@ -82,45 +82,45 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "hitSize": 1000,
     "meleeEvadeChance": 48,
-    "enemyLevel": 1,
+    "blockChance": 0,
     "spellSuppressionChance": 8,
+    "enemyLevel": 1,
     "takenHit": {
-      "Physical": 1000,
-      "Chaos": 250,
       "Lightning": 250,
       "Fire": 240,
-      "Cold": 250
+      "Cold": 250,
+      "Physical": 1000,
+      "Chaos": 250
     },
-    "blockChance": 0
+    "hitSize": 1000
   },
   "offence": {
     "totemLimit": null,
-    "minion": null,
-    "kind": "hit",
+    "totalDPS": 764939.8252342,
     "speed": 8.15,
+    "skill": "Lightning Tendrils of Eccentricity",
+    "minion": null,
     "hitsPerUse": 1,
-    "hitChance": 100,
-    "hitByType": {
-      "Physical": 0,
-      "Chaos": 0,
-      "Lightning": 50477.5,
-      "Fire": 0,
-      "Cold": 0
-    },
+    "critChance": 21.72,
     "hitRangeByType": {
       "Lightning": [
-        2190,
-        98765
+        2184,
+        98497
       ]
     },
-    "averageDamage": 93807.709056,
+    "hitChance": 100,
+    "kind": "hit",
     "enemyLevel": 1,
-    "critChance": 21.568,
-    "averageHit": 93807.709056,
-    "skill": "Lightning Tendrils of Eccentricity",
+    "averageHit": 93857.647268,
+    "averageDamage": 93857.647268,
     "critMultiplier": 4.98,
-    "totalDPS": 764532.8288064
+    "hitByType": {
+      "Lightning": 50340.5,
+      "Fire": 0,
+      "Cold": 0,
+      "Physical": 0,
+      "Chaos": 0
+    }
   }
 }

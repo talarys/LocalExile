@@ -43,7 +43,13 @@
           ]
         ]
       }
-    ]
+    ],
+    "items": {
+      "Helmet": {
+        "unique": "The Dark Monarch",
+        "variant": "Raised Spectres"
+      }
+    }
   },
   "variants": [
     {
@@ -78,7 +84,13 @@
             ]
           ]
         }
-      ]
+      ],
+      "items": {
+        "Helmet": {
+          "unique": "The Dark Monarch",
+          "variant": "Summoned Raging Spirits"
+        }
+      }
     },
     {
       "name": "zombie",
@@ -109,7 +121,13 @@
             ]
           ]
         }
-      ]
+      ],
+      "items": {
+        "Helmet": {
+          "unique": "The Dark Monarch",
+          "variant": "Raised Zombies"
+        }
+      }
     }
   ]
 }

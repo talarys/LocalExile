@@ -20,43 +20,43 @@
     "name": "Guardian"
   },
   "ailments": {
+    "shock": {
+      "chance": 34.093,
+      "max": 50
+    },
     "bleed": {
       "seconds": 0,
       "chance": 0,
       "dps": 0
+    },
+    "ignite": {
+      "seconds": 4,
+      "chance": 56.062,
+      "dps": 8312.780219719
+    },
+    "freeze": {
+      "chance": 34.093
+    },
+    "chill": {
+      "chance": 100,
+      "max": 30
     },
     "poison": {
       "totalDps": 0,
       "seconds": 0,
       "chance": 0,
       "dps": 0
-    },
-    "freeze": {
-      "chance": 34.093
-    },
-    "shock": {
-      "chance": 34.093,
-      "max": 50
-    },
-    "ignite": {
-      "seconds": 4,
-      "chance": 56.062,
-      "dps": 9250.6521514206
-    },
-    "chill": {
-      "chance": 100,
-      "max": 30
     }
   },
   "skillDot": null,
   "Str": 358,
   "Dex": 184,
-  "Int": 458,
+  "Int": 498,
   "Life": 6575,
-  "Mana": 4319,
-  "EnergyShield": 609,
+  "Mana": 4375,
+  "EnergyShield": 621,
   "LifeUnreserved": 6575,
-  "ManaUnreserved": 1179,
+  "ManaUnreserved": 672,
   "FireResist": 76,
   "ColdResist": 80,
   "LightningResist": 80,
@@ -77,62 +77,62 @@
   "MovementSpeedMod": 1.35,
   "EffectiveMovementSpeedMod": 1.35,
   "LifeRegenRecovery": 365.5,
-  "ManaRegenRecovery": 239.4,
+  "ManaRegenRecovery": 210.4,
   "EnduranceChargesMax": 3,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "spellSuppressionChance": 0,
-    "blockChance": 25,
-    "enemyLevel": 1,
-    "hitSize": 1000,
-    "meleeEvadeChance": 0,
     "takenHit": {
-      "Chaos": 920,
       "Cold": 200,
       "Fire": 240,
       "Lightning": 200,
-      "Physical": 550
-    }
+      "Physical": 550,
+      "Chaos": 920
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
+    "enemyLevel": 1,
+    "spellSuppressionChance": 0,
+    "blockChance": 25
   },
   "offence": {
+    "totalDPS": 65206.624911183,
+    "skill": "Static Strike",
+    "minion": null,
+    "hitChance": 100,
     "totemLimit": null,
+    "speed": 2.2644,
     "critChance": 26.77,
+    "hitByType": {
+      "Cold": 2268.315,
+      "Fire": 5098.555,
+      "Lightning": 12909.94425,
+      "Physical": 1342.9675,
+      "Chaos": 0
+    },
     "hitRangeByType": {
-      "Physical": [
-        1014.125,
-        1877.96
-      ],
       "Cold": [
-        1711.71,
-        3170.72
+        1590.68,
+        2945.95
       ],
       "Lightning": [
-        4202.0685,
-        23598.057
+        3903.2175,
+        21916.671
+      ],
+      "Physical": [
+        941.64,
+        1744.295
       ],
       "Fire": [
-        4531.31,
-        6447.84
+        4208.12,
+        5988.99
       ]
     },
-    "minion": null,
+    "hitsPerUse": 1,
     "kind": "hit",
-    "hitChance": 100,
-    "averageHit": 31003.614074447,
-    "skill": "Static Strike",
-    "critMultiplier": 2.24,
-    "speed": 2.8416,
+    "averageHit": 28796.425062349,
     "enemyLevel": 1,
-    "totalDPS": 88099.869753949,
-    "hitByType": {
-      "Chaos": 0,
-      "Cold": 2441.215,
-      "Fire": 5489.575,
-      "Lightning": 13900.06275,
-      "Physical": 1446.0425
-    },
-    "averageDamage": 31003.614074447,
-    "hitsPerUse": 1
+    "averageDamage": 28796.425062349,
+    "critMultiplier": 2.24
   }
 }

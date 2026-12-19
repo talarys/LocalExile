@@ -79,16 +79,25 @@ def gem_table(pob_dir):
     return table
 
 
-def unique_text(pob_dir, name):
-    """Path of Building item text of a unique (Data/Uniques): its current version's modifiers at their top rolls."""
+def unique_text(pob_dir, name, variant=None):
+    """Path of Building item text of a unique (Data/Uniques): the modifiers of one variant at their top rolls.
+
+    `variant` is the variant's name as Path of Building lists it ("Raised Spectres"); without it, the last variant (the
+    current version). A unique with variants is written the way Path of Building saves an item: its "Variant:" lines and
+    "Selected Variant: N" (the exporter reads the selection from that line)."""
     for path in sorted((Path(pob_dir) / "Data" / "Uniques").glob("*.lua")):
         for block in re.findall(r"\[\[\n(.*?)\]\]", path.read_text(encoding="utf-8"), re.S):
             lines = block.strip("\n").split("\n")
             if lines[0] != name:
                 continue
-            variants = [l for l in lines if l.startswith("Variant: ")]
-            current = str(len(variants)) if variants else None
+            variants = [l[len("Variant: "):] for l in lines if l.startswith("Variant: ")]
+            if variant is not None and variant not in variants:
+                raise ValueError(f"{name!r} has no variant {variant!r} (it has {variants})")
+            current = str(variants.index(variant) + 1 if variant is not None else len(variants)) if variants else None
             header, mods, implicits = [], [], None
+            has_implicits = any(l.startswith("Implicits: ") for l in lines)
+            if not has_implicits:
+                implicits = 0  # an entry with no "Implicits:" line has only explicit modifiers
             for line in lines[2:]:
                 if implicits is None:
                     if line.startswith("Implicits: "):
@@ -96,12 +105,18 @@ def unique_text(pob_dir, name):
                     elif line.startswith(("Requires ", "LevelReq: ", "Radius: ", "Limited to: ")):
                         header.append(line)
                     continue
+                if not has_implicits and line.startswith(("Variant: ", "Source: ", "League: ", "Upgrade: ", "Requires ",
+                                                          "LevelReq: ", "Radius: ", "Limited to: ", "Has Alt Variant")):
+                    if line.startswith(("Requires ", "LevelReq: ", "Radius: ", "Limited to: ")):
+                        header.append(line)
+                    continue
                 tags = re.match(r"((?:\{[^}]*\})*)(.*)", line)
                 wanted = re.search(r"\{variant:([\d,]+)\}", tags.group(1))
                 mods.append((len(mods) < implicits, None if wanted and current not in wanted.group(1).split(",")
                              else re.sub(r"\((-?[\d.]+)-(-?[\d.]+)\)", r"\2", tags.group(2))))
             kept = [(imp, m) for imp, m in mods if m is not None]
-            return "\n".join(["Rarity: UNIQUE", lines[0], lines[1], *header,
+            listing = [f"Variant: {v}" for v in variants] + [f"Selected Variant: {current}"] if variants else []
+            return "\n".join(["Rarity: UNIQUE", lines[0], lines[1], *listing, *header,
                               f"Implicits: {sum(1 for imp, _ in kept if imp)}", *(m for _, m in kept)])
     raise ValueError(f"no unique named {name!r} in Path of Building's Data/Uniques")
 
@@ -131,6 +146,7 @@ def render(template, variant, gems, pob_dir):
     _apply(root, variant.get("base", {}), gems, pob_dir)
     _apply(root, variant, gems, pob_dir)
     _apply_state(root, variant.get("state") or variant.get("base", {}).get("state"))
+    _fit_sockets(root, socket_limits(pob_dir))
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode")
 
 
@@ -162,7 +178,7 @@ def _apply(root, variant, gems, pob_dir):
         new_id = str(max([int(i.get("id")) for i in items.findall("Item")] + [0]) + 1)
         item = ET.Element("Item", {"id": new_id})
         if isinstance(text, dict):
-            text = unique_text(pob_dir, text["unique"])
+            text = unique_text(pob_dir, text["unique"], text.get("variant"))
         item.text = "\n" + text.strip() + "\n"
         items.insert(len(items.findall("Item")), item)
         placed = next((s for s in item_set.findall("Slot") if s.get("name") == slot), None)
@@ -175,6 +191,81 @@ def _apply(root, variant, gems, pob_dir):
             config.remove(old)
         kind = "boolean" if isinstance(value, bool) else "number" if isinstance(value, (int, float)) else "string"
         ET.SubElement(config, "Input", {"name": key, kind: str(value).lower() if kind == "boolean" else str(value)})
+
+
+def socket_limits(pob_dir):
+    """{item base name: most sockets it can hold} (Path of Building's Data/Bases: socketLimit)."""
+    limits = {}
+    for path in (Path(pob_dir) / "Data" / "Bases").glob("*.lua"):
+        for name, body in re.findall(r'^itemBases\["([^"]+)"\] = \{(.*?)^\}', path.read_text(encoding="utf-8"), re.S | re.M):
+            found = re.search(r"socketLimit = (\d+)", body)
+            limits[name] = int(found.group(1)) if found else 0
+    return limits
+
+
+# where a skill group moves when its slot's item cannot hold its gems (the exporter refuses more sockets than the base
+# holds: a helmet 4, a one-handed weapon or shield 3, a body armour or two-handed weapon 6)
+SLOT_PREFERENCE = ["Body Armour", "Weapon 1", "Weapon 2", "Helmet", "Gloves", "Boots"]
+
+
+def _fit_sockets(root, limits):
+    """Makes each skill group's gems fit the sockets of the item in its slot, as the exporter requires: a group the item's
+    base cannot hold moves to the first slot that can (a group there moves in turn); sockets are capped at the base's
+    limit, and a group's item gets as many linked sockets as it has gems (missing ones white: a skill gem sits in any)."""
+    items = root.find("Items")
+    by_id = {i.get("id"): i for i in items.findall("Item")}
+    slots = {s.get("name"): s.get("itemId") for s in items.find("ItemSet").findall("Slot")}
+
+    def lines_of(item):
+        return item.text.strip("\n").split("\n")
+
+    def capacity(slot):
+        item = by_id.get(slots.get(slot))
+        if item is None:
+            return 0
+        lines = lines_of(item)
+        for line in lines[1:3]:
+            if line in limits:
+                return limits[line]
+        return 6
+
+    groups = [s for s in root.find("Skills").find("SkillSet").findall("Skill") if s.get("slot") and s.findall("Gem")]
+    taken = set()
+    for group in sorted(groups, key=lambda g: -len(g.findall("Gem"))):
+        need = len(group.findall("Gem"))
+        own = group.get("slot")
+        options = [own] + [s for s in SLOT_PREFERENCE if s != own]
+        slot = next((s for s in options if s not in taken and capacity(s) >= need), None)
+        if slot is None:
+            raise ValueError(f"no slot holds a group of {need} gems (its slot {own})")
+        taken.add(slot)
+        group.set("slot", slot)
+        item = by_id[slots[slot]]
+        lines = lines_of(item)
+        at = next((n for n, l in enumerate(lines) if l.startswith("Sockets: ")), None)
+        colours = lines[at][len("Sockets: "):].split("-") if at is not None and " " not in lines[at][9:] else []
+        colours = (colours + ["W"] * need)[:max(len(colours), need)]
+        if at is None:
+            lines.insert(3, "Sockets: " + "-".join(colours))
+        else:
+            lines[at] = "Sockets: " + "-".join(colours)
+        item.text = "\n" + "\n".join(lines) + "\n"
+    for slot in slots:  # no item holds more sockets than its base can
+        item = by_id[slots[slot]]
+        lines = lines_of(item)
+        at = next((n for n, l in enumerate(lines) if l.startswith("Sockets: ")), None)
+        limit = capacity(slot)
+        if at is not None:
+            groups_text = lines[at][len("Sockets: "):]
+            if len(re.findall(r"[RGBWA]", groups_text)) > limit:
+                kept = groups_text.split("-")[:limit] if " " not in groups_text else None
+                if kept is None:
+                    raise ValueError(f"{slot}: sockets {groups_text!r} over the base's {limit}")
+                if kept:
+                    lines[at] = "Sockets: " + "-".join(kept)
+                else:
+                    del lines[at]
+                item.text = "\n" + "\n".join(lines) + "\n"
 
 
 def _apply_state(root, state):

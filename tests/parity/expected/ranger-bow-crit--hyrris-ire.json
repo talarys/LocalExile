@@ -21,33 +21,34 @@
   },
   "ailments": {
     "bleed": {
+      "dps": 170.66313005583,
       "chance": 10,
-      "seconds": 5,
-      "dps": 170.66313005583
+      "seconds": 5
     },
-    "ignite": {
-      "chance": 0,
-      "seconds": 4,
-      "dps": 0
+    "shock": {
+      "max": 50,
+      "chance": 67.01
+    },
+    "chill": {
+      "max": 30,
+      "chance": 100
     },
     "freeze": {
       "chance": 67.01
     },
-    "chill": {
-      "chance": 100,
-      "max": 30
-    },
     "poison": {
+      "dps": 0,
       "chance": 0,
       "totalDps": 0,
-      "seconds": 0,
-      "dps": 0
+      "seconds": 0
     },
-    "shock": {
-      "chance": 67.01,
-      "max": 50
+    "ignite": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 4
     }
   },
+  "skillDot": null,
   "Str": 104,
   "Dex": 477,
   "Int": 169,
@@ -81,42 +82,33 @@
   "FrenzyChargesMax": 4,
   "PowerChargesMax": 3,
   "defence": {
-    "takenHit": {
-      "Cold": 250,
-      "Chaos": 650,
-      "Physical": 1000,
-      "Lightning": 250,
-      "Fire": 250
-    },
     "hitSize": 1000,
     "meleeEvadeChance": 95,
-    "spellSuppressionChance": 100,
     "enemyLevel": 1,
-    "blockChance": 0
+    "blockChance": 0,
+    "spellSuppressionChance": 100,
+    "takenHit": {
+      "Chaos": 650,
+      "Lightning": 250,
+      "Fire": 250,
+      "Physical": 1000,
+      "Cold": 250
+    }
   },
   "offence": {
     "skill": "Lightning Arrow",
-    "averageHit": 96644.7152584,
-    "averageDamage": 96644.7152584,
     "critMultiplier": 5.08,
-    "critChance": 67.01,
-    "totalDPS": 355718.27055729,
-    "speed": 3.68068,
-    "enemyLevel": 1,
     "hitsPerUse": 1,
+    "minion": null,
     "hitChance": 100,
     "hitByType": {
-      "Cold": 4941.2,
       "Chaos": 0,
-      "Physical": 416.75,
       "Lightning": 20524.35,
-      "Fire": 0
+      "Fire": 0,
+      "Physical": 416.75,
+      "Cold": 4941.2
     },
     "hitRangeByType": {
-      "Cold": [
-        4153.6,
-        5728.8
-      ],
       "Lightning": [
         3122.9,
         37925.8
@@ -124,7 +116,19 @@
       "Physical": [
         208.5,
         625
+      ],
+      "Cold": [
+        4153.6,
+        5728.8
       ]
-    }
+    },
+    "speed": 3.68068,
+    "kind": "hit",
+    "enemyLevel": 1,
+    "averageHit": 96644.7152584,
+    "averageDamage": 96644.7152584,
+    "critChance": 67.01,
+    "totalDPS": 355718.27055729,
+    "totemLimit": null
   }
 }

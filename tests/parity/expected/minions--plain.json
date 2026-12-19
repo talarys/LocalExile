@@ -7,36 +7,42 @@
   },
   "ascendancy": {
     "nodes": [
-      18378
+      14603,
+      18309,
+      26298,
+      48719,
+      54159,
+      55646,
+      60791
     ],
-    "name": "Occultist"
+    "name": "Necromancer"
   },
   "ailments": {
     "shock": {
       "max": 50,
       "chance": 0
     },
-    "freeze": {
-      "chance": 0
-    },
     "ignite": {
-      "seconds": 0,
       "chance": 0,
-      "dps": 0
-    },
-    "bleed": {
-      "seconds": 0,
-      "chance": 0,
-      "dps": 0
+      "dps": 0,
+      "seconds": 0
     },
     "poison": {
-      "seconds": 0,
-      "chance": 0,
       "totalDps": 0,
-      "dps": 0
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0
     },
     "chill": {
       "max": 30,
+      "chance": 0
+    },
+    "bleed": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0
+    },
+    "freeze": {
       "chance": 0
     }
   },
@@ -46,23 +52,23 @@
   "Int": 742,
   "Life": 1,
   "Mana": 1655,
-  "EnergyShield": 4677,
+  "EnergyShield": 5319,
   "LifeUnreserved": 1,
   "ManaUnreserved": 399,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
-  "ChaosResist": 8,
+  "ChaosResist": 45,
   "FireResistTotal": 295,
   "ColdResistTotal": 189,
   "LightningResistTotal": 209,
-  "ChaosResistTotal": 8,
+  "ChaosResistTotal": 45,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
   "ChaosResistMax": null,
-  "Armour": 2381,
-  "Evasion": 23,
+  "Armour": 2678,
+  "Evasion": 26,
   "BlockChance": 45,
   "SpellBlockChance": 9,
   "SpellSuppressionChance": 0,
@@ -74,45 +80,45 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "spellSuppressionChance": 0,
-    "meleeEvadeChance": 3,
-    "takenHit": {
-      "Lightning": 680,
-      "Fire": 240,
-      "Cold": 250,
-      "Physical": 660,
-      "Chaos": 0
-    },
     "hitSize": 1000,
+    "meleeEvadeChance": 5,
+    "takenHit": {
+      "Cold": 250,
+      "Physical": 610,
+      "Chaos": 0,
+      "Lightning": 650,
+      "Fire": 240
+    },
     "enemyLevel": 1,
+    "spellSuppressionChance": 0,
     "blockChance": 45
   },
   "offence": {
-    "kind": "minion",
-    "averageHit": 0,
-    "skill": "Raise Spectre",
-    "critMultiplier": 1.5,
-    "totalDPS": 0,
+    "hitChance": 100,
     "totemLimit": null,
+    "hitsPerUse": 1,
     "minion": {
-      "hitChance": 100,
       "critChance": 1,
-      "averageHit": 4345.74825,
+      "hitChance": 100,
+      "averageHit": 4795.719125,
       "speed": 0.8
     },
-    "speed": 1.9058823529412,
-    "hitChance": 100,
-    "hitsPerUse": 1,
-    "averageDamage": 0,
     "enemyLevel": 1,
-    "critChance": 0,
-    "hitRangeByType": [],
     "hitByType": {
-      "Lightning": 0,
-      "Fire": 0,
       "Cold": 0,
       "Physical": 0,
-      "Chaos": 0
-    }
+      "Chaos": 0,
+      "Lightning": 0,
+      "Fire": 0
+    },
+    "hitRangeByType": [],
+    "skill": "Raise Spectre",
+    "kind": "minion",
+    "speed": 1.9058823529412,
+    "averageHit": 0,
+    "averageDamage": 0,
+    "critMultiplier": 1.5,
+    "totalDPS": 0,
+    "critChance": 0
   }
 }

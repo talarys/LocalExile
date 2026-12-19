@@ -20,38 +20,38 @@
     "name": "Chieftain"
   },
   "ailments": {
-    "bleed": {
-      "dps": 0,
-      "chance": 0,
-      "seconds": 0
-    },
-    "ignite": {
-      "dps": 0,
-      "chance": 0,
-      "seconds": 0
-    },
     "freeze": {
       "chance": 0
     },
-    "poison": {
-      "seconds": 0,
-      "dps": 0,
+    "shock": {
       "chance": 0,
-      "totalDps": 0
+      "max": 50
     },
     "chill": {
       "chance": 0,
       "max": 30
     },
-    "shock": {
+    "poison": {
+      "dps": 0,
+      "seconds": 0,
       "chance": 0,
-      "max": 50
+      "totalDps": 0
+    },
+    "bleed": {
+      "dps": 0,
+      "seconds": 0,
+      "chance": 0
+    },
+    "ignite": {
+      "dps": 0,
+      "seconds": 0,
+      "chance": 0
     }
   },
   "skillDot": {
-    "stacks": false,
-    "dps": 122248.676638,
-    "seconds": 3.729
+    "dps": 113258.65409346,
+    "seconds": 3.729,
+    "stacks": false
   },
   "Str": 675,
   "Dex": 114,
@@ -86,40 +86,40 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "spellSuppressionChance": 0,
-    "blockChance": 46,
-    "enemyLevel": 1,
     "takenHit": {
-      "Cold": 200,
-      "Physical": 114,
-      "Chaos": 250,
       "Lightning": 200,
-      "Fire": 280
+      "Fire": 280,
+      "Chaos": 250,
+      "Cold": 200,
+      "Physical": 114
     },
+    "spellSuppressionChance": 0,
     "hitSize": 1000,
-    "meleeEvadeChance": 0
+    "meleeEvadeChance": 0,
+    "blockChance": 46,
+    "enemyLevel": 1
   },
   "offence": {
-    "skill": "Scorching Ray of Immolation",
-    "hitsPerUse": 1,
-    "hitByType": {
-      "Cold": 0,
-      "Physical": 0,
-      "Chaos": 0,
-      "Lightning": 0,
-      "Fire": 0
-    },
-    "hitRangeByType": [],
-    "hitChance": 100,
-    "kind": "hit",
     "speed": 6.9444444444444,
-    "critChance": 0,
+    "skill": "Scorching Ray of Immolation",
+    "hitRangeByType": [],
+    "enemyLevel": 1,
+    "kind": "hit",
+    "hitByType": {
+      "Lightning": 0,
+      "Fire": 0,
+      "Chaos": 0,
+      "Cold": 0,
+      "Physical": 0
+    },
+    "averageHit": 0,
     "averageDamage": 0,
     "critMultiplier": 1.5,
-    "enemyLevel": 1,
-    "totemLimit": null,
-    "minion": null,
     "totalDPS": 0,
-    "averageHit": 0
+    "totemLimit": null,
+    "hitsPerUse": 1,
+    "hitChance": 100,
+    "minion": null,
+    "critChance": 0
   }
 }

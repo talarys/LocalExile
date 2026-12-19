@@ -107,7 +107,7 @@ Implicits: 1
 +60 to maximum Mana
 +46% to Cold Resistance
 +20 to all Attributes
-Allocates Self-Control
++40 to Intelligence
 		</Item>
 		<Item id="8">
 Rarity: UNIQUE
@@ -155,7 +155,7 @@ Implicits: 1
 				<Gem gemId="Metadata/Items/Gems/SupportGemRuthless" variantId="SupportRuthless" skillId="SupportRuthless" nameSpec="Ruthless" level="20" quality="20" enabled="true" />
 				<Gem gemId="Metadata/Items/Gems/SupportGemWeaponElementalDamage" variantId="SupportElementalDamageWithAttacks" skillId="SupportElementalDamageWithAttacks" nameSpec="Elemental Damage with Attacks" level="20" quality="20" enabled="true" />
 				<Gem gemId="Metadata/Items/Gems/SupportGemFortify" variantId="SupportFortify" skillId="SupportFortify" nameSpec="Fortify" level="20" quality="20" enabled="true" />
-				<Gem gemId="Metadata/Items/Gems/SupportGemGreaterMultistrike" variantId="SupportGreaterMultistrike" skillId="SupportGreaterMultistrike" nameSpec="Greater Multistrike" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemMultistrike" variantId="SupportMultistrike" skillId="SupportMultistrike" nameSpec="Multistrike" level="20" quality="20" enabled="true" />
 			</Skill>
 		</SkillSet>
 	</Skills>

@@ -6,7 +6,6 @@
     "Int": 194
   },
   "ascendancy": {
-    "name": "Occultist",
     "nodes": [
       17018,
       18378,
@@ -17,31 +16,32 @@
       43242,
       47630,
       48124
-    ]
+    ],
+    "name": "Occultist"
   },
   "ailments": {
-    "bleed": {
-      "seconds": 0,
+    "ignite": {
       "dps": 0,
-      "chance": 0
-    },
-    "freeze": {
+      "seconds": 0,
       "chance": 0
     },
     "poison": {
-      "seconds": 0,
-      "dps": 0,
       "totalDps": 0,
-      "chance": 0
-    },
-    "ignite": {
-      "seconds": 0,
       "dps": 0,
+      "seconds": 0,
       "chance": 0
     },
     "chill": {
       "max": 30,
       "chance": 100
+    },
+    "bleed": {
+      "dps": 0,
+      "seconds": 0,
+      "chance": 0
+    },
+    "freeze": {
+      "chance": 0
     },
     "shock": {
       "max": 50,
@@ -49,9 +49,9 @@
     }
   },
   "skillDot": {
-    "seconds": 2.277,
-    "dps": 182067.56739234,
-    "stacks": false
+    "stacks": false,
+    "dps": 183964.10455268,
+    "seconds": 2.277
   },
   "Str": 124,
   "Dex": 122,
@@ -86,45 +86,45 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "blockChance": 25,
     "spellSuppressionChance": 8,
+    "hitSize": 1000,
+    "meleeEvadeChance": 12,
     "enemyLevel": 1,
+    "blockChance": 25,
     "takenHit": {
-      "Cold": 225,
-      "Physical": 900,
       "Chaos": 0,
       "Lightning": 216,
-      "Fire": 225
-    },
-    "hitSize": 1000,
-    "meleeEvadeChance": 12
+      "Fire": 225,
+      "Physical": 900,
+      "Cold": 225
+    }
   },
   "offence": {
-    "critMultiplier": 1.5,
+    "totemLimit": null,
     "minion": null,
+    "averageHit": 28415.98848,
     "hitsPerUse": 1,
-    "hitChance": 100,
+    "critChance": 2.4,
+    "speed": 1.6666666666667,
     "hitByType": {
-      "Cold": 27472.5,
-      "Physical": 0,
       "Chaos": 0,
       "Lightning": 0,
-      "Fire": 0
+      "Fire": 0,
+      "Physical": 0,
+      "Cold": 28079.04
     },
     "hitRangeByType": {
       "Cold": [
-        21981.96,
-        32963.04
+        22467.72,
+        33690.36
       ]
     },
-    "critChance": 2.4,
-    "kind": "hit",
-    "speed": 1.6666666666667,
     "skill": "Vortex",
-    "averageDamage": 27802.17,
+    "kind": "hit",
+    "hitChance": 100,
     "enemyLevel": 1,
-    "totalDPS": 46336.95,
-    "totemLimit": null,
-    "averageHit": 27802.17
+    "averageDamage": 28415.98848,
+    "critMultiplier": 1.5,
+    "totalDPS": 47359.9808
   }
 }

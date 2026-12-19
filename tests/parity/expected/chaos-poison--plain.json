@@ -20,28 +20,28 @@
     ]
   },
   "ailments": {
+    "poison": {
+      "totalDps": 79328.355871565,
+      "seconds": 2.944,
+      "chance": 65,
+      "dps": 2136.417
+    },
     "shock": {
       "chance": 0,
       "max": 50
     },
+    "bleed": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
     "freeze": {
       "chance": 0
     },
-    "bleed": {
-      "chance": 0,
-      "dps": 0,
-      "seconds": 0
-    },
     "ignite": {
+      "seconds": 0,
       "chance": 0,
-      "dps": 0,
-      "seconds": 0
-    },
-    "poison": {
-      "chance": 65,
-      "dps": 2136.417,
-      "totalDps": 144233.37431194,
-      "seconds": 2.944
+      "dps": 0
     },
     "chill": {
       "chance": 0,
@@ -82,49 +82,49 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "blockChance": 0,
-    "takenHit": {
-      "Cold": 250,
-      "Physical": 1000,
-      "Chaos": 250,
-      "Lightning": 250,
-      "Fire": 240
-    },
-    "spellSuppressionChance": 8,
-    "enemyLevel": 1,
     "hitSize": 1000,
-    "meleeEvadeChance": 95
+    "meleeEvadeChance": 95,
+    "spellSuppressionChance": 8,
+    "blockChance": 0,
+    "enemyLevel": 1,
+    "takenHit": {
+      "Chaos": 250,
+      "Cold": 250,
+      "Fire": 240,
+      "Lightning": 250,
+      "Physical": 1000
+    }
   },
   "offence": {
-    "hitsPerUse": 20,
-    "totemLimit": null,
+    "speed": 1.26,
+    "enemyLevel": 1,
     "hitChance": 100,
+    "minion": null,
+    "critChance": 7.2,
     "hitByType": {
+      "Chaos": 2970,
       "Cold": 0,
-      "Physical": 14.5,
-      "Chaos": 2209.5,
+      "Fire": 0,
       "Lightning": 0,
-      "Fire": 0
+      "Physical": 19
     },
     "hitRangeByType": {
       "Chaos": [
-        1139,
-        1732
+        1531,
+        2328
       ],
       "Physical": [
-        7,
-        22
+        9,
+        29
       ]
     },
-    "minion": null,
-    "kind": "hit",
-    "speed": 1.26,
-    "skill": "Poisonous Concoction of Bouncing",
-    "averageDamage": 2304.064,
     "critMultiplier": 1.5,
-    "totalDPS": 58062.4128,
-    "enemyLevel": 1,
-    "critChance": 7.2,
-    "averageHit": 2304.064
+    "kind": "hit",
+    "hitsPerUse": 11,
+    "averageHit": 3096.604,
+    "averageDamage": 3096.604,
+    "skill": "Poisonous Concoction of Bouncing",
+    "totalDPS": 42918.93144,
+    "totemLimit": null
   }
 }

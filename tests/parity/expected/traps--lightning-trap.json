@@ -6,7 +6,6 @@
     "Int": 122
   },
   "ascendancy": {
-    "name": "Chieftain",
     "nodes": [
       1731,
       5643,
@@ -17,35 +16,36 @@
       42659,
       48480,
       61355
-    ]
+    ],
+    "name": "Chieftain"
   },
   "ailments": {
-    "ignite": {
-      "chance": 0,
-      "seconds": 5.25,
-      "dps": 0
-    },
     "bleed": {
       "chance": 0,
-      "seconds": 0,
-      "dps": 0
-    },
-    "poison": {
-      "totalDps": 0,
-      "chance": 0,
-      "seconds": 0,
-      "dps": 0
-    },
-    "shock": {
-      "max": 50,
-      "chance": 24.8
+      "dps": 0,
+      "seconds": 0
     },
     "freeze": {
       "chance": 0
     },
+    "poison": {
+      "chance": 0,
+      "totalDps": 0,
+      "dps": 0,
+      "seconds": 0
+    },
+    "ignite": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 5.25
+    },
+    "shock": {
+      "chance": 24.8,
+      "max": 50
+    },
     "chill": {
-      "max": 30,
-      "chance": 0
+      "chance": 0,
+      "max": 30
     }
   },
   "skillDot": null,
@@ -83,31 +83,33 @@
   "PowerChargesMax": 3,
   "defence": {
     "blockChance": 46,
+    "spellSuppressionChance": 0,
+    "enemyLevel": 1,
     "hitSize": 1000,
     "meleeEvadeChance": 0,
-    "enemyLevel": 1,
     "takenHit": {
+      "Lightning": 200,
+      "Fire": 280,
       "Cold": 200,
       "Physical": 62,
-      "Chaos": 250,
-      "Lightning": 200,
-      "Fire": 280
-    },
-    "spellSuppressionChance": 0
+      "Chaos": 250
+    }
   },
   "offence": {
-    "totemLimit": null,
+    "critMultiplier": 1.5,
+    "skill": "Lightning Trap",
     "critChance": 6,
-    "minion": null,
-    "averageHit": 18881.8261,
-    "hitsPerUse": 1,
+    "speed": 1.725,
+    "totemLimit": null,
     "hitChance": 100,
+    "minion": null,
+    "totalDPS": 32571.1500225,
     "hitByType": {
+      "Lightning": 18331.87,
+      "Fire": 0,
       "Cold": 0,
       "Physical": 0,
-      "Chaos": 0,
-      "Lightning": 18331.87,
-      "Fire": 0
+      "Chaos": 0
     },
     "hitRangeByType": {
       "Lightning": [
@@ -115,12 +117,10 @@
         29370.12
       ]
     },
-    "skill": "Lightning Trap",
+    "hitsPerUse": 1,
     "kind": "trap",
-    "speed": 1.725,
     "enemyLevel": 1,
-    "averageDamage": 18881.8261,
-    "critMultiplier": 1.5,
-    "totalDPS": 32571.1500225
+    "averageHit": 18881.8261,
+    "averageDamage": 18881.8261
   }
 }

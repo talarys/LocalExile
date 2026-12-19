@@ -6,6 +6,7 @@
     "Int": 154
   },
   "ascendancy": {
+    "name": "Pathfinder",
     "nodes": [
       1697,
       14156,
@@ -16,42 +17,41 @@
       51101,
       63293,
       64111
-    ],
-    "name": "Pathfinder"
+    ]
   },
   "ailments": {
-    "shock": {
-      "chance": 0,
-      "max": 50
-    },
     "bleed": {
+      "dps": 0,
       "seconds": 0,
-      "chance": 0,
-      "dps": 0
+      "chance": 0
+    },
+    "ignite": {
+      "dps": 0,
+      "seconds": 0,
+      "chance": 0
+    },
+    "poison": {
+      "seconds": 2.944,
+      "dps": 1816.31805,
+      "totalDps": 9832.7033836135,
+      "chance": 65
     },
     "freeze": {
       "chance": 0
     },
     "chill": {
-      "chance": 0,
-      "max": 30
+      "max": 30,
+      "chance": 0
     },
-    "poison": {
-      "totalDps": 9832.7033836135,
-      "seconds": 2.944,
-      "chance": 65,
-      "dps": 1816.31805
-    },
-    "ignite": {
-      "seconds": 0,
-      "chance": 0,
-      "dps": 0
+    "shock": {
+      "max": 50,
+      "chance": 0
     }
   },
   "skillDot": {
-    "stacks": false,
     "seconds": 2.013,
-    "dps": 10893.8440558
+    "stacks": false,
+    "dps": 13000.2558029
   },
   "Str": 334,
   "Dex": 356,
@@ -86,49 +86,49 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "enemyLevel": 1,
-    "blockChance": 0,
     "spellSuppressionChance": 8,
-    "takenHit": {
-      "Cold": 250,
-      "Chaos": 250,
-      "Physical": 1000,
-      "Lightning": 250,
-      "Fire": 240
-    },
+    "enemyLevel": 1,
     "hitSize": 1000,
-    "meleeEvadeChance": 95
+    "meleeEvadeChance": 95,
+    "blockChance": 0,
+    "takenHit": {
+      "Physical": 1000,
+      "Chaos": 250,
+      "Lightning": 250,
+      "Fire": 240,
+      "Cold": 250
+    }
   },
   "offence": {
-    "averageHit": 1240.9816,
-    "averageDamage": 1240.9816,
-    "critMultiplier": 1.5,
-    "hitChance": 100,
-    "totemLimit": null,
-    "skill": "Caustic Arrow",
-    "minion": null,
-    "totalDPS": 2507.65151912,
-    "hitsPerUse": 1,
-    "enemyLevel": 1,
+    "speed": 2.0207,
     "hitByType": {
-      "Cold": 0,
-      "Chaos": 1091,
-      "Physical": 103.4,
+      "Physical": 120.2,
+      "Chaos": 1294,
       "Lightning": 0,
-      "Fire": 0
+      "Fire": 0,
+      "Cold": 0
     },
     "hitRangeByType": {
       "Physical": [
-        51.2,
-        155.6
+        59.6,
+        180.8
       ],
       "Chaos": [
-        641,
-        1541
+        760,
+        1828
       ]
     },
-    "speed": 2.0207,
+    "critChance": 7.8,
     "kind": "hit",
-    "critChance": 7.8
+    "minion": null,
+    "enemyLevel": 1,
+    "averageDamage": 1469.3538,
+    "skill": "Caustic Arrow",
+    "hitChance": 100,
+    "totemLimit": null,
+    "totalDPS": 2969.12322366,
+    "averageHit": 1469.3538,
+    "critMultiplier": 1.5,
+    "hitsPerUse": 1
   }
 }

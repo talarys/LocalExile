@@ -32,7 +32,7 @@
             20
           ],
           [
-            "Greater Multistrike",
+            "Multistrike",
             20,
             20
           ],
@@ -77,7 +77,7 @@
               20
             ],
             [
-              "Greater Multistrike",
+              "Multistrike",
               20,
               20
             ],
@@ -89,14 +89,6 @@
           ]
         }
       ]
-    },
-    {
-      "name": "emperors-vigilance",
-      "items": {
-        "Weapon 2": {
-          "unique": "Emperor's Vigilance"
-        }
-      }
     }
   ]
 }

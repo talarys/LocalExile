@@ -6,22 +6,31 @@
     "Int": 245
   },
   "ascendancy": {
-    "name": "Occultist",
     "nodes": [
-      18378
-    ]
+      14603,
+      18309,
+      26298,
+      48719,
+      54159,
+      55646,
+      60791
+    ],
+    "name": "Necromancer"
   },
   "ailments": {
     "poison": {
-      "chance": 0,
       "totalDps": 0,
-      "seconds": 0,
-      "dps": 0
-    },
-    "bleed": {
+      "dps": 0,
       "chance": 0,
-      "seconds": 0,
-      "dps": 0
+      "seconds": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "ignite": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 0
     },
     "shock": {
       "chance": 0,
@@ -31,13 +40,10 @@
       "chance": 0,
       "max": 30
     },
-    "freeze": {
-      "chance": 0
-    },
-    "ignite": {
+    "bleed": {
+      "dps": 0,
       "chance": 0,
-      "seconds": 0,
-      "dps": 0
+      "seconds": 0
     }
   },
   "skillDot": null,
@@ -46,17 +52,17 @@
   "Int": 742,
   "Life": 1,
   "Mana": 1655,
-  "EnergyShield": 4309,
+  "EnergyShield": 4543,
   "LifeUnreserved": 1,
   "ManaUnreserved": 399,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
-  "ChaosResist": 8,
+  "ChaosResist": 45,
   "FireResistTotal": 295,
   "ColdResistTotal": 189,
   "LightningResistTotal": 209,
-  "ChaosResistTotal": 8,
+  "ChaosResistTotal": 45,
   "FireResistMax": null,
   "ColdResistMax": null,
   "LightningResistMax": null,
@@ -74,45 +80,45 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "meleeEvadeChance": 0,
-    "enemyLevel": 1,
-    "spellSuppressionChance": 0,
-    "hitSize": 1000,
-    "blockChance": 45,
     "takenHit": {
-      "Physical": 610,
-      "Fire": 240,
       "Cold": 250,
-      "Chaos": 0,
-      "Lightning": 710
-    }
+      "Physical": 610,
+      "Lightning": 710,
+      "Fire": 240,
+      "Chaos": 0
+    },
+    "enemyLevel": 1,
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
+    "spellSuppressionChance": 0,
+    "blockChance": 45
   },
   "offence": {
+    "totemLimit": null,
+    "hitByType": {
+      "Cold": 0,
+      "Physical": 0,
+      "Lightning": 0,
+      "Fire": 0,
+      "Chaos": 0
+    },
+    "hitRangeByType": [],
+    "critChance": 0,
     "kind": "minion",
+    "minion": {
+      "critChance": 5,
+      "hitChance": 100,
+      "speed": 3.7894736842105,
+      "averageHit": 1810.76
+    },
     "averageHit": 0,
     "averageDamage": 0,
     "critMultiplier": 1.5,
     "totalDPS": 0,
-    "totemLimit": null,
-    "skill": "Summon Raging Spirit",
-    "hitsPerUse": 1,
-    "speed": 2.9,
     "enemyLevel": 1,
-    "minion": {
-      "hitChance": 100,
-      "speed": 3.7894736842105,
-      "averageHit": 1630.09,
-      "critChance": 5
-    },
+    "speed": 3.7,
     "hitChance": 100,
-    "hitByType": {
-      "Physical": 0,
-      "Fire": 0,
-      "Cold": 0,
-      "Chaos": 0,
-      "Lightning": 0
-    },
-    "hitRangeByType": [],
-    "critChance": 0
+    "skill": "Summon Raging Spirit",
+    "hitsPerUse": 1
   }
 }

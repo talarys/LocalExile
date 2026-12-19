@@ -6,7 +6,6 @@
     "Int": 122
   },
   "ascendancy": {
-    "name": "Chieftain",
     "nodes": [
       1731,
       5643,
@@ -17,35 +16,36 @@
       42659,
       48480,
       61355
-    ]
+    ],
+    "name": "Chieftain"
   },
   "ailments": {
-    "ignite": {
-      "seconds": 5.25,
-      "dps": 0,
+    "shock": {
+      "max": 50,
       "chance": 0
     },
-    "bleed": {
-      "seconds": 0,
+    "freeze": {
+      "chance": 5
+    },
+    "ignite": {
       "dps": 0,
-      "chance": 0
+      "chance": 0,
+      "seconds": 5.25
+    },
+    "bleed": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 0
     },
     "chill": {
       "max": 30,
       "chance": 100
     },
-    "freeze": {
-      "chance": 5
-    },
     "poison": {
-      "totalDps": 0,
-      "seconds": 0,
       "dps": 0,
-      "chance": 0
-    },
-    "shock": {
-      "max": 50,
-      "chance": 0
+      "chance": 0,
+      "totalDps": 0,
+      "seconds": 0
     }
   },
   "skillDot": null,
@@ -82,35 +82,30 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
+    "enemyLevel": 1,
+    "spellSuppressionChance": 0,
     "blockChance": 46,
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
     "takenHit": {
-      "Chaos": 250,
-      "Lightning": 200,
       "Fire": 280,
       "Physical": 62,
-      "Cold": 200
-    },
-    "spellSuppressionChance": 0,
-    "enemyLevel": 1,
-    "meleeEvadeChance": 0,
-    "hitSize": 1000
+      "Cold": 200,
+      "Chaos": 250,
+      "Lightning": 200
+    }
   },
   "offence": {
-    "averageDamage": 22754.08775,
-    "critMultiplier": 1.5,
-    "skill": "Ice Trap",
-    "totemLimit": null,
     "enemyLevel": 1,
-    "critChance": 5,
-    "speed": 1.725,
     "hitsPerUse": 1,
-    "totalDPS": 39250.80136875,
+    "minion": null,
+    "skill": "Ice Trap",
     "hitByType": {
-      "Chaos": 0,
-      "Lightning": 0,
       "Fire": 0,
       "Physical": 0,
-      "Cold": 22199.11
+      "Cold": 22199.11,
+      "Chaos": 0,
+      "Lightning": 0
     },
     "hitRangeByType": {
       "Cold": [
@@ -118,9 +113,14 @@
         26636.52
       ]
     },
-    "minion": null,
+    "speed": 1.725,
     "kind": "trap",
-    "hitChance": 100,
-    "averageHit": 22754.08775
+    "totalDPS": 39250.80136875,
+    "averageHit": 22754.08775,
+    "averageDamage": 22754.08775,
+    "critMultiplier": 1.5,
+    "critChance": 5,
+    "totemLimit": null,
+    "hitChance": 100
   }
 }
