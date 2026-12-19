@@ -167,6 +167,18 @@ local ailments = {
 }
 ailments.poison.totalDps = output.TotalPoisonDPS or 0
 
+-- The main skill's own damage over time (not an ailment's): one instance's damage per second, and its duration when it
+-- has one (Righteous Fire has none). A skill whose instances stack (dotCanStack) deals more at once; the server measures
+-- one instance, which is TotalDotInstance either way.
+local skillDot = dkjson.null
+if (output.TotalDotInstance or 0) > 0 then
+	skillDot = {
+		dps = output.TotalDotInstance,
+		seconds = (output.Duration or 0) > 0 and output.Duration or dkjson.null,
+		stacks = skillModList and skillModList:Flag(nil, "dotCanStack") or false,
+	}
+end
+
 local requirements = {
 	Str = output.ReqStr or 0,
 	Dex = output.ReqDex or 0,
@@ -189,5 +201,5 @@ for key, value in pairs(output) do
 end
 
 local out = assert(io.open(EB_OUT, "wb"))
-out:write(dkjson.encode({ build = EB_BUILD_XML, phase1 = phase1, requirements = requirements, ascendancy = ascendancy, ailments = ailments, defence = defence, offence = offence, raw = raw }, { indent = true, keyorder = phase1Keys }))
+out:write(dkjson.encode({ build = EB_BUILD_XML, phase1 = phase1, requirements = requirements, ascendancy = ascendancy, ailments = ailments, skillDot = skillDot, defence = defence, offence = offence, raw = raw }, { indent = true, keyorder = phase1Keys }))
 out:close()

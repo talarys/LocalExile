@@ -8,8 +8,9 @@ its passive tree and gear); templates/<template>.json lists its swaps, each one 
    "items": {"Helmet": "Rarity: RARE\\n...",            # Path of Building item text, put in that slot,
              "Ring 1": {"unique": "The Taming"}},      # or a unique by name: its current version, top rolls
    "config": {"conditionOnConsecratedGround": true}}],  # Config inputs: true/false is a boolean, a number a number
- "base": {"skills": [...], "items": {...}, "config": {...}}}  # optional: applied to every variant first, in the same
+ "base": {"skills": [...], "items": {...}, "config": {...}},  # optional: applied to every variant first, in the same
                                                               # shape, so the template's gems can be named, not given by id
+ "xml": "ranger-bow-crit"}  # optional: another template's character (its templates/<xml>.xml) in place of its own
 
 Gem names are Path of Building's (Data/Gems.lua of the evryBuild folder): "Tornado Shot", "Mirage Archer Support" or
 "Mirage Archer" both work, and transfigured gems by their full name. The build names need only the JSON; writing the
@@ -28,15 +29,15 @@ def variant_builds():
     """{build name: (template, variant)} for every template's variants, in file order."""
     builds = {}
     for spec in sorted(TEMPLATES.glob("*.json")):
-        template = spec.stem
-        if not (TEMPLATES / f"{template}.xml").exists():
-            raise ValueError(f"{spec.name} has no {template}.xml")
         data = json.loads(spec.read_text(encoding="utf-8"))
+        character = data.get("xml", spec.stem)
+        if not (TEMPLATES / f"{character}.xml").exists():
+            raise ValueError(f"{spec.name} has no {character}.xml")
         for variant in data["variants"]:
-            name = f"{template}--{variant['name']}"
+            name = f"{spec.stem}--{variant['name']}"
             if name in builds:
                 raise ValueError(f"two variants named {name}")
-            builds[name] = (template, {**variant, "base": data.get("base", {})})
+            builds[name] = (character, {**variant, "base": data.get("base", {})})
     return builds
 
 

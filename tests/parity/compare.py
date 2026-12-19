@@ -150,6 +150,11 @@ def compare_dealt(offence, dealt):
                  "stat": "hit-dealt", "sample": run["error"]}]
     rows = []
     hits, uses = run["hits"], run["uses"]
+    if not offence["averageHit"]:
+        # A skill with no hit (Righteous Fire): its damage is its damage over time, compared with the ailments.
+        ok = hits == 0
+        return [{"key": "AverageHit", "status": "match" if ok else "mismatch", "pob": 0, "server": run["avgHit"],
+                 "diff": run["avgHit"], "stat": "hit-dealt", "sample": f"no hit expected, {hits} landed"}]
     se = run["stdHit"] / math.sqrt(hits) if hits else 0
     allowed = max(AVOIDANCE_SIGMAS * se, 0.5)
 
@@ -208,6 +213,8 @@ def compare_ailments(ailments, dealt):
                  "stat": "ailments", "sample": "no ailments section in expected/"}]
     run = dealt["run"]
     found = run.get("ailments")
+    if run.get("hits") == 0 and not any(a.get("chance") for a in ailments.values() if isinstance(a, dict)):
+        return []  # no hit and none expected (Righteous Fire): nothing to read
     if "error" in run or not found or not found.get("samples"):
         return [{"key": "ailments", "status": "missing", "pob": None, "server": None, "diff": None,
                  "stat": "hit-dealt ailments", "sample": run.get("error", "no readings")}]
@@ -245,6 +252,35 @@ def compare_ailments(ailments, dealt):
             rows.append({"key": f"{title}Effect", "status": "match" if ok else "mismatch", "pob": pob["max"],
                          "server": server["magnitude"], "diff": server["magnitude"] - pob["max"],
                          "stat": "hit-dealt ailments", "sample": f"{applied} readings, against the maximum"})
+    return rows
+
+
+DOT_TOLERANCE = 0.01  # relative: a skill's damage over time has no roll; whole-number ticks round it a little
+FRAME_SECONDS = 0.034  # a little over one server frame (1/30 s): a duration measured in frames is within one of it
+
+
+def compare_skill_dot(skill_dot, dealt):
+    """The main skill's own damage over time (Path of Building's skillDot: one instance) against the server's hit-dealt
+    skillDot measurement: damage per second (within 1%) and, for a skill with a duration, the duration (within a frame).
+    Nothing when neither side has any."""
+    found = dealt["run"].get("skillDot")
+    if not skill_dot and not found:
+        return []
+    if not skill_dot or not found or found.get("error") or not found.get("ticks"):
+        why = (found or {}).get("error") or ("no damage over time expected" if not skill_dot else "no ticks")
+        return [{"key": "SkillDotDPS", "status": "missing" if skill_dot else "mismatch",
+                 "pob": round(skill_dot["dps"], 2) if skill_dot else 0, "server": (found or {}).get("dps"), "diff": None,
+                 "stat": "hit-dealt skillDot", "sample": why}]
+    ok = math.isclose(found["dps"], skill_dot["dps"], rel_tol=DOT_TOLERANCE)
+    rows = [{"key": "SkillDotDPS", "status": "match" if ok else "mismatch", "pob": round(skill_dot["dps"], 2),
+             "server": found["dps"], "diff": found["dps"] - skill_dot["dps"], "stat": "hit-dealt skillDot",
+             "sample": f"{found['ticks']} ticks"}]
+    if skill_dot.get("seconds") or found.get("seconds"):
+        pob, server = skill_dot.get("seconds"), found.get("seconds")
+        ok = pob is not None and server is not None and abs(server - pob) <= FRAME_SECONDS
+        rows.append({"key": "SkillDotDuration", "status": "match" if ok else "mismatch", "pob": pob, "server": server,
+                     "diff": None if pob is None or server is None else server - pob, "stat": "hit-dealt skillDot",
+                     "sample": "one use" if not found.get("lasting") else "outlasted the window"})
     return rows
 
 

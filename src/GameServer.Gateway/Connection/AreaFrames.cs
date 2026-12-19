@@ -943,6 +943,10 @@ public sealed class AreaFrames
     public void AttachOffline(Player player)
     {
         FastForward = true;
+        // The player is in the area as a client's is once its player was sent (Game.PlayerEnteredArea): on the area's grid,
+        // so zones that follow it (Righteous Fire's burning radius, auras) reach what is near, and in the systems that
+        // count the players in game. Not the rest of entering (no Grace Period: the offline runs are measured at once).
+        player.Connection.PlayerSent = true;
         // As Join does for a client: its world frames begin (its output takes records), then it is a framed member.
         double first = Program.BeginWorldFrames(player, Program.FrameMs / 1000d).GetAwaiter().GetResult();
         World(player);

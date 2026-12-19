@@ -116,6 +116,7 @@ def update_expected(builds, pob_dir, pob_out):
                             "(run.py --update-expected, evryBuild " + datetime.date.today().isoformat() + ").",}
         (EXPECTED / f"{name}.json").write_text(json.dumps({**source, "requirements": dump["requirements"],
                                                            "ascendancy": dump["ascendancy"], "ailments": dump["ailments"],
+                                                           "skillDot": dump["skillDot"],
                                                            **dump["phase1"], "defence": dump["defence"],
                                                            "offence": dump["offence"]},
                                                           indent=2) + "\n", encoding="utf-8")
@@ -140,16 +141,17 @@ def hit_dealt_stage(builds, area):
 
 def has_main_skill(name):
     """Whether the build has an enabled active skill gem that is not an aura (with none, Path of Building's main skill is
-    its default attack, which the server's run does not use) and Path of Building found a hit for it."""
+    its default attack, which the server's run does not use) and Path of Building found a hit or damage over time for it."""
     path = build_path(name)
     root = ET.fromstring(path.read_text(encoding="utf-8")) if path.exists() else None
     if root is not None and not any(g.get("enabled") == "true" and g.get("skillId") not in AURA_SKILLS for g in root.iter("Gem")):
         return False
     try:
-        offence = expected_numbers(name).get("offence") or {}
+        expected = expected_numbers(name)
     except StageError:
         return False
-    return bool(offence.get("skill")) and offence.get("averageHit", 0) > 0
+    offence = expected.get("offence") or {}
+    return bool(offence.get("skill")) and (offence.get("averageHit", 0) > 0 or bool(expected.get("skillDot")))
 
 
 def gateway_stage(command, builds, options):
@@ -427,14 +429,14 @@ def write_report(results, out_dir, exports=None, damage=None, dealt=None, ailing
             if ailing_error:
                 ailing_text = "not compared"
             elif ailing_rows:
-                lines += ["### Ailments", "", compare.render_table(ailing_rows, sample=True), ""]
+                lines += ["### Ailments and damage over time", "", compare.render_table(ailing_rows, sample=True), ""]
                 ailing_text = count_text(ailing_rows)
         summary.append((name, count_text(rows), damage_text, dealt_text, ailing_text))
         bad = bad or any(r["status"] == "mismatch" for r in rows) \
             or any(r["status"] == "mismatch" for r in damage.get(name, ([], None))[0]) \
             or any(r["status"] == "mismatch" for r in dealt.get(name, ([], None))[0]) \
             or any(r["status"] == "mismatch" for r in ailing.get(name, ([], None))[0])
-    lines += ["## Summary", "", "| build | numbers | damage taken | damage dealt | ailments |", "|---|---|---|---|---|"]
+    lines += ["## Summary", "", "| build | numbers | damage taken | damage dealt | ailments, damage over time |", "|---|---|---|---|---|"]
     for name, counts, damage_text, dealt_text, ailing_text in summary:
         lines.append(f"| {name} | {counts} | {damage_text} | {dealt_text} | {ailing_text} |")
     (out_dir / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -535,7 +537,8 @@ def main():
                         ailing[name] = ([], str(hit))
                     else:
                         dealt[name] = (compare.compare_dealt(expected.get("offence"), hit), None)
-                        ailing[name] = (compare.compare_ailments(expected.get("ailments"), hit), None)
+                        ailing[name] = (compare.compare_ailments(expected.get("ailments"), hit)
+                                        + compare.compare_skill_dot(expected.get("skillDot"), hit), None)
             except (StageError, subprocess.CalledProcessError) as e:
                 results[name] = ([], str(e))
     finally:

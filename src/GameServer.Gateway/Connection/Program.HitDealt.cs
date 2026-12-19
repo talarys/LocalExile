@@ -21,11 +21,18 @@ public partial class Program
         player.PlayerLife = player.PlayerMaxLife;
         var frames = player.Frames;
         long started = Stopwatch.GetTimestamp();
+        // A player the server drives (DriveByServer): it counts as connected, so its updates run as a client's player's do
+        // (Righteous Fire's burning, the damage auras, the ailments' ticks on the target, its minions and charges).
+        DriveByServer(player, $"hit-dealt:{character.Name}");
         frames.AttachOffline(player);
         object run;
         try
         {
-            run = frames.Run(() => Logic.OfflineHitDealt(player, n) ?? throw new InvalidOperationException("the game module has no hit-dealt run"))
+            run = frames.Run(() =>
+                {
+                    Logic.ResumePlayerUpdates(player);
+                    return Logic.OfflineHitDealt(player, n) ?? throw new InvalidOperationException("the game module has no hit-dealt run");
+                })
                 .GetAwaiter().GetResult();
         }
         finally

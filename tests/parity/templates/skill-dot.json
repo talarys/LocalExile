@@ -1,0 +1,8 @@
+{
+  "_about": "A check of the skill damage-over-time measurement: the crit bow Ranger with one damage-over-time spell as the main skill, in a body armour group of its own.",
+  "xml": "ranger-bow-crit",
+  "variants": [
+    {"name": "righteous-fire", "skills": [{"slot": "Body Armour", "main": true, "gems": [["Righteous Fire", 20, 0]]}]},
+    {"name": "vortex", "skills": [{"slot": "Body Armour", "main": true, "gems": [["Vortex", 20, 0]]}]}
+  ]
+}

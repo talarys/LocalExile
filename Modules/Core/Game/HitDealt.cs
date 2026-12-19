@@ -48,6 +48,16 @@ public static partial class Game
         m.LastTarget = null;
         var at = m.Walk.Position(start);
         m.Walk.Order(at.X, at.Y, start);
+        // Every frame the run waits: full life and mana for the player (Righteous Fire burns its owner, a skill costs mana)
+        // and full life for the target, so neither ends the run's skill.
+        async Task Step()
+        {
+            player.PlayerLife = player.PlayerMaxLife;
+            player.PlayerMana = (uint)Math.Max(0, (int)player.Pools.Mana);
+            m.Life = m.MaxLife;
+            await AreaDelay(player, TickSeconds);
+        }
+        async Task Wait(double seconds) { for (double until = AreaTime(player) + seconds; AreaTime(player) < until;) await Step(); }
 
         var damages = new List<int>();
         int crits = 0, physical = 0, fire = 0, cold = 0, lightning = 0, chaos = 0;
@@ -63,6 +73,14 @@ public static partial class Game
         // sends it again on the next frame, as a held button does. A spell is not: the game accepts each cast as it comes and
         // leaves the cast time to the client, so the run casts again once the last cast has hit (or after two seconds).
         bool attack = SkillsFor(player).IsAttack(skill.Effect);
+        // The skill's own damage over time on the target (a tick with no ailment's source: Righteous Fire's burning, Vortex's
+        // ground), apart from the hits and the ailments.
+        var dot = new SkillDotTally();
+        using var ticks = GameEvents.MonsterDamageOverTime.Add("Game", tick =>
+        {
+            if (ReferenceEquals(tick.Target, m) && ReferenceEquals(tick.Player, player) && tick.Source.Kind == "dot")
+                dot.Add(tick.Now, tick.Damage);
+        });
         // Just before each hit's damage is worked out: what the hits before it left on the target, then a clean target, so
         // each hit is measured alone (not raised by an earlier hit's shock or by modifiers that count the target's
         // ailments). Here and not between uses: a projectile can still be in flight when the next use starts.
@@ -90,7 +108,7 @@ public static partial class Game
             if (player.ActionCount == before)
             {
                 if (++refused > 50 * n + 1000) return new { error = "the game refused the skill use", skill = skill.Name, uses };
-                await AreaDelay(player, TickSeconds);
+                await Step();
                 continue;
             }
             if (double.IsNaN(first)) first = now;
@@ -98,14 +116,25 @@ public static partial class Game
             uses++;
             if (!attack)
                 for (double until = AreaTime(player) + 2; damages.Count < uses && AreaTime(player) < until;)
-                    await AreaDelay(player, TickSeconds);
+                    await Step();
+            // A skill that deals no hit but damage over time (Righteous Fire) is used once: a second use can end it.
+            if (uses == 1 && damages.Count == 0 && dot.Ticks > 0)
+            {
+                for (double until = AreaTime(player) + 3; damages.Count == 0 && AreaTime(player) < until;)
+                    await Step();
+                if (damages.Count == 0) break;
+            }
         }
         // The last use's hit, or a projectile still in flight, lands within a few seconds; then what it left on the target.
         for (double until = AreaTime(player) + 3; damages.Count < uses && AreaTime(player) < until;)
-            await AreaDelay(player, TickSeconds);
-        await AreaDelay(player, TickSeconds);
+            await Step();
+        await Step();
         if (damages.Count > read) ailments.Read(m, AreaTime(player), damages.Count - read);
-        await AreaDelay(player, 3);
+        await Wait(3);
+        // The hits are counted: the damage-over-time use below is not one of the uses.
+        hits.Dispose();
+        clean.Dispose();
+        var skillDot = dot.Ticks == 0 ? null : await MeasureSkillDot(player, id, skill.Id, sequence, dot, Step);
 
         int landed = damages.Count;
         double total = damages.Sum(d => (double)d);
@@ -134,6 +163,7 @@ public static partial class Game
             // Uses per second of game time, from the first accepted use to the last, over the uses between them: only for an
             // attack, which the game paces (a spell's pace is the client's).
             ailments = ailments.Result(),
+            skillDot,
             pacedBy = attack ? "game" : "client",
             usesPerSecond = !attack || uses < 2 || last <= first ? (double?)null : Math.Round((uses - 1) / (last - first), 4),
             gameSeconds = Math.Round(AreaTime(player) - start, 2),
@@ -150,6 +180,79 @@ public static partial class Game
         m.Decay.Clear();
         m.RuleAilments.Clear();
         foreach (var kind in Enum.GetValues<MonsterElementalAilments.Kind>()) m.Ailments.RemoveActive(kind, now);
+    }
+
+    /// <summary>One instance of the skill's own damage over time on the target, after the uses: one that still burns
+    /// (Righteous Fire, no duration) over <see cref="SkillDotWindow"/> seconds; else the skill used once more on a target
+    /// its earlier uses no longer burn, over that use's ticks, until they stop (its duration) or the window ends.</summary>
+    static async Task<object> MeasureSkillDot(Player player, uint id, ushort skillId, ushort sequence, SkillDotTally dot,
+        Func<Task> Step)
+    {
+        // Wait for the earlier uses' damage over time to end; one that does not end within the window is a lasting one.
+        double quietFrom = AreaTime(player);
+        int before = dot.Ticks;
+        for (double until = quietFrom + SkillDotWindow; AreaTime(player) < until;)
+        {
+            await Step();
+            if (dot.Ticks != before) { before = dot.Ticks; quietFrom = AreaTime(player); }
+            else if (AreaTime(player) - quietFrom >= SkillDotQuiet) break;
+        }
+        bool lasting = AreaTime(player) - quietFrom < SkillDotQuiet;
+        dot.Restart();
+        if (lasting)
+        {
+            for (double until = AreaTime(player) + SkillDotWindow; AreaTime(player) < until;) await Step();
+            return dot.Result(lasting: true);
+        }
+        int actions = player.ActionCount;
+        for (int tries = 0; player.ActionCount == actions && tries < 200; tries++)
+        {
+            await OnUseObject(player, new(id, skillId, sequence++, 0), AreaTime(player));
+            if (player.ActionCount == actions) await Step();
+        }
+        if (player.ActionCount == actions) return new { error = "the game refused the skill use" };
+        bool ended = false;
+        for (double until = AreaTime(player) + SkillDotWindow; AreaTime(player) < until && !ended;)
+        {
+            await Step();
+            ended = dot.Ticks > 0 && AreaTime(player) - dot.Last >= SkillDotQuiet;
+        }
+        // Still burning when the window closed: one that lasts after all, measured over the window.
+        return dot.Result(lasting: !ended && dot.Ticks > 0);
+    }
+
+    /// <summary>The longest a skill damage-over-time measurement runs, in game seconds.</summary>
+    const double SkillDotWindow = 10;
+
+    /// <summary>Game seconds with no tick after which a skill's damage over time has ended.</summary>
+    const double SkillDotQuiet = 1;
+
+    /// <summary>The skill's own damage-over-time ticks on the target: their damage and when they landed.</summary>
+    sealed class SkillDotTally
+    {
+        public int Ticks;
+        public double First = double.NaN, Last = double.NaN;
+        double total;
+
+        public void Add(double now, int damage)
+        {
+            if (Ticks == 0) First = now;
+            Ticks++;
+            Last = now;
+            total += damage;
+        }
+
+        public void Restart() { Ticks = 0; First = Last = double.NaN; total = 0; }
+
+        /// <summary>Damage per second over the ticks' span, and the span as the duration unless the damage over time outlasted
+        /// the window. A tick deals the damage of the time since the one before it, so the span is the ticks' count times their
+        /// mean interval: every frame for a burning radius, every few frames for a ground.</summary>
+        public object Result(bool lasting)
+        {
+            if (Ticks == 0) return new { ticks = 0, dps = 0.0, seconds = (double?)null, lasting };
+            double span = Ticks < 2 ? TickSeconds : (Last - First) * Ticks / (Ticks - 1);
+            return new { ticks = Ticks, dps = Math.Round(total / span, 2), seconds = lasting ? (double?)null : Math.Round(span, 3), lasting };
+        }
     }
 
     /// <summary>The ailments the hits of an offline damage-dealt run left on the target, read before the next hit clears
