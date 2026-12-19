@@ -128,6 +128,16 @@ def expected_numbers(name):
 
 
 HIT_TAKEN_HITS = 1000  # standard monster hits per damage type in hit-taken (the same size as the defence section's)
+# The quick check (--quick, for pull requests): one build per kind of thing the suite compares, with fewer samples.
+QUICK_BUILDS = [
+    "bare-marauder-90", "passive-armour-resists", "item-shield-block",        # character sheet, defences
+    "attack-crit", "spell-plain", "ranger-bow-crit--plain",                     # hits: attack, spell, level 100 template
+    "skill-dot--righteous-fire",                                                # skill damage over time
+    "skill-source--raise-zombie", "skill-source--artillery-ballista",           # minion, totem
+    "skill-source--fire-trap", "skill-source--stormblast-mine",                 # trap, mine
+    "combat-state--all-on",                                                     # charges, flasks, buffs
+]
+QUICK_SAMPLES = 250
 HIT_DEALT_USES = 1000  # uses of the main skill on the plain target in hit-dealt (both are set by --hit-taken-hits, --hit-dealt-uses)
 GATEWAY = REPO / "src" / "GameServer.Gateway"
 GATEWAY_BIN = GATEWAY / "bin" / "Debug" / "net10.0"
@@ -566,11 +576,15 @@ def main():
     ap.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1),
                     help="parallel Gateway processes for the offline stages (default: min(4, cpu count))")
     ap.add_argument("--no-build", action="store_true", help="use the Gateway as it is built, do not build it first")
-    ap.add_argument("--hit-taken-hits", type=int, default=HIT_TAKEN_HITS, help="hit-taken: monster hits per damage type")
-    ap.add_argument("--hit-dealt-uses", type=int, default=HIT_DEALT_USES, help="hit-dealt: uses of the main skill")
+    ap.add_argument("--quick", action="store_true",
+                    help=f"the pull-request check: QUICK_BUILDS (unless --build) with {QUICK_SAMPLES} hits and uses")
+    ap.add_argument("--hit-taken-hits", type=int, default=None, help="hit-taken: monster hits per damage type")
+    ap.add_argument("--hit-dealt-uses", type=int, default=None, help="hit-dealt: uses of the main skill")
     args = ap.parse_args()
-    HIT_TAKEN_HITS, HIT_DEALT_USES = args.hit_taken_hits, args.hit_dealt_uses
-    builds = args.build or BUILDS
+    samples = QUICK_SAMPLES if args.quick else None
+    HIT_TAKEN_HITS = args.hit_taken_hits or samples or HIT_TAKEN_HITS
+    HIT_DEALT_USES = args.hit_dealt_uses or samples or HIT_DEALT_USES
+    builds = args.build or (QUICK_BUILDS if args.quick else BUILDS)
     pob_out = Path(args.pob_out)
     pob_out.mkdir(parents=True, exist_ok=True)
     run_started = time.perf_counter()
