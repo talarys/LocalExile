@@ -1,0 +1,138 @@
+{
+  "_about": "Archetype 8, chaos damage over time with poison and life: a level 100 Poisonous Concoction of Bouncing Pathfinder (Fury Valve, Betrayal's Sting, no weapon, as poe.ninja shows). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; the main-tree notables and keystones at about 50% or more are jewel-cluster nodes, so the usual poison notables stand in), fitted to 3.29 by treefit.py; no second ascendancy (100% have none). Variants: Toxic Rain, Caustic Arrow (a bow and quiver put on).",
+  "base": {
+    "skills": [
+      {
+        "slot": "Body Armour",
+        "main": true,
+        "gems": [
+          [
+            "Poisonous Concoction of Bouncing",
+            20,
+            20
+          ],
+          [
+            "Unbound Ailments",
+            20,
+            20
+          ],
+          [
+            "Greater Volley",
+            20,
+            20
+          ],
+          [
+            "Greater Multiple Projectiles",
+            20,
+            20
+          ],
+          [
+            "Greater Chain",
+            20,
+            20
+          ],
+          [
+            "Void Manipulation",
+            20,
+            20
+          ]
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "toxic-rain",
+      "items": {
+        "Weapon 1": "Rarity: RARE\nParity Rain\nSpine Bow\nItem Level: 86\nQuality: 20\nSockets: G-G-G-G-G-G\nImplicits: 0\n+2 to Level of Socketed Bow Gems\nAdds 120 to 320 Chaos Damage\n180% increased Physical Damage\n25% increased Damage over Time\n19% increased Attack Speed\n+25% to Chaos Damage over Time Multiplier",
+        "Weapon 2": "Rarity: RARE\nParity Quiver\nPrimal Arrow Quiver\nItem Level: 86\nImplicits: 0\n+144 to maximum Life\nAdds 11 to 32 Chaos Damage to Attacks\n40% increased Chaos Damage\n16% increased Attack Speed\n+25% to Chaos Damage over Time Multiplier"
+      },
+      "skills": [
+        {
+          "slot": "Body Armour",
+          "main": true,
+          "gems": [
+            [
+              "Toxic Rain",
+              20,
+              20
+            ],
+            [
+              "Unbound Ailments",
+              20,
+              20
+            ],
+            [
+              "Greater Volley",
+              20,
+              20
+            ],
+            [
+              "Greater Multiple Projectiles",
+              20,
+              20
+            ],
+            [
+              "Chance to Poison",
+              20,
+              20
+            ],
+            [
+              "Void Manipulation",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "caustic-arrow",
+      "items": {
+        "Weapon 1": "Rarity: RARE\nParity Rain\nSpine Bow\nItem Level: 86\nQuality: 20\nSockets: G-G-G-G-G-G\nImplicits: 0\n+2 to Level of Socketed Bow Gems\nAdds 120 to 320 Chaos Damage\n180% increased Physical Damage\n25% increased Damage over Time\n19% increased Attack Speed\n+25% to Chaos Damage over Time Multiplier",
+        "Weapon 2": "Rarity: RARE\nParity Quiver\nPrimal Arrow Quiver\nItem Level: 86\nImplicits: 0\n+144 to maximum Life\nAdds 11 to 32 Chaos Damage to Attacks\n40% increased Chaos Damage\n16% increased Attack Speed\n+25% to Chaos Damage over Time Multiplier"
+      },
+      "skills": [
+        {
+          "slot": "Body Armour",
+          "main": true,
+          "gems": [
+            [
+              "Caustic Arrow",
+              20,
+              20
+            ],
+            [
+              "Void Manipulation",
+              20,
+              20
+            ],
+            [
+              "Chance to Poison",
+              20,
+              20
+            ],
+            [
+              "Vile Toxins",
+              20,
+              20
+            ],
+            [
+              "Greater Volley",
+              20,
+              20
+            ],
+            [
+              "Unbound Ailments",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

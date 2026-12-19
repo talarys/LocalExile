@@ -1,0 +1,130 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/triggered--ice-nova.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 96,
+    "Dex": 183,
+    "Int": 155
+  },
+  "ascendancy": {
+    "name": "Assassin",
+    "nodes": [
+      1945,
+      4242,
+      6064,
+      12850,
+      33954,
+      46676,
+      48239,
+      55686,
+      58229
+    ]
+  },
+  "ailments": {
+    "poison": {
+      "totalDps": 0,
+      "dps": 0,
+      "chance": 0,
+      "seconds": 0
+    },
+    "chill": {
+      "chance": 100,
+      "max": 30
+    },
+    "ignite": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 4
+    },
+    "freeze": {
+      "chance": 62.849917
+    },
+    "bleed": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 0
+    },
+    "shock": {
+      "chance": 0,
+      "max": 50
+    }
+  },
+  "skillDot": null,
+  "Str": 199,
+  "Dex": 348,
+  "Int": 518,
+  "Life": 1,
+  "Mana": 1479,
+  "EnergyShield": 5210,
+  "LifeUnreserved": 1,
+  "ManaUnreserved": 775,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 8,
+  "FireResistTotal": 295,
+  "ColdResistTotal": 241,
+  "LightningResistTotal": 241,
+  "ChaosResistTotal": 8,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 2809,
+  "BlockChance": 20,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.4,
+  "EffectiveMovementSpeedMod": 1.4,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 38.3,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 4,
+  "defence": {
+    "enemyLevel": 1,
+    "spellSuppressionChance": 0,
+    "hitSize": 1000,
+    "meleeEvadeChance": 94,
+    "blockChance": 20,
+    "takenHit": {
+      "Physical": 1000,
+      "Lightning": 250,
+      "Fire": 240,
+      "Cold": 250,
+      "Chaos": 0
+    }
+  },
+  "offence": {
+    "totalDPS": 56256.389488751,
+    "enemyLevel": 1,
+    "totemLimit": null,
+    "minion": null,
+    "speed": 4.0640228020609,
+    "hitsPerUse": 1,
+    "hitChance": 100,
+    "hitByType": {
+      "Physical": 0,
+      "Lightning": 0,
+      "Fire": 0,
+      "Cold": 3908.78,
+      "Chaos": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        157,
+        493
+      ],
+      "Chaos": [
+        93,
+        211
+      ]
+    },
+    "averageHit": 13842.53785688,
+    "kind": "hit",
+    "skill": "Ice Nova",
+    "critChance": 50.466556,
+    "averageDamage": 13842.53785688,
+    "critMultiplier": 6.0358023242165
+  }
+}

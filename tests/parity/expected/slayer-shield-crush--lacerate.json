@@ -1,0 +1,126 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/slayer-shield-crush--lacerate.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 133,
+    "Dex": 133,
+    "Int": 35
+  },
+  "ascendancy": {
+    "name": "Slayer",
+    "nodes": [
+      10143,
+      16306,
+      20954,
+      33795,
+      38180,
+      42293,
+      45696,
+      50845,
+      62817
+    ]
+  },
+  "ailments": {
+    "bleed": {
+      "dps": 14861.025941218,
+      "chance": 25,
+      "seconds": 5
+    },
+    "chill": {
+      "max": 30,
+      "chance": 0
+    },
+    "ignite": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 0
+    },
+    "poison": {
+      "dps": 0,
+      "chance": 0,
+      "totalDps": 0,
+      "seconds": 0
+    },
+    "shock": {
+      "max": 50,
+      "chance": 0
+    },
+    "freeze": {
+      "chance": 0
+    }
+  },
+  "skillDot": null,
+  "Str": 528,
+  "Dex": 158,
+  "Int": 194,
+  "Life": 11258,
+  "Mana": 768,
+  "EnergyShield": 22,
+  "LifeUnreserved": 11258,
+  "ManaUnreserved": 768,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 39,
+  "FireResistTotal": 240,
+  "ColdResistTotal": 145,
+  "LightningResistTotal": 187,
+  "ChaosResistTotal": 39,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 7677,
+  "Evasion": 4796,
+  "BlockChance": 60,
+  "SpellBlockChance": 44,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 0.94,
+  "EffectiveMovementSpeedMod": 0.94,
+  "LifeRegenRecovery": 979.4,
+  "ManaRegenRecovery": 21.5,
+  "EnduranceChargesMax": 4,
+  "FrenzyChargesMax": 4,
+  "PowerChargesMax": 3,
+  "defence": {
+    "blockChance": 60,
+    "spellSuppressionChance": 0,
+    "enemyLevel": 1,
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "takenHit": {
+      "Chaos": 549,
+      "Lightning": 225,
+      "Fire": 216,
+      "Physical": 351,
+      "Cold": 225
+    }
+  },
+  "offence": {
+    "hitsPerUse": 1,
+    "hitByType": {
+      "Chaos": 0,
+      "Lightning": 0,
+      "Fire": 0,
+      "Physical": 27794,
+      "Cold": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        17085,
+        38503
+      ]
+    },
+    "minion": null,
+    "kind": "hit",
+    "totemLimit": null,
+    "averageHit": 28488.85,
+    "averageDamage": 28488.85,
+    "skill": "Lacerate",
+    "hitChance": 100,
+    "speed": 1.5402,
+    "totalDPS": 43878.52677,
+    "critMultiplier": 1.5,
+    "enemyLevel": 1,
+    "critChance": 5
+  }
+}

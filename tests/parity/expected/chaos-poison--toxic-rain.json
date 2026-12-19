@@ -1,0 +1,134 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/chaos-poison--toxic-rain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 0,
+    "Dex": 212,
+    "Int": 154
+  },
+  "ascendancy": {
+    "name": "Pathfinder",
+    "nodes": [
+      1697,
+      14156,
+      20480,
+      32662,
+      36242,
+      40813,
+      51101,
+      63293,
+      64111
+    ]
+  },
+  "ailments": {
+    "shock": {
+      "max": 50,
+      "chance": 0
+    },
+    "chill": {
+      "max": 30,
+      "chance": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "ignite": {
+      "seconds": 0,
+      "dps": 0,
+      "chance": 0
+    },
+    "poison": {
+      "seconds": 2.944,
+      "totalDps": 9043.2813123373,
+      "dps": 1670.4943125,
+      "chance": 65
+    },
+    "bleed": {
+      "seconds": 0,
+      "dps": 0,
+      "chance": 0
+    }
+  },
+  "skillDot": {
+    "seconds": 1.221,
+    "dps": 1224.844152,
+    "stacks": false
+  },
+  "Str": 334,
+  "Dex": 356,
+  "Int": 158,
+  "Life": 10388,
+  "Mana": 749,
+  "EnergyShield": 341,
+  "LifeUnreserved": 10388,
+  "ManaUnreserved": 749,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 75,
+  "FireResistTotal": 254,
+  "ColdResistTotal": 246,
+  "LightningResistTotal": 198,
+  "ChaosResistTotal": 256,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 7486,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 8,
+  "MovementSpeedMod": 1.45,
+  "EffectiveMovementSpeedMod": 1.45,
+  "LifeRegenRecovery": 612.9,
+  "ManaRegenRecovery": 21,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "takenHit": {
+      "Fire": 240,
+      "Cold": 250,
+      "Chaos": 250,
+      "Physical": 1000,
+      "Lightning": 250
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "spellSuppressionChance": 8,
+    "enemyLevel": 1,
+    "blockChance": 0
+  },
+  "offence": {
+    "totemLimit": null,
+    "minion": null,
+    "hitsPerUse": 1,
+    "totalDPS": 2568.32728009,
+    "hitByType": {
+      "Fire": 0,
+      "Cold": 0,
+      "Chaos": 1119.5,
+      "Physical": 103.8,
+      "Lightning": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        51.6,
+        156
+      ],
+      "Chaos": [
+        658,
+        1581
+      ]
+    },
+    "speed": 2.0207,
+    "kind": "hit",
+    "hitChance": 100,
+    "averageHit": 1271.0087,
+    "averageDamage": 1271.0087,
+    "critMultiplier": 1.5,
+    "critChance": 7.8,
+    "skill": "Toxic Rain",
+    "enemyLevel": 1
+  }
+}

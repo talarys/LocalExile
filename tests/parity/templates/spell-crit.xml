@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding>
+	<Build level="100" targetVersion="3_0" bandit="None" pantheonMajorGod="None" pantheonMinorGod="None" characterLevelAutoMode="false" className="Witch" ascendClassName="Elementalist" mainSocketGroup="1" viewMode="TREE"/>
+	<Tree activeSpec="1">
+		<Spec title="Default" treeVersion="3_29" classId="3" ascendClassId="2" nodes="1203,1767,1822,2292,3167,3533,3644,3656,4247,4367,4502,5197,5233,5296,5743,6289,6359,6712,7374,7444,8948,9386,9650,9877,10031,10904,11088,12475,13009,13885,14057,14930,14936,16023,17412,17735,17821,18769,18865,19501,19595,20546,21301,21330,21413,21650,21678,21835,21958,23027,25058,25222,25260,26270,26481,27203,27415,27611,27659,27788,27929,29171,29353,30380,30658,31103,31703,32024,32210,32710,33287,33755,34880,35894,36678,36915,36949,37114,37671,38176,38190,39648,39841,40351,40362,40637,40810,41190,41989,42760,44184,44202,44429,44967,46340,47362,48287,48362,49047,49254,49651,50422,50570,50862,51517,52412,53118,54279,54447,55247,55676,56461,57197,57226,58218,58244,58556,59650,59928,60398,60472,61259,61320,61653,62017,63282,63425,63447,63723,63799,64210,64587,65108" masteryEffects=""/>
+	</Tree>
+	<Items activeItemSet="1">
+		<Item id="1">
+Rarity: RARE
+Parity Tendril
+Maelstrom Staff
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G-G-G
+Implicits: 0
++1 to Level of all Spell Skill Gems
+Adds 40 to 780 Lightning Damage to Spells
+130% increased Spell Damage
+44% increased Critical Strike Chance for Spells
++38% to Global Critical Strike Multiplier
+20% increased Cast Speed
+		</Item>
+		<Item id="2">
+Rarity: RARE
+Parity Crown
+Hubris Circlet
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
++104 to maximum Energy Shield
++95 to maximum Life
++48% to Lightning Resistance
++35% to Chaos Resistance
+12% increased maximum Energy Shield
+38% increased Global Critical Strike Chance
+		</Item>
+		<Item id="3">
+Rarity: RARE
+Parity Vestment
+Vaal Regalia
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B-B-B
+Implicits: 0
++147 to maximum Energy Shield
++110 to maximum Life
+15% increased maximum Energy Shield
++48% to Cold Resistance
++48% to Fire Resistance
++36% to Chaos Resistance
+		</Item>
+		<Item id="4">
+Rarity: RARE
+Parity Grasp
+Sorcerer Gloves
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
++68 to maximum Energy Shield
++90 to maximum Life
+Adds 7 to 62 Lightning Damage to Spells
++48% to Lightning Resistance
+		</Item>
+		<Item id="5">
+Rarity: RARE
+Parity Stride
+Sorcerer Boots
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
+35% increased Movement Speed
++60 to maximum Energy Shield
++88 to maximum Life
++48% to Fire Resistance
++50 to Dexterity
+		</Item>
+		<Item id="6">
+Rarity: RARE
+Parity Cord
+Chain Belt
+Item Level: 86
+Implicits: 0
++58 to maximum Energy Shield
++85 to maximum Life
++48% to Cold Resistance
++40% to Chaos Resistance
++30% to Global Critical Strike Multiplier
+		</Item>
+		<Item id="7">
+Rarity: UNIQUE
+Marylene's Fallacy
+Lapis Amulet
+Requires Level 40
+Implicits: 1
++30 to Intelligence
++120 to Accuracy Rating
++240% to Global Critical Strike Multiplier
++100 to Evasion Rating
+15% increased Light Radius
+40% less Critical Strike Chance
+Critical Strikes have Culling Strike
+		</Item>
+		<Item id="8">
+Rarity: RARE
+Parity Loop
+Diamond Ring
+Item Level: 86
+Implicits: 0
++82 to maximum Life
+Adds 6 to 52 Lightning Damage to Spells
+30% increased Global Critical Strike Chance
++48% to Lightning Resistance
+		</Item>
+		<Item id="9">
+Rarity: RARE
+Parity Band
+Diamond Ring
+Item Level: 86
+Implicits: 0
++82 to maximum Life
++58 to maximum Energy Shield
++48% to Fire Resistance
++48% to Cold Resistance
+		</Item>
+		<ItemSet id="1">
+			<Slot name="Weapon 1" itemId="1"/>
+			<Slot name="Helmet" itemId="2"/>
+			<Slot name="Body Armour" itemId="3"/>
+			<Slot name="Gloves" itemId="4"/>
+			<Slot name="Boots" itemId="5"/>
+			<Slot name="Belt" itemId="6"/>
+			<Slot name="Amulet" itemId="7"/>
+			<Slot name="Ring 1" itemId="8"/>
+			<Slot name="Ring 2" itemId="9"/>
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1"/>
+	</Skills>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="resistancePenalty" number="0"/>
+		</ConfigSet>
+	</Config>
+</PathOfBuilding>

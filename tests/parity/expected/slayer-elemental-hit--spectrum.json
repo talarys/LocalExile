@@ -1,0 +1,134 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/slayer-elemental-hit--spectrum.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 133,
+    "Dex": 212,
+    "Int": 70
+  },
+  "ascendancy": {
+    "nodes": [
+      10143,
+      16306,
+      20954,
+      33795,
+      38180,
+      42293,
+      45696,
+      50845,
+      62817
+    ],
+    "name": "Slayer"
+  },
+  "ailments": {
+    "chill": {
+      "max": 30,
+      "chance": 100
+    },
+    "freeze": {
+      "chance": 54.2377
+    },
+    "ignite": {
+      "dps": 4276.5288587595,
+      "seconds": 4,
+      "chance": 54.2377
+    },
+    "poison": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0,
+      "totalDps": 0
+    },
+    "bleed": {
+      "dps": 0,
+      "seconds": 0,
+      "chance": 0
+    },
+    "shock": {
+      "max": 50,
+      "chance": 54.2377
+    }
+  },
+  "skillDot": null,
+  "Str": 538,
+  "Dex": 223,
+  "Int": 174,
+  "Life": 11383,
+  "Mana": 757,
+  "EnergyShield": 0,
+  "LifeUnreserved": 11383,
+  "ManaUnreserved": 192,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 39,
+  "FireResistTotal": 196,
+  "ColdResistTotal": 215,
+  "LightningResistTotal": 193,
+  "ChaosResistTotal": 39,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 6531,
+  "Evasion": 4481,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.3,
+  "EffectiveMovementSpeedMod": 1.3,
+  "LifeRegenRecovery": 990.3,
+  "ManaRegenRecovery": 21.2,
+  "EnduranceChargesMax": 4,
+  "FrenzyChargesMax": 4,
+  "PowerChargesMax": 3,
+  "defence": {
+    "enemyLevel": 1,
+    "spellSuppressionChance": 0,
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "blockChance": 0,
+    "takenHit": {
+      "Physical": 387,
+      "Fire": 216,
+      "Cold": 225,
+      "Chaos": 549,
+      "Lightning": 225
+    }
+  },
+  "offence": {
+    "enemyLevel": 1,
+    "averageDamage": 8874.44535,
+    "critChance": 10.27,
+    "totalDPS": 26389.05069276,
+    "totemLimit": null,
+    "minion": null,
+    "skill": "Elemental Hit of the Spectrum",
+    "hitChance": 100,
+    "hitsPerUse": 1,
+    "speed": 2.9736,
+    "hitByType": {
+      "Physical": 0,
+      "Fire": 3253,
+      "Cold": 1990.5,
+      "Chaos": 0,
+      "Lightning": 3197.5
+    },
+    "hitRangeByType": {
+      "Cold": [
+        1390,
+        2591
+      ],
+      "Lightning": [
+        402,
+        5993
+      ],
+      "Fire": [
+        2372,
+        4134
+      ]
+    },
+    "critMultiplier": 1.5,
+    "kind": "hit",
+    "averageHit": 8874.44535
+  }
+}

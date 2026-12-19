@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding>
+	<Build level="100" targetVersion="3_0" bandit="None" pantheonMajorGod="None" pantheonMinorGod="None" characterLevelAutoMode="false" className="Duelist" ascendClassName="Slayer" mainSocketGroup="1" viewMode="TREE"/>
+	<Tree activeSpec="1">
+		<Spec title="Default" treeVersion="3_29" classId="4" ascendClassId="1" nodes="476,487,1203,1325,3167,3533,3644,4247,5152,5197,5233,5612,5743,6289,6359,6446,6712,6741,6764,7374,7444,9386,9511,10031,10143,10904,11088,13009,13714,14056,14057,14930,14936,15064,15073,15405,15631,15868,16306,16775,17352,17412,17735,17821,18302,19609,19939,20228,20551,20954,21330,21413,21958,22627,23881,24383,24865,25933,26270,26481,26523,26866,29933,30380,31471,31628,31931,33287,33740,33755,33795,34009,34031,34207,34880,35556,35568,36047,36678,36915,36949,38180,39648,39841,39916,41190,41472,42293,44184,44429,44606,44908,44967,45227,45696,45803,46910,47389,48287,48438,48807,49254,50306,50422,50845,50862,50904,50986,52412,53118,55485,55649,55676,58218,58402,58449,58453,59718,59928,60398,61198,61471,62017,62021,62817,63048,63447,63723,64210,64587,65034,65108,65167" masteryEffects=""/>
+	</Tree>
+	<Items activeItemSet="1">
+		<Item id="1">
+Rarity: RARE
+Parity Talon
+Terror Claw
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
+Adds 70 to 120 Fire Damage
+Adds 65 to 110 Cold Damage
+Adds 12 to 250 Lightning Damage
+120% increased Elemental Damage with Attack Skills
+22% increased Attack Speed
+0.4% of Attack Damage Leeched as Life
+		</Item>
+		<Item id="2">
+Rarity: RARE
+Parity Bulwark
+Elegant Round Shield
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
++160 to maximum Life
+160% increased Armour and Evasion
++5% Chance to Block
++12% Chance to Block Spell Damage
++36% to Fire Resistance
++30% to Lightning Resistance
+		</Item>
+		<Item id="3">
+Rarity: RARE
+Parity Visage
+Conquest Helmet
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G-G-G
+Implicits: 0
++125 to maximum Life
++70 to Armour
++45 to Evasion Rating
++55 to Strength
++46% to Fire Resistance
++42% to Cold Resistance
+		</Item>
+		<Item id="4">
+Rarity: RARE
+Parity Plate
+Full Wyvernscale
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G-G-G
+Implicits: 0
++190 to maximum Life
+110% increased Armour and Evasion
++55 to Dexterity
++46% to Lightning Resistance
++31% to Chaos Resistance
++25% to Fire Resistance
+		</Item>
+		<Item id="5">
+Rarity: RARE
+Parity Grasp
+Dragonscale Gauntlets
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
++120 to maximum Life
++40% to Fire Resistance
++40% to Lightning Resistance
+Adds 18 to 36 Fire Damage to Attacks
+Adds 15 to 30 Cold Damage to Attacks
+12% increased Attack Speed
+		</Item>
+		<Item id="6">
+Rarity: RARE
+Parity Tread
+Dragonscale Boots
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
++110 to maximum Life
+30% increased Movement Speed
++40% to Cold Resistance
++36% to Lightning Resistance
+		</Item>
+		<Item id="7">
+Rarity: RARE
+Parity Girdle
+Heavy Belt
+Item Level: 86
+Quality: 20
+Implicits: 0
++105 to maximum Life
++60 to Strength
++36% to Fire Resistance
++30% to Cold Resistance
+30% increased Elemental Damage with Attack Skills
+		</Item>
+		<Item id="8">
+Rarity: RARE
+Parity Torc
+Onyx Amulet
+Item Level: 86
+Quality: 20
+Implicits: 1
++20 to all Attributes
++90 to maximum Life
++30% to Cold Resistance
+Adds 14 to 28 Lightning Damage to Attacks
+35% increased Elemental Damage with Attack Skills
+		</Item>
+		<Item id="9">
+Rarity: RARE
+Parity Loop
+Steel Ring
+Item Level: 86
+Quality: 20
+Implicits: 0
++95 to maximum Life
++38% to Fire Resistance
++30% to Lightning Resistance
+Adds 10 to 20 Fire Damage to Attacks
+10% increased Attack Speed
+		</Item>
+		<Item id="10">
+Rarity: RARE
+Parity Band
+Steel Ring
+Item Level: 86
+Quality: 20
+Implicits: 0
++95 to maximum Life
++32% to Cold Resistance
++30% to Lightning Resistance
++40 to Dexterity
+Adds 10 to 20 Fire Damage to Attacks
+10% increased Attack Speed
+		</Item>
+		<ItemSet id="1">
+			<Slot name="Weapon 1" itemId="1"/>
+			<Slot name="Weapon 2" itemId="2"/>
+			<Slot name="Helmet" itemId="3"/>
+			<Slot name="Body Armour" itemId="4"/>
+			<Slot name="Gloves" itemId="5"/>
+			<Slot name="Boots" itemId="6"/>
+			<Slot name="Belt" itemId="7"/>
+			<Slot name="Amulet" itemId="8"/>
+			<Slot name="Ring 1" itemId="9"/>
+			<Slot name="Ring 2" itemId="10"/>
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1"/>
+	</Skills>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="resistancePenalty" number="0"/>
+		</ConfigSet>
+	</Config>
+</PathOfBuilding>

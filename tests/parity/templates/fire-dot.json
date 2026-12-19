@@ -1,0 +1,104 @@
+{
+  "_about": "Archetype 7, fire damage over time with life and regeneration: a level 100 Righteous Fire Chieftain (Nebulis, Cloak of Flame). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; the Chieftain notables and the keystones at about 40% or more that exist on the main 3.29 tree, as the 50% ones are jewel-cluster nodes), fitted to 3.29 by treefit.py; no second ascendancy (98% have none). Variant: Scorching Ray of Immolation.",
+  "base": {
+    "skills": [
+      {
+        "slot": "Weapon 1",
+        "main": true,
+        "gems": [
+          [
+            "Righteous Fire",
+            20,
+            20
+          ],
+          [
+            "Burning Damage",
+            20,
+            20
+          ],
+          [
+            "Elemental Focus",
+            20,
+            20
+          ],
+          [
+            "Swift Affliction",
+            20,
+            20
+          ],
+          [
+            "Efficacy",
+            20,
+            20
+          ],
+          [
+            "Lifetap",
+            20,
+            20
+          ]
+        ]
+      },
+      {
+        "slot": "Helmet",
+        "gems": [
+          [
+            "Purity of Fire",
+            20,
+            20
+          ],
+          [
+            "Determination",
+            20,
+            20
+          ]
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "scorching-ray",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Scorching Ray of Immolation",
+              20,
+              20
+            ],
+            [
+              "Burning Damage",
+              20,
+              20
+            ],
+            [
+              "Elemental Focus",
+              20,
+              20
+            ],
+            [
+              "Swift Affliction",
+              20,
+              20
+            ],
+            [
+              "Efficacy",
+              20,
+              20
+            ],
+            [
+              "Lifetap",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

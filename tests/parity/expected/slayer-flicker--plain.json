@@ -1,0 +1,130 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/slayer-flicker--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 116,
+    "Dex": 155,
+    "Int": 0
+  },
+  "ascendancy": {
+    "nodes": [
+      10143,
+      16306,
+      20954,
+      33795,
+      38180,
+      42293,
+      45696,
+      50845,
+      62817
+    ],
+    "name": "Slayer"
+  },
+  "ailments": {
+    "bleed": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "shock": {
+      "chance": 14.5,
+      "max": 50
+    },
+    "poison": {
+      "chance": 0,
+      "totalDps": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "freeze": {
+      "chance": 19.25
+    },
+    "ignite": {
+      "chance": 0,
+      "seconds": 2.8,
+      "dps": 0
+    },
+    "chill": {
+      "chance": 100,
+      "max": 30
+    }
+  },
+  "skillDot": null,
+  "Str": 534,
+  "Dex": 109,
+  "Int": 170,
+  "Life": 10387,
+  "Mana": 755,
+  "EnergyShield": 0,
+  "LifeUnreserved": 10387,
+  "ManaUnreserved": 755,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 8,
+  "FireResistTotal": 199,
+  "ColdResistTotal": 175,
+  "LightningResistTotal": 187,
+  "ChaosResistTotal": 8,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 5246,
+  "Evasion": 3589,
+  "BlockChance": 20,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 10,
+  "MovementSpeedMod": 1.5,
+  "EffectiveMovementSpeedMod": 1.5,
+  "LifeRegenRecovery": 903.7,
+  "ManaRegenRecovery": 21.1,
+  "EnduranceChargesMax": 4,
+  "FrenzyChargesMax": 4,
+  "PowerChargesMax": 3,
+  "defence": {
+    "takenHit": {
+      "Cold": 189,
+      "Chaos": 828,
+      "Physical": 297,
+      "Lightning": 189,
+      "Fire": 181.44
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "enemyLevel": 1,
+    "blockChance": 20,
+    "spellSuppressionChance": 10
+  },
+  "offence": {
+    "critChance": 5,
+    "speed": 6.37824,
+    "hitByType": {
+      "Cold": 2826.5,
+      "Chaos": 0,
+      "Physical": 25018,
+      "Lightning": 0,
+      "Fire": 0
+    },
+    "hitRangeByType": {
+      "Cold": [
+        2251,
+        3402
+      ],
+      "Physical": [
+        15226,
+        34810
+      ]
+    },
+    "skill": "Flicker Strike",
+    "kind": "hit",
+    "totemLimit": null,
+    "averageHit": 28540.6125,
+    "averageDamage": 28317.1625,
+    "critMultiplier": 1.5,
+    "hitChance": 100,
+    "enemyLevel": 1,
+    "totalDPS": 180613.658544,
+    "minion": null,
+    "hitsPerUse": 1
+  }
+}

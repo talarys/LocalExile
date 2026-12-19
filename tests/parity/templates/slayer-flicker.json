@@ -1,0 +1,144 @@
+{
+  "_about": "Archetype 4, fast dual-wield strike melee: a level 100 Slayer using Flicker Strike with two swords, life leech, armour and evasion with spell suppression. The tree is poe.ninja's allocation shares (Covens, min level 90, Flicker Strike, Slayer), fitted to 3.29 by treefit.py: Masterful Form, Brutal Fervour, Bane of Legends, Impact (71% and more) and life nodes; Feed the Fury, Martial Prowess, Fuel the Fight are cluster jewel nodes, not exported. Most ladder characters use sword and shield (39%) or a two-handed sword (26%); dual wield (4%) is kept here as the archetype asks. No bloodline reaches 50%.",
+  "base": {
+    "items": {
+      "Body Armour": {
+        "unique": "Replica Farrul's Fur"
+      },
+      "Amulet": {
+        "unique": "Yoke of Suffering"
+      }
+    },
+    "skills": [
+      {
+        "slot": "Body Armour",
+        "main": true,
+        "gems": [
+          [
+            "Flicker Strike",
+            20,
+            20
+          ],
+          [
+            "Greater Multistrike",
+            20,
+            20
+          ],
+          [
+            "Close Combat",
+            20,
+            20
+          ],
+          [
+            "Ice Bite",
+            20,
+            20
+          ],
+          [
+            "Endurance Charge on Melee Stun",
+            20,
+            20
+          ],
+          [
+            "Melee Physical Damage",
+            20,
+            20
+          ]
+        ]
+      }
+    ],
+    "state": {
+      "charges": [
+        "frenzy",
+        "endurance"
+      ]
+    }
+  },
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "cyclone",
+      "skills": [
+        {
+          "slot": "Body Armour",
+          "main": true,
+          "gems": [
+            [
+              "Cyclone of Tumult",
+              20,
+              20
+            ],
+            [
+              "Greater Multistrike",
+              20,
+              20
+            ],
+            [
+              "Close Combat",
+              20,
+              20
+            ],
+            [
+              "Ice Bite",
+              20,
+              20
+            ],
+            [
+              "Endurance Charge on Melee Stun",
+              20,
+              20
+            ],
+            [
+              "Melee Physical Damage",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "double-strike",
+      "skills": [
+        {
+          "slot": "Body Armour",
+          "main": true,
+          "gems": [
+            [
+              "Double Strike",
+              20,
+              20
+            ],
+            [
+              "Greater Multistrike",
+              20,
+              20
+            ],
+            [
+              "Close Combat",
+              20,
+              20
+            ],
+            [
+              "Ice Bite",
+              20,
+              20
+            ],
+            [
+              "Endurance Charge on Melee Stun",
+              20,
+              20
+            ],
+            [
+              "Melee Physical Damage",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

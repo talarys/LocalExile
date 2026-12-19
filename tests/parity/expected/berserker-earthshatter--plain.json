@@ -1,0 +1,126 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/berserker-earthshatter--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 155,
+    "Dex": 133,
+    "Int": 0
+  },
+  "ascendancy": {
+    "name": "Berserker",
+    "nodes": [
+      24528,
+      29294,
+      32251,
+      42861,
+      50024,
+      57560,
+      59920,
+      63583,
+      63673
+    ]
+  },
+  "ailments": {
+    "shock": {
+      "chance": 0,
+      "max": 50
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "bleed": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 0
+    },
+    "ignite": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 0
+    },
+    "poison": {
+      "dps": 0,
+      "totalDps": 0,
+      "chance": 0,
+      "seconds": 0
+    }
+  },
+  "skillDot": null,
+  "Str": 457,
+  "Dex": 159,
+  "Int": 224,
+  "Life": 10148,
+  "Mana": 1019,
+  "EnergyShield": 31,
+  "LifeUnreserved": 10148,
+  "ManaUnreserved": 611,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 39,
+  "FireResistTotal": 204,
+  "ColdResistTotal": 185,
+  "LightningResistTotal": 193,
+  "ChaosResistTotal": 39,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 5492,
+  "Evasion": 3156,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.27,
+  "EffectiveMovementSpeedMod": 1.27,
+  "LifeRegenRecovery": 619,
+  "ManaRegenRecovery": 28.5,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "hitSize": 1000,
+    "enemyLevel": 1,
+    "blockChance": 0,
+    "takenHit": {
+      "Fire": 232.32,
+      "Cold": 242,
+      "Chaos": 671,
+      "Physical": 396,
+      "Lightning": 242
+    },
+    "spellSuppressionChance": 0,
+    "meleeEvadeChance": 95
+  },
+  "offence": {
+    "kind": "hit",
+    "averageHit": 152196.26608195,
+    "averageDamage": 152196.26608195,
+    "skill": "Earthshatter",
+    "totalDPS": 169388.35629856,
+    "totemLimit": null,
+    "minion": null,
+    "speed": 1.11296,
+    "enemyLevel": 1,
+    "hitChance": 100,
+    "hitsPerUse": 1,
+    "critMultiplier": 0,
+    "hitByType": {
+      "Fire": 0,
+      "Cold": 0,
+      "Chaos": 0,
+      "Physical": 152196.26608195,
+      "Lightning": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        117963.51625829,
+        186429.0159056
+      ]
+    },
+    "critChance": 0
+  }
+}

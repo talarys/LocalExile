@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding>
+	<Build level="100" targetVersion="3_0" bandit="None" pantheonMajorGod="None" pantheonMinorGod="None" characterLevelAutoMode="false" className="Witch" ascendClassName="Occultist" mainSocketGroup="1" viewMode="TREE"/>
+	<Tree activeSpec="1">
+		<Spec title="Default" treeVersion="3_29" classId="3" ascendClassId="1" nodes="367,1767,1822,3452,3656,4219,4367,4432,5296,5743,6764,6949,7503,7641,8948,9386,9650,10575,11018,11455,12128,12250,13322,13753,13885,14021,14057,14182,14211,15064,17018,17236,17251,17749,18182,18378,18767,18769,19374,19501,20546,21678,21929,22473,23027,23659,26270,26866,27096,27137,27659,27929,28012,28753,29005,29199,30370,31344,31931,32176,32210,32417,33310,33864,35255,35706,35894,35958,36858,37492,37671,38129,38176,38190,38701,38836,38906,39631,40366,40508,41989,42731,42760,42795,43242,44184,44202,44908,46092,46136,46340,46408,46636,46897,47362,47630,48124,48298,48698,48778,49408,49605,49651,50029,51923,53456,54447,55247,55332,55414,55643,56090,56295,57226,58218,58244,58402,58649,59252,59650,60090,60259,60440,60472,61320,61653,62577,62795,63228,63447,63639,63799,64501" masteryEffects=""/>
+	</Tree>
+	<Items activeItemSet="1">
+		<Item id="1">
+Rarity: RARE
+Parity Frost
+Void Sceptre
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G-G-G
+Implicits: 0
++1 to Level of all Cold Spell Skill Gems
+94% increased Spell Damage
+38% increased Cold Damage
++30% to Cold Damage over Time Multiplier
++60 to Intelligence
++48% to Fire Resistance
+		</Item>
+		<Item id="2">
+Rarity: RARE
+Parity Ward
+Titanium Spirit Shield
+Item Level: 86
+Quality: 20
+Sockets: G-G-G
+Implicits: 0
++112 to maximum Energy Shield
+18% increased Spell Damage
++48% to Cold Resistance
++48% to Lightning Resistance
++60 to Intelligence
+12% increased maximum Energy Shield
+		</Item>
+		<Item id="3">
+Rarity: RARE
+Parity Crown
+Hubris Circlet
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
++118 to maximum Energy Shield
++60 to Intelligence
++48% to Fire Resistance
+15% increased maximum Energy Shield
+25% increased Cold Damage
++35% to Chaos Resistance
+		</Item>
+		<Item id="4">
+Rarity: RARE
+Parity Vestment
+Vaal Regalia
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B-B-B
+Implicits: 0
++168 to maximum Energy Shield
+110% increased Energy Shield
++48% to Cold Resistance
++48% to Lightning Resistance
++35% to Chaos Resistance
++90 to maximum Mana
+		</Item>
+		<Item id="5">
+Rarity: RARE
+Parity Grasp
+Sorcerer Gloves
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
++88 to maximum Energy Shield
+12% increased maximum Energy Shield
++48% to Fire Resistance
++30 to Strength
+22% increased Cold Damage
+		</Item>
+		<Item id="6">
+Rarity: RARE
+Parity Stride
+Sorcerer Boots
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
+35% increased Movement Speed
++78 to maximum Energy Shield
+12% increased maximum Energy Shield
++48% to Lightning Resistance
++38 to Dexterity
+		</Item>
+		<Item id="7">
+Rarity: RARE
+Parity Cord
+Chain Belt
+Item Level: 86
+Implicits: 0
++82 to maximum Energy Shield
++45 to maximum Mana
++48% to Cold Resistance
++60 to Intelligence
++35% to Chaos Resistance
+15% increased maximum Energy Shield
+		</Item>
+		<Item id="8">
+Rarity: RARE
+Parity Charm
+Lapis Amulet
+Item Level: 86
+Implicits: 0
++44 to Intelligence
++88 to maximum Energy Shield
+14% increased maximum Energy Shield
+30% increased Cold Damage
++30% to Cold Damage over Time Multiplier
++18% to all Elemental Resistances
+		</Item>
+		<Item id="9">
+Rarity: RARE
+Parity Loop
+Diamond Ring
+Item Level: 86
+Implicits: 0
++68 to maximum Energy Shield
++48% to Fire Resistance
++48% to Lightning Resistance
++50 to Intelligence
+20% increased Cold Damage
+		</Item>
+		<Item id="10">
+Rarity: RARE
+Parity Band
+Diamond Ring
+Item Level: 86
+Implicits: 0
++68 to maximum Energy Shield
++48% to Cold Resistance
++35% to Chaos Resistance
++50 to Intelligence
+20% increased Cold Damage
+		</Item>
+		<ItemSet id="1">
+			<Slot name="Weapon 1" itemId="1"/>
+			<Slot name="Weapon 2" itemId="2"/>
+			<Slot name="Helmet" itemId="3"/>
+			<Slot name="Body Armour" itemId="4"/>
+			<Slot name="Gloves" itemId="5"/>
+			<Slot name="Boots" itemId="6"/>
+			<Slot name="Belt" itemId="7"/>
+			<Slot name="Amulet" itemId="8"/>
+			<Slot name="Ring 1" itemId="9"/>
+			<Slot name="Ring 2" itemId="10"/>
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1"/>
+	</Skills>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="resistancePenalty" number="0"/>
+		</ConfigSet>
+	</Config>
+</PathOfBuilding>

@@ -1,0 +1,126 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/berserker-earthshatter--boneshatter.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 155,
+    "Dex": 133,
+    "Int": 0
+  },
+  "ascendancy": {
+    "name": "Berserker",
+    "nodes": [
+      24528,
+      29294,
+      32251,
+      42861,
+      50024,
+      57560,
+      59920,
+      63583,
+      63673
+    ]
+  },
+  "ailments": {
+    "ignite": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "poison": {
+      "chance": 0,
+      "totalDps": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "bleed": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "shock": {
+      "chance": 0,
+      "max": 50
+    }
+  },
+  "skillDot": null,
+  "Str": 457,
+  "Dex": 159,
+  "Int": 224,
+  "Life": 10148,
+  "Mana": 1019,
+  "EnergyShield": 31,
+  "LifeUnreserved": 10148,
+  "ManaUnreserved": 611,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 39,
+  "FireResistTotal": 204,
+  "ColdResistTotal": 185,
+  "LightningResistTotal": 193,
+  "ChaosResistTotal": 39,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 5492,
+  "Evasion": 3156,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.27,
+  "EffectiveMovementSpeedMod": 1.27,
+  "LifeRegenRecovery": 619,
+  "ManaRegenRecovery": 28.5,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "takenHit": {
+      "Cold": 242,
+      "Fire": 232.32,
+      "Lightning": 242,
+      "Physical": 396,
+      "Chaos": 671
+    },
+    "enemyLevel": 1,
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "spellSuppressionChance": 0,
+    "blockChance": 0
+  },
+  "offence": {
+    "critChance": 0,
+    "totalDPS": 236560.33910869,
+    "speed": 1.18252,
+    "hitChance": 100,
+    "totemLimit": null,
+    "skill": "Boneshatter of Complex Trauma",
+    "hitsPerUse": 1,
+    "minion": null,
+    "hitByType": {
+      "Cold": 0,
+      "Fire": 0,
+      "Lightning": 0,
+      "Physical": 200047.64326074,
+      "Chaos": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        155844.82074975,
+        244250.46577172
+      ]
+    },
+    "enemyLevel": 1,
+    "kind": "hit",
+    "critMultiplier": 0,
+    "averageHit": 200047.64326074,
+    "averageDamage": 200047.64326074
+  }
+}

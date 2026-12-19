@@ -1,0 +1,155 @@
+{
+  "_about": "Archetype 12, damage from traps: a level 100 Fire Trap Chieftain (Nebulis, Cloak of Flame, Immortal Flesh, Righteous Fire alongside). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; Chieftain notables and the keystones above 50% on the 3.29 tree), fitted to 3.29 by treefit.py; no second ascendancy. Variants: Ice Trap, Lightning Trap (gem swaps, not from the shares).",
+  "base": {
+    "skills": [
+      {
+        "slot": "Weapon 1",
+        "main": true,
+        "gems": [
+          [
+            "Fire Trap",
+            20,
+            20
+          ],
+          [
+            "Lifetap",
+            20,
+            20
+          ],
+          [
+            "Burning Damage",
+            20,
+            20
+          ],
+          [
+            "Trap and Mine Damage",
+            20,
+            20
+          ],
+          [
+            "Swift Affliction",
+            20,
+            20
+          ],
+          [
+            "Concentrated Effect",
+            20,
+            20
+          ]
+        ]
+      },
+      {
+        "slot": "Body Armour",
+        "gems": [
+          [
+            "Righteous Fire",
+            20,
+            20
+          ]
+        ]
+      },
+      {
+        "slot": "Helmet",
+        "gems": [
+          [
+            "Purity of Fire",
+            20,
+            20
+          ],
+          [
+            "Determination",
+            20,
+            20
+          ]
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "ice-trap",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Ice Trap",
+              20,
+              20
+            ],
+            [
+              "Trap",
+              20,
+              20
+            ],
+            [
+              "Trap and Mine Damage",
+              20,
+              20
+            ],
+            [
+              "Cold Penetration",
+              20,
+              20
+            ],
+            [
+              "Swift Affliction",
+              20,
+              20
+            ],
+            [
+              "Added Cold Damage",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "lightning-trap",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Lightning Trap",
+              20,
+              20
+            ],
+            [
+              "Trap",
+              20,
+              20
+            ],
+            [
+              "Trap and Mine Damage",
+              20,
+              20
+            ],
+            [
+              "Lightning Penetration",
+              20,
+              20
+            ],
+            [
+              "Swift Affliction",
+              20,
+              20
+            ],
+            [
+              "Added Lightning Damage",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

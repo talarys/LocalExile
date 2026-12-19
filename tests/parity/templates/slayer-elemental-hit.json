@@ -1,0 +1,113 @@
+{
+  "_about": "Archetype 2, non-crit elemental attack with ailments: a level 100 Slayer using Elemental Hit with a claw and shield (88% of poe.ninja's Slayer Elemental Hit characters), life with armour and evasion, top-tier rares and The Unseen Hue. The tree is poe.ninja's allocation shares (Covens, min level 90, Elemental Hit, Slayer), fitted to 3.29 by treefit.py: the Slayer notables at 60% and more (Masterful Form, Impact, Brutal Fervour, Bane of Legends) and life nodes; the other popular notables (Feed the Fury, Martial Prowess, Fuel the Fight, Prodigious Defence) are cluster jewel nodes, which are not exported. No bloodline reaches 50% (The Unseen Hand 16%).",
+  "base": {
+    "items": {
+      "Ring 1": {
+        "unique": "The Unseen Hue"
+      }
+    },
+    "skills": [
+      {
+        "slot": "Weapon 1",
+        "main": true,
+        "gems": [
+          [
+            "Elemental Hit",
+            20,
+            20
+          ],
+          [
+            "Elemental Damage with Attacks",
+            20,
+            20
+          ],
+          [
+            "Trinity",
+            20,
+            20
+          ],
+          [
+            "Ruthless",
+            20,
+            20
+          ],
+          [
+            "Greater Multistrike",
+            20,
+            20
+          ],
+          [
+            "Lifetap",
+            20,
+            20
+          ]
+        ]
+      },
+      {
+        "slot": "Helmet",
+        "gems": [
+          [
+            "Anger",
+            20,
+            20
+          ],
+          [
+            "Precision",
+            20,
+            20
+          ]
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "spectrum",
+      "items": {
+        "Weapon 2": "Rarity: RARE\nParity Quiver\nPrimal Arrow Quiver\nItem Level: 86\nQuality: 20\nImplicits: 0\n30% increased Elemental Damage with Attack Skills\n+144 to maximum Life\nAdds 11 to 140 Lightning Damage to Attacks\n16% increased Attack Speed",
+        "Weapon 1": "Rarity: RARE\nParity Arc\nSpine Bow\nItem Level: 86\nQuality: 20\nSockets: G-G-G-G-G-G\nImplicits: 0\nAdds 70 to 130 Fire Damage\nAdds 65 to 120 Cold Damage\nAdds 12 to 260 Lightning Damage\n150% increased Elemental Damage with Attack Skills\n20% increased Attack Speed\n+55 to Dexterity"
+      },
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Elemental Hit of the Spectrum",
+              20,
+              20
+            ],
+            [
+              "Elemental Damage with Attacks",
+              20,
+              20
+            ],
+            [
+              "Trinity",
+              20,
+              20
+            ],
+            [
+              "Ruthless",
+              20,
+              20
+            ],
+            [
+              "Greater Multistrike",
+              20,
+              20
+            ],
+            [
+              "Lifetap",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

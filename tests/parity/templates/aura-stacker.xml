@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding>
+	<Build level="100" targetVersion="3_0" bandit="None" pantheonMajorGod="None" pantheonMinorGod="None" characterLevelAutoMode="false" className="Templar" ascendClassName="Guardian" mainSocketGroup="1" viewMode="TREE"/>
+	<Tree activeSpec="1">
+		<Spec title="Default" treeVersion="3_29" classId="5" ascendClassId="3" nodes="409,1031,1203,2292,3458,3644,4247,4494,5197,5233,5743,5929,6289,6712,6764,7092,7444,8948,9386,9402,9471,9650,10031,10904,14057,14151,14665,14930,14936,15678,15716,15727,16745,17352,17412,17527,17735,17821,18865,19635,19641,20228,21330,21958,22480,23027,24716,25222,26270,26481,27203,27564,27611,27659,27929,29061,29171,29353,30380,30658,31103,32024,32992,33287,33755,33823,34590,34750,34880,36678,36915,36949,37501,37639,37671,38176,38320,39648,39728,39761,39841,39916,40010,40366,40637,41190,41472,42760,44184,44191,44202,44298,44429,44799,45486,46340,47427,48199,48282,48287,48349,48362,49047,49254,51517,51559,52412,53118,53630,55194,55247,55676,58218,58402,58453,58831,59928,60398,60472,60740,61320,61471,61525,62017,62416,63282,63447,63723,63799,63965,64210,64395,64587" masteryEffects="{44298,17942},{62416,22149},{48349,28589},{38320,6216},{33823,2987},{9471,48718},{22480,4500}"/>
+	</Tree>
+	<Items activeItemSet="1">
+		<Item id="1">
+Rarity: RARE
+Parity Staff
+Judgement Staff
+Item Level: 86
+Quality: 20
+Sockets: R-B-G-G-B-R
+Implicits: 0
+Adds 40 to 270 Lightning Damage
+40% increased Critical Strike Chance
++38% to Global Critical Strike Multiplier
+100% increased Elemental Damage with Attack Skills
+14% increased Attack Speed
++1 to Level of Socketed Melee Gems
+		</Item>
+		<Item id="2">
+Rarity: RARE
+Parity Helm
+Eternal Burgonet
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B
+Implicits: 0
++120 to maximum Life
++80 to maximum Mana
++46% to Fire Resistance
++46% to Cold Resistance
++55 to Strength
+8% increased Area of Effect
+		</Item>
+		<Item id="3">
+Rarity: RARE
+Parity Plate
+Glorious Plate
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B-B-B
+Implicits: 1
++160 to maximum Life
++90 to maximum Mana
++46% to Lightning Resistance
++46% to Cold Resistance
++60 to Strength
++25% to Fire Resistance
+		</Item>
+		<Item id="4">
+Rarity: RARE
+Parity Grip
+Titan Gauntlets
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B
+Implicits: 0
++110 to maximum Life
++60 to maximum Mana
++46% to Lightning Resistance
++46% to Fire Resistance
+Adds 6 to 60 Lightning Damage to Attacks
++50 to Dexterity
+12% increased Attack Speed
+		</Item>
+		<Item id="5">
+Rarity: RARE
+Parity Stride
+Titan Greaves
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B
+Implicits: 0
++110 to maximum Life
+35% increased Movement Speed
++46% to Cold Resistance
++46% to Fire Resistance
++55 to Strength
++40 to Intelligence
++50 to Dexterity
+		</Item>
+		<Item id="6">
+Rarity: RARE
+Parity Cord
+Stygian Vise
+Item Level: 86
+Quality: 20
+Implicits: 1
++120 to maximum Life
++60 to maximum Mana
++46% to Lightning Resistance
++46% to Fire Resistance
++60 to Strength
+30% increased Global Critical Strike Chance
++50 to Dexterity
+		</Item>
+		<Item id="7">
+Rarity: RARE
+Parity Charm
+Onyx Amulet
+Item Level: 86
+Quality: 20
+Implicits: 1
++110 to maximum Life
++60 to maximum Mana
+38% increased Global Critical Strike Chance
++38% to Global Critical Strike Multiplier
++46% to Cold Resistance
++20 to all Attributes
+		</Item>
+		<Item id="8">
+Rarity: UNIQUE
+The Taming
+Prismatic Ring
+Implicits: 1
++10% to all Elemental Resistances
++30% to all Elemental Resistances
+10% chance to Freeze, Shock and Ignite
+40% increased Elemental Damage with Hits and Ailments for
+each type of Elemental Ailment on Enemy
+		</Item>
+		<Item id="9">
+Rarity: RARE
+Parity Band
+Opal Ring
+Item Level: 86
+Quality: 20
+Implicits: 1
++100 to maximum Life
++60 to maximum Mana
+30% increased Global Critical Strike Chance
++46% to Lightning Resistance
++46% to Fire Resistance
++50 to Dexterity
+		</Item>
+		<ItemSet id="1">
+			<Slot name="Weapon 1" itemId="1"/>
+			<Slot name="Helmet" itemId="2"/>
+			<Slot name="Body Armour" itemId="3"/>
+			<Slot name="Gloves" itemId="4"/>
+			<Slot name="Boots" itemId="5"/>
+			<Slot name="Belt" itemId="6"/>
+			<Slot name="Amulet" itemId="7"/>
+			<Slot name="Ring 1" itemId="8"/>
+			<Slot name="Ring 2" itemId="9"/>
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1">
+			<Skill enabled="true" mainActiveSkill="1" slot="Weapon 1">
+				<Gem gemId="Metadata/Items/Gems/SkillGemStaticStrike" variantId="StaticStrike" skillId="StaticStrike" nameSpec="Static Strike" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemMeleePhysicalDamage" variantId="SupportMeleePhysicalDamage" skillId="SupportMeleePhysicalDamage" nameSpec="Melee Physical Damage" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemRuthless" variantId="SupportRuthless" skillId="SupportRuthless" nameSpec="Ruthless" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemWeaponElementalDamage" variantId="SupportElementalDamageWithAttacks" skillId="SupportElementalDamageWithAttacks" nameSpec="Elemental Damage with Attacks" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemFortify" variantId="SupportFortify" skillId="SupportFortify" nameSpec="Fortify" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemGreaterMultistrike" variantId="SupportGreaterMultistrike" skillId="SupportGreaterMultistrike" nameSpec="Greater Multistrike" level="20" quality="20" enabled="true" />
+			</Skill>
+			<Skill enabled="true" mainActiveSkill="1" slot="Body Armour">
+				<Gem gemId="Metadata/Items/Gems/SkillGemHeraldOfPurity" variantId="HeraldOfPurity" skillId="HeraldOfPurity" nameSpec="Herald of Purity" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SkillGemHeraldOfThunder" variantId="HeraldOfThunder" skillId="HeraldOfThunder" nameSpec="Herald of Thunder" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SkillGemPrecision" variantId="Precision" skillId="Precision" nameSpec="Precision" level="20" quality="20" enabled="true" />
+			</Skill>
+		</SkillSet>
+	</Skills>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="resistancePenalty" number="0"/>
+		</ConfigSet>
+	</Config>
+</PathOfBuilding>

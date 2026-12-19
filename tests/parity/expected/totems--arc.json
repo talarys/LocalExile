@@ -1,0 +1,126 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/totems--arc.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 111,
+    "Dex": 0,
+    "Int": 245
+  },
+  "ascendancy": {
+    "name": "Hierophant",
+    "nodes": [
+      1105,
+      14870,
+      22637,
+      25651,
+      26714,
+      30940,
+      34434,
+      40510,
+      44797
+    ]
+  },
+  "ailments": {
+    "bleed": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "ignite": {
+      "chance": 0,
+      "seconds": 4,
+      "dps": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "shock": {
+      "chance": 47.44,
+      "max": 50
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    },
+    "poison": {
+      "chance": 0,
+      "totalDps": 0,
+      "seconds": 0,
+      "dps": 0
+    }
+  },
+  "skillDot": null,
+  "Str": 209,
+  "Dex": 50,
+  "Int": 569,
+  "Life": 6602,
+  "Mana": 1748,
+  "EnergyShield": 2337,
+  "LifeUnreserved": 6602,
+  "ManaUnreserved": 874,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 8,
+  "FireResistTotal": 249,
+  "ColdResistTotal": 195,
+  "LightningResistTotal": 195,
+  "ChaosResistTotal": 8,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 17,
+  "BlockChance": 45,
+  "SpellBlockChance": 9,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.24,
+  "EffectiveMovementSpeedMod": 1.24,
+  "LifeRegenRecovery": 382.9,
+  "ManaRegenRecovery": 159.1,
+  "EnduranceChargesMax": 4,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 4,
+  "defence": {
+    "blockChance": 45,
+    "enemyLevel": 1,
+    "spellSuppressionChance": 0,
+    "hitSize": 1000,
+    "takenHit": {
+      "Physical": 840,
+      "Lightning": 210,
+      "Fire": 201.6,
+      "Cold": 210,
+      "Chaos": 920
+    },
+    "meleeEvadeChance": 0
+  },
+  "offence": {
+    "hitsPerUse": 1,
+    "speed": 1.1666666666667,
+    "hitByType": {
+      "Physical": 0,
+      "Lightning": 14632.8,
+      "Fire": 0,
+      "Cold": 0,
+      "Chaos": 0
+    },
+    "hitRangeByType": {
+      "Lightning": [
+        5401.2,
+        23864.4
+      ]
+    },
+    "minion": null,
+    "kind": "totem",
+    "totalDPS": 33107.1587392,
+    "averageHit": 28377.5646336,
+    "enemyLevel": 1,
+    "critMultiplier": 2.98,
+    "critChance": 47.44,
+    "totemLimit": 3,
+    "hitChance": 100,
+    "averageDamage": 28377.5646336,
+    "skill": "Arc"
+  }
+}

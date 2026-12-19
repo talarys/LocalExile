@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding>
+	<Build level="100" targetVersion="3_0" bandit="None" pantheonMajorGod="None" pantheonMinorGod="None" characterLevelAutoMode="false" className="Witch" ascendClassName="Necromancer" mainSocketGroup="1" viewMode="TREE"><Spectre id="Metadata/Monsters/AtlasExiles/EyrieInfluenceMonsters/EyrieSeraphArcherSpectre"/></Build>
+	<Tree activeSpec="1">
+		<Spec title="Default" treeVersion="3_29" classId="3" ascendClassId="1" secondaryAscendClassId="7" nodes="487,1031,1203,1822,2292,3644,4177,4247,4397,5197,5233,5743,6289,6712,6764,7444,7938,8948,9086,9386,9402,9650,10031,10904,11455,11551,14021,14057,14603,14930,14936,17412,17527,17570,17735,17821,18309,18769,18865,19103,19635,21330,21958,22472,22480,23027,24426,24824,25222,26270,26298,26481,27203,27611,27659,27929,28076,28311,28862,29171,29353,30380,30658,31103,32024,32710,33287,33755,34880,35260,36542,36678,36858,36915,36949,37569,37671,38176,38190,39648,39841,40366,40637,40653,41190,41472,41635,42668,42760,42800,43647,43689,44191,44202,44429,44948,46340,48287,48362,48719,49047,49254,49605,49651,51108,51517,52412,53118,53456,54159,54447,55247,55332,55646,55676,57264,58218,59826,59928,60398,60440,60472,60791,61320,61653,62017,62108,63282,63422,63425,63723,63799,64210,64587" masteryEffects="{43647,57179},{28862,62252},{44948,64875},{22480,4500}"/>
+	</Tree>
+	<Items activeItemSet="1">
+		<Item id="1">
+Rarity: RARE
+Parity Rod
+Prophecy Wand
+Item Level: 86
+Quality: 20
+Sockets: B-B-B
+Implicits: 1
++1 to Level of all Minion Skill Gems
+Minions deal 40% increased Damage
++60 to maximum Energy Shield
++46% to Cold Resistance
+Minions have 18% increased maximum Life
++45 to Intelligence
+		</Item>
+		<Item id="2">
+Rarity: RARE
+Parity Ward
+Titanium Spirit Shield
+Item Level: 86
+Quality: 20
+Sockets: B-B
+Implicits: 0
++38 to maximum Energy Shield
+80% increased Energy Shield
++46% to Fire Resistance
++55 to Intelligence
++30% to Lightning Resistance
+Minions deal 30% increased Damage
+		</Item>
+		<Item id="3">
+Rarity: UNIQUE
+The Dark Monarch
+Lich's Circlet
+Implicits: 0
+		</Item>
+		<Item id="4">
+Rarity: UNIQUE
+Doryani's Prototype
+Saint's Hauberk
+Implicits: 0
+200% increased Armour and Energy Shield
++90 to maximum Life
+Deal no Non-Lightning Damage
+Armour also applies to Lightning Damage taken from Hits
+Lightning Resistance does not affect Lightning Damage taken
+Nearby Enemies have Lightning Resistance equal to yours
+		</Item>
+		<Item id="5">
+Rarity: RARE
+Parity Grip
+Sorcerer Gloves
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B
+Implicits: 0
++95 to maximum Energy Shield
+90% increased Energy Shield
++46% to Lightning Resistance
++46% to Fire Resistance
+Minions deal 30% increased Damage
++40 to Intelligence
++55 to Dexterity
+		</Item>
+		<Item id="6">
+Rarity: RARE
+Parity Stride
+Sorcerer Boots
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B
+Implicits: 0
++95 to maximum Energy Shield
+35% increased Movement Speed
++46% to Cold Resistance
++46% to Fire Resistance
++40 to Intelligence
++30% to Lightning Resistance
++55 to Dexterity
+		</Item>
+		<Item id="7">
+Rarity: RARE
+Parity Cord
+Crystal Belt
+Item Level: 86
+Quality: 20
+Implicits: 1
++120 to maximum Energy Shield
++46% to Fire Resistance
++46% to Lightning Resistance
++60 to Strength
++40 to Intelligence
+Minions have 20% increased maximum Life
+		</Item>
+		<Item id="8">
+Rarity: RARE
+Parity Charm
+Onyx Amulet
+Item Level: 86
+Quality: 20
+Implicits: 1
++1 to Level of all Minion Skill Gems
++75 to maximum Energy Shield
+Minions deal 40% increased Damage
++40% to Cold Resistance
++60 to Intelligence
++20 to all Attributes
+		</Item>
+		<Item id="9">
+Rarity: RARE
+Parity Loop
+Opal Ring
+Item Level: 86
+Quality: 20
+Implicits: 1
++90 to maximum Energy Shield
++46% to Cold Resistance
++46% to Fire Resistance
+Minions deal 30% increased Damage
++40 to Intelligence
+		</Item>
+		<Item id="10">
+Rarity: RARE
+Parity Band
+Opal Ring
+Item Level: 86
+Quality: 20
+Implicits: 1
++90 to maximum Energy Shield
++46% to Lightning Resistance
++46% to Fire Resistance
+Minions have 20% increased maximum Life
++40 to Intelligence
+		</Item>
+		<ItemSet id="1">
+			<Slot name="Weapon 1" itemId="1"/>
+			<Slot name="Weapon 2" itemId="2"/>
+			<Slot name="Helmet" itemId="3"/>
+			<Slot name="Body Armour" itemId="4"/>
+			<Slot name="Gloves" itemId="5"/>
+			<Slot name="Boots" itemId="6"/>
+			<Slot name="Belt" itemId="7"/>
+			<Slot name="Amulet" itemId="8"/>
+			<Slot name="Ring 1" itemId="9"/>
+			<Slot name="Ring 2" itemId="10"/>
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1">
+			<Skill enabled="true" mainActiveSkill="1" slot="Body Armour">
+				<Gem gemId="Metadata/Items/Gems/SkillGemRaiseSpectre" variantId="RaiseSpectre" skillId="RaiseSpectre" nameSpec="Raise Spectre" level="20" quality="20" enabled="true" skillMinion="Metadata/Monsters/AtlasExiles/EyrieInfluenceMonsters/EyrieSeraphArcherSpectre" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemMinionDamage" variantId="SupportMinionDamage" skillId="SupportMinionDamage" nameSpec="Minion Damage" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemControlledDestruction" variantId="SupportControlledDestruction" skillId="SupportControlledDestruction" nameSpec="Controlled Destruction" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemPierce" variantId="SupportPierce" skillId="SupportPierce" nameSpec="Pierce" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemReturningProjectiles" variantId="SupportReturningProjectiles" skillId="SupportReturningProjectiles" nameSpec="Returning Projectiles" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemMulticast" variantId="SupportSpellEcho" skillId="SupportSpellEcho" nameSpec="Spell Echo" level="20" quality="20" enabled="true" />
+			</Skill>
+			<Skill enabled="true" mainActiveSkill="1" slot="Gloves">
+				<Gem gemId="Metadata/Items/Gems/SkillGemDiscipline" variantId="Discipline" skillId="Discipline" nameSpec="Discipline" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SkillGemSpellDamageAura" variantId="Zealotry" skillId="Zealotry" nameSpec="Zealotry" level="20" quality="20" enabled="true" />
+			</Skill>
+		</SkillSet>
+	</Skills>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="resistancePenalty" number="0"/>
+		</ConfigSet>
+	</Config>
+</PathOfBuilding>

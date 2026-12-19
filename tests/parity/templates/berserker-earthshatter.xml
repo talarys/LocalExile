@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding>
+	<Build level="100" targetVersion="3_0" bandit="None" pantheonMajorGod="None" pantheonMinorGod="None" characterLevelAutoMode="false" className="Marauder" ascendClassName="Berserker" mainSocketGroup="1" viewMode="TREE"/>
+	<Tree activeSpec="1">
+		<Spec title="Default" treeVersion="3_29" classId="1" ascendClassId="2" nodes="1031,1203,2292,2913,3167,3533,3644,4247,5152,5197,5233,5743,6289,6359,6712,7374,7444,8948,9386,9511,9650,10031,10904,11088,13009,13714,14057,14930,14936,15073,15405,15868,16775,17352,17412,17735,17821,19609,19635,19939,20228,20551,21330,21413,21958,22627,23027,23881,24383,24528,25222,26270,26481,26523,26866,27203,27611,27659,27929,29171,29294,29353,30380,30658,31103,31628,31961,32024,32251,33287,33740,33755,34207,34880,35556,36047,36678,36915,36949,37671,38176,39648,39841,39916,40637,41190,41472,42861,44184,44202,44429,44606,44908,44967,45803,46910,47175,48287,48362,49047,49254,50024,50422,50570,50862,50904,51517,52412,53118,55485,55676,57560,58218,59920,59928,60398,60472,61198,61320,61471,62017,62021,63048,63282,63447,63583,63673,63723,64210,64587,65034,65108,65167" masteryEffects=""/>
+	</Tree>
+	<Items activeItemSet="1">
+		<Item id="1">
+Rarity: RARE
+Parity Cleaver
+Void Axe
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G-G-G
+Implicits: 0
+Adds 100 to 160 Physical Damage
+190% increased Physical Damage
+18% increased Attack Speed
+		</Item>
+		<Item id="2">
+Rarity: RARE
+Parity Visage
+Conquest Helmet
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G-G-G
+Implicits: 0
++125 to maximum Life
++70 to Armour
++45 to Evasion Rating
++55 to Strength
++46% to Fire Resistance
++42% to Cold Resistance
+		</Item>
+		<Item id="3">
+Rarity: RARE
+Parity Plate
+Full Wyvernscale
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G-G-G
+Implicits: 0
++190 to maximum Life
+110% increased Armour and Evasion
++55 to Dexterity
++46% to Lightning Resistance
++31% to Chaos Resistance
++25% to Fire Resistance
+		</Item>
+		<Item id="4">
+Rarity: RARE
+Parity Grasp
+Dragonscale Gauntlets
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
++120 to maximum Life
++40% to Fire Resistance
++40% to Lightning Resistance
+Adds 20 to 40 Physical Damage to Attacks
+12% increased Attack Speed
+		</Item>
+		<Item id="5">
+Rarity: RARE
+Parity Tread
+Dragonscale Boots
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
++110 to maximum Life
+30% increased Movement Speed
++40% to Cold Resistance
++36% to Lightning Resistance
+		</Item>
+		<Item id="6">
+Rarity: RARE
+Parity Girdle
+Heavy Belt
+Item Level: 86
+Quality: 20
+Implicits: 0
++105 to maximum Life
++60 to Strength
++36% to Fire Resistance
++30% to Cold Resistance
+35% increased Physical Damage
+		</Item>
+		<Item id="7">
+Rarity: RARE
+Parity Torc
+Onyx Amulet
+Item Level: 86
+Quality: 20
+Implicits: 1
++20 to all Attributes
++90 to maximum Life
++30% to Cold Resistance
+Adds 16 to 30 Physical Damage to Attacks
+35% increased Global Physical Damage
+		</Item>
+		<Item id="8">
+Rarity: RARE
+Parity Loop
+Steel Ring
+Item Level: 86
+Quality: 20
+Implicits: 0
++95 to maximum Life
++38% to Fire Resistance
++30% to Lightning Resistance
+Adds 8 to 16 Physical Damage to Attacks
++40 to Accuracy Rating
+		</Item>
+		<Item id="9">
+Rarity: RARE
+Parity Band
+Steel Ring
+Item Level: 86
+Quality: 20
+Implicits: 0
++95 to maximum Life
++32% to Cold Resistance
++30% to Lightning Resistance
++40 to Dexterity
+Adds 8 to 16 Physical Damage to Attacks
++40 to Accuracy Rating
+		</Item>
+		<ItemSet id="1">
+			<Slot name="Weapon 1" itemId="1"/>
+			<Slot name="Helmet" itemId="2"/>
+			<Slot name="Body Armour" itemId="3"/>
+			<Slot name="Gloves" itemId="4"/>
+			<Slot name="Boots" itemId="5"/>
+			<Slot name="Belt" itemId="6"/>
+			<Slot name="Amulet" itemId="7"/>
+			<Slot name="Ring 1" itemId="8"/>
+			<Slot name="Ring 2" itemId="9"/>
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1"/>
+	</Skills>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="resistancePenalty" number="0"/>
+		</ConfigSet>
+	</Config>
+</PathOfBuilding>

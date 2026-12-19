@@ -1,0 +1,126 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/spell-crit--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 113,
+    "Dex": 48,
+    "Int": 194
+  },
+  "ascendancy": {
+    "name": "Elementalist",
+    "nodes": [
+      12475,
+      16023,
+      19595,
+      37114,
+      40810,
+      54279,
+      56461,
+      57197,
+      61259
+    ]
+  },
+  "ailments": {
+    "ignite": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "chill": {
+      "chance": 100,
+      "max": 40
+    },
+    "bleed": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "poison": {
+      "totalDps": 0,
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "shock": {
+      "chance": 21.568,
+      "max": 50
+    }
+  },
+  "skillDot": null,
+  "Str": 204,
+  "Dex": 104,
+  "Int": 362,
+  "Life": 7651,
+  "Mana": 1089,
+  "EnergyShield": 3402,
+  "LifeUnreserved": 7651,
+  "ManaUnreserved": 163,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 75,
+  "FireResistTotal": 169,
+  "ColdResistTotal": 161,
+  "LightningResistTotal": 161,
+  "ChaosResistTotal": 119,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 138,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 8,
+  "MovementSpeedMod": 1.32,
+  "EffectiveMovementSpeedMod": 1.32,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 37.2,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "hitSize": 1000,
+    "meleeEvadeChance": 48,
+    "enemyLevel": 1,
+    "spellSuppressionChance": 8,
+    "takenHit": {
+      "Physical": 1000,
+      "Chaos": 250,
+      "Lightning": 250,
+      "Fire": 240,
+      "Cold": 250
+    },
+    "blockChance": 0
+  },
+  "offence": {
+    "totemLimit": null,
+    "minion": null,
+    "kind": "hit",
+    "speed": 8.15,
+    "hitsPerUse": 1,
+    "hitChance": 100,
+    "hitByType": {
+      "Physical": 0,
+      "Chaos": 0,
+      "Lightning": 50477.5,
+      "Fire": 0,
+      "Cold": 0
+    },
+    "hitRangeByType": {
+      "Lightning": [
+        2190,
+        98765
+      ]
+    },
+    "averageDamage": 93807.709056,
+    "enemyLevel": 1,
+    "critChance": 21.568,
+    "averageHit": 93807.709056,
+    "skill": "Lightning Tendrils of Eccentricity",
+    "critMultiplier": 4.98,
+    "totalDPS": 764532.8288064
+  }
+}

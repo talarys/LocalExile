@@ -1,0 +1,71 @@
+{
+  "_about": "Archetype 10, minions: a level 100 Necromancer with Chaos Inoculation and a six-link Raise Spectre (Redemption Sentry) in The Dark Monarch build, ES stacked, with the Catarina bloodline (73% of these characters). The tree is the poe.ninja's passive lists (Covens, level 90+, class and skill filtered: ascendancy, keystone and mastery shares of 50% or more) fitted to 3.29 by treefit.py; the rest of the tree is life/ES fill. Supports and uniques are what poe.ninja shows (Minion Damage, Controlled Destruction, Pierce, Returning Projectiles, Spell Echo; The Dark Monarch 84%, Doryani's Prototype 56%).",
+  "bloodline": "Catarina",
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "raging-spirit",
+      "skills": [
+        {
+          "slot": "Body Armour",
+          "main": true,
+          "gems": [
+            [
+              "Summon Raging Spirit",
+              20,
+              20
+            ],
+            [
+              "Minion Damage",
+              20,
+              20
+            ],
+            [
+              "Minion Life",
+              20,
+              20
+            ],
+            [
+              "Minion Speed",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "zombie",
+      "skills": [
+        {
+          "slot": "Body Armour",
+          "main": true,
+          "gems": [
+            [
+              "Raise Zombie",
+              20,
+              20
+            ],
+            [
+              "Minion Damage",
+              20,
+              20
+            ],
+            [
+              "Minion Life",
+              20,
+              20
+            ],
+            [
+              "Minion Speed",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "_about": "Archetype 14, aura stacker: a level 100 Guardian with Static Strike in a Judgement Staff (poe.ninja: Static Strike Guardians run The Taming 87%, a staff, Herald of Purity 83%, Melee Physical Damage, Ruthless, Elemental Damage with Attacks) and six aura gems on reservation efficiency. Mind over Matter is not taken by these characters (under 8%), so the build is life-based. No second ascendancy (80% have none). The tree is the poe.ninja's passive lists (Covens, level 90+, class and skill filtered: ascendancy, keystone and mastery shares of 50% or more) fitted to 3.29 by treefit.py.",
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "shockwave",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Static Strike",
+              20,
+              20
+            ],
+            [
+              "Melee Physical Damage",
+              20,
+              20
+            ],
+            [
+              "Ruthless",
+              20,
+              20
+            ],
+            [
+              "Elemental Damage with Attacks",
+              20,
+              20
+            ],
+            [
+              "Shockwave Support",
+              20,
+              20
+            ],
+            [
+              "Greater Multistrike",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "void-shockwave",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Static Strike",
+              20,
+              20
+            ],
+            [
+              "Melee Physical Damage",
+              20,
+              20
+            ],
+            [
+              "Ruthless",
+              20,
+              20
+            ],
+            [
+              "Elemental Damage with Attacks",
+              20,
+              20
+            ],
+            [
+              "Void Shockwave",
+              20,
+              20
+            ],
+            [
+              "Greater Multistrike",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

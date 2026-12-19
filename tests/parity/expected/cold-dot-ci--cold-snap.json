@@ -1,0 +1,130 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/cold-dot-ci--cold-snap.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 104,
+    "Dex": 111,
+    "Int": 194
+  },
+  "ascendancy": {
+    "nodes": [
+      17018,
+      18378,
+      27096,
+      31344,
+      32417,
+      37492,
+      43242,
+      47630,
+      48124
+    ],
+    "name": "Occultist"
+  },
+  "ailments": {
+    "ignite": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "poison": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0,
+      "totalDps": 0
+    },
+    "chill": {
+      "max": 30,
+      "chance": 100
+    },
+    "bleed": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "shock": {
+      "max": 50,
+      "chance": 0
+    }
+  },
+  "skillDot": {
+    "seconds": 3.762,
+    "dps": 156777.30872994,
+    "stacks": false
+  },
+  "Str": 124,
+  "Dex": 122,
+  "Int": 806,
+  "Life": 1,
+  "Mana": 1715,
+  "EnergyShield": 15978,
+  "LifeUnreserved": 1,
+  "ManaUnreserved": 257,
+  "FireResist": 75,
+  "ColdResist": 75,
+  "LightningResist": 76,
+  "ChaosResist": 75,
+  "FireResistTotal": 218,
+  "ColdResistTotal": 218,
+  "LightningResistTotal": 218,
+  "ChaosResistTotal": 148,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 36,
+  "BlockChance": 25,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 8,
+  "MovementSpeedMod": 1.34,
+  "EffectiveMovementSpeedMod": 1.34,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 37.5,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "enemyLevel": 1,
+    "spellSuppressionChance": 8,
+    "blockChance": 25,
+    "takenHit": {
+      "Cold": 225,
+      "Physical": 900,
+      "Chaos": 0,
+      "Lightning": 216,
+      "Fire": 225
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 12
+  },
+  "offence": {
+    "enemyLevel": 1,
+    "skill": "Cold Snap",
+    "critChance": 2.4,
+    "hitsPerUse": 1,
+    "hitByType": {
+      "Cold": 51363.648,
+      "Physical": 0,
+      "Chaos": 0,
+      "Lightning": 0,
+      "Fire": 0
+    },
+    "hitRangeByType": {
+      "Cold": [
+        41099.52,
+        61627.776
+      ]
+    },
+    "minion": null,
+    "kind": "hit",
+    "speed": 0.33300033300033,
+    "averageHit": 51980.011776,
+    "averageDamage": 51980.011776,
+    "critMultiplier": 1.5,
+    "totalDPS": 17309.361230769,
+    "totemLimit": null,
+    "hitChance": 100
+  }
+}

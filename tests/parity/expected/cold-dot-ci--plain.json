@@ -1,0 +1,130 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/cold-dot-ci--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 104,
+    "Dex": 111,
+    "Int": 194
+  },
+  "ascendancy": {
+    "name": "Occultist",
+    "nodes": [
+      17018,
+      18378,
+      27096,
+      31344,
+      32417,
+      37492,
+      43242,
+      47630,
+      48124
+    ]
+  },
+  "ailments": {
+    "bleed": {
+      "seconds": 0,
+      "dps": 0,
+      "chance": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "poison": {
+      "seconds": 0,
+      "dps": 0,
+      "totalDps": 0,
+      "chance": 0
+    },
+    "ignite": {
+      "seconds": 0,
+      "dps": 0,
+      "chance": 0
+    },
+    "chill": {
+      "max": 30,
+      "chance": 100
+    },
+    "shock": {
+      "max": 50,
+      "chance": 0
+    }
+  },
+  "skillDot": {
+    "seconds": 2.277,
+    "dps": 182067.56739234,
+    "stacks": false
+  },
+  "Str": 124,
+  "Dex": 122,
+  "Int": 806,
+  "Life": 1,
+  "Mana": 1715,
+  "EnergyShield": 15978,
+  "LifeUnreserved": 1,
+  "ManaUnreserved": 257,
+  "FireResist": 75,
+  "ColdResist": 75,
+  "LightningResist": 76,
+  "ChaosResist": 75,
+  "FireResistTotal": 218,
+  "ColdResistTotal": 218,
+  "LightningResistTotal": 218,
+  "ChaosResistTotal": 148,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 36,
+  "BlockChance": 25,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 8,
+  "MovementSpeedMod": 1.34,
+  "EffectiveMovementSpeedMod": 1.34,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 37.5,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "blockChance": 25,
+    "spellSuppressionChance": 8,
+    "enemyLevel": 1,
+    "takenHit": {
+      "Cold": 225,
+      "Physical": 900,
+      "Chaos": 0,
+      "Lightning": 216,
+      "Fire": 225
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 12
+  },
+  "offence": {
+    "critMultiplier": 1.5,
+    "minion": null,
+    "hitsPerUse": 1,
+    "hitChance": 100,
+    "hitByType": {
+      "Cold": 27472.5,
+      "Physical": 0,
+      "Chaos": 0,
+      "Lightning": 0,
+      "Fire": 0
+    },
+    "hitRangeByType": {
+      "Cold": [
+        21981.96,
+        32963.04
+      ]
+    },
+    "critChance": 2.4,
+    "kind": "hit",
+    "speed": 1.6666666666667,
+    "skill": "Vortex",
+    "averageDamage": 27802.17,
+    "enemyLevel": 1,
+    "totalDPS": 46336.95,
+    "totemLimit": null,
+    "averageHit": 27802.17
+  }
+}

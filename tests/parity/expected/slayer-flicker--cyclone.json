@@ -1,0 +1,130 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/slayer-flicker--cyclone.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 116,
+    "Dex": 116,
+    "Int": 0
+  },
+  "ascendancy": {
+    "name": "Slayer",
+    "nodes": [
+      10143,
+      16306,
+      20954,
+      33795,
+      38180,
+      42293,
+      45696,
+      50845,
+      62817
+    ]
+  },
+  "ailments": {
+    "freeze": {
+      "chance": 19.25
+    },
+    "poison": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0,
+      "totalDps": 0
+    },
+    "bleed": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "ignite": {
+      "seconds": 2.8,
+      "chance": 0,
+      "dps": 0
+    },
+    "chill": {
+      "max": 30,
+      "chance": 100
+    },
+    "shock": {
+      "max": 50,
+      "chance": 14.5
+    }
+  },
+  "skillDot": null,
+  "Str": 534,
+  "Dex": 109,
+  "Int": 170,
+  "Life": 10387,
+  "Mana": 755,
+  "EnergyShield": 0,
+  "LifeUnreserved": 10387,
+  "ManaUnreserved": 755,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 8,
+  "FireResistTotal": 199,
+  "ColdResistTotal": 175,
+  "LightningResistTotal": 187,
+  "ChaosResistTotal": 8,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 5246,
+  "Evasion": 3589,
+  "BlockChance": 20,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 10,
+  "MovementSpeedMod": 1.3,
+  "EffectiveMovementSpeedMod": 1.3,
+  "LifeRegenRecovery": 903.7,
+  "ManaRegenRecovery": 21.1,
+  "EnduranceChargesMax": 4,
+  "FrenzyChargesMax": 4,
+  "PowerChargesMax": 3,
+  "defence": {
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "blockChance": 20,
+    "takenHit": {
+      "Lightning": 189,
+      "Fire": 181.44,
+      "Chaos": 828,
+      "Cold": 189,
+      "Physical": 297
+    },
+    "enemyLevel": 1,
+    "spellSuppressionChance": 10
+  },
+  "offence": {
+    "kind": "hit",
+    "averageHit": 9560.175,
+    "skill": "Cyclone of Tumult",
+    "critChance": 5,
+    "totalDPS": 102864.13440187,
+    "enemyLevel": 1,
+    "minion": null,
+    "totemLimit": null,
+    "averageDamage": 9485.09375,
+    "hitChance": 100,
+    "hitsPerUse": 1,
+    "critMultiplier": 1.5,
+    "hitByType": {
+      "Lightning": 0,
+      "Fire": 0,
+      "Chaos": 0,
+      "Cold": 921,
+      "Physical": 8406
+    },
+    "hitRangeByType": {
+      "Cold": [
+        733,
+        1109
+      ],
+      "Physical": [
+        5116,
+        11696
+      ]
+    },
+    "speed": 10.84482
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "_about": "Archetype 9, cold damage over time with Chaos Inoculation and energy shield: a level 100 Vortex Occultist (all rares, as poe.ninja shows). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; notables and keystones at about 50% or more that exist on the 3.29 tree), fitted to 3.29 by treefit.py; no second ascendancy (97% have none). Variant: Cold Snap.",
+  "base": {
+    "skills": [
+      {
+        "slot": "Weapon 1",
+        "main": true,
+        "gems": [
+          [
+            "Vortex",
+            20,
+            20
+          ],
+          [
+            "Controlled Destruction",
+            20,
+            20
+          ],
+          [
+            "Inspiration",
+            20,
+            20
+          ],
+          [
+            "Swift Affliction",
+            20,
+            20
+          ],
+          [
+            "Elemental Focus",
+            20,
+            20
+          ],
+          [
+            "Hypothermia",
+            20,
+            20
+          ]
+        ]
+      },
+      {
+        "slot": "Helmet",
+        "gems": [
+          [
+            "Discipline",
+            20,
+            20
+          ],
+          [
+            "Wrath",
+            20,
+            20
+          ]
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "cold-snap",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Cold Snap",
+              20,
+              20
+            ],
+            [
+              "Controlled Destruction",
+              20,
+              20
+            ],
+            [
+              "Inspiration",
+              20,
+              20
+            ],
+            [
+              "Swift Affliction",
+              20,
+              20
+            ],
+            [
+              "Elemental Focus",
+              20,
+              20
+            ],
+            [
+              "Hypothermia",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

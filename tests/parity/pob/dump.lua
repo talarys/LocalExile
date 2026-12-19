@@ -92,12 +92,18 @@ pcall(function() mainSkillName = mode.calcsTab.mainEnv.player.mainSkill.activeEf
 -- Hits on one target per use (Double Strike 2; a projectile skill's count when they all can hit, as Path of Building assumes).
 local hitsPerUse = 1
 pcall(function() hitsPerUse = mode.calcsTab.mainEnv.player.mainSkill.skillData.dpsMultiplier or 1 end)
--- An attack keeps its hit per hand (output.MainHand; a dual wielder's off hand is not compared yet), a spell at the top.
-local hand = output.MainHand or output
+-- An attack keeps its hit per hand, a spell at the top. The main hand's, unless only the off hand hits (Shield Crush
+-- attacks with the shield); a dual wielder's off hand is not compared yet.
+local function hitHand(o)
+	if o.MainHand and (o.MainHand.AverageHit or 0) > 0 then return o.MainHand end
+	if o.OffHand and (o.OffHand.AverageHit or 0) > 0 then return o.OffHand end
+	return o.MainHand or o
+end
+local hand = hitHand(output)
 local hitByType, hitRangeByType = {}, {}
 -- The ranges exist only in the Calcs tab's output (CalcOffence writes <Type>Min/Max in CALCS mode).
 local calcsOutput = mode.calcsTab.calcsOutput or {}
-local calcsHand = calcsOutput.MainHand or calcsOutput
+local calcsHand = hitHand(calcsOutput)
 for _, damageType in ipairs(defenceTypes) do
 	hitByType[damageType] = hand[damageType .. "HitAverage"] or 0
 	-- The non-critical hit's range of the type (for finding where a difference starts).

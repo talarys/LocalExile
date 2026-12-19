@@ -1,0 +1,160 @@
+{
+  "_about": "Archetype 3, two-handed physical slam: a level 100 Berserker with Earthshatter, Seismic and Intimidating Cry exerts (Autoexertion), life with armour and evasion, endurance charges . The tree is poe.ninja's allocation shares (Covens, min level 90, Earthshatter, Berserker), fitted to 3.29 by treefit.py: the Berserker notables at 65% and more (Crave the Slaughter, War Bringer, Rite of Ruin, Aspect of Carnage), Resolute Technique (58%) and life nodes; Lead By Example, Mob Mentality, Warning Call are cluster jewel nodes, which are not exported. The weapon is a two-handed axe (94%). No bloodline reaches 50%.",
+  "base": {
+    "skills": [
+      {
+        "slot": "Weapon 1",
+        "main": true,
+        "gems": [
+          [
+            "Earthshatter",
+            20,
+            20
+          ],
+          [
+            "Pulverise",
+            20,
+            20
+          ],
+          [
+            "Fortify",
+            20,
+            20
+          ],
+          [
+            "Brutality",
+            20,
+            20
+          ],
+          [
+            "Melee Physical Damage",
+            20,
+            20
+          ],
+          [
+            "Fist of War",
+            20,
+            20
+          ]
+        ]
+      },
+      {
+        "slot": "Body Armour",
+        "gems": [
+          [
+            "Seismic Cry",
+            20,
+            20
+          ],
+          [
+            "Intimidating Cry",
+            20,
+            20
+          ],
+          [
+            "Autoexertion",
+            20,
+            20
+          ],
+          [
+            "Overexertion",
+            20,
+            20
+          ]
+        ]
+      }
+    ],
+    "state": {
+      "charges": [
+        "endurance"
+      ]
+    }
+  },
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "sunder",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Sunder",
+              20,
+              20
+            ],
+            [
+              "Pulverise",
+              20,
+              20
+            ],
+            [
+              "Fortify",
+              20,
+              20
+            ],
+            [
+              "Brutality",
+              20,
+              20
+            ],
+            [
+              "Melee Physical Damage",
+              20,
+              20
+            ],
+            [
+              "Fist of War",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "boneshatter",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Boneshatter of Complex Trauma",
+              20,
+              20
+            ],
+            [
+              "Pulverise",
+              20,
+              20
+            ],
+            [
+              "Fortify",
+              20,
+              20
+            ],
+            [
+              "Brutality",
+              20,
+              20
+            ],
+            [
+              "Melee Physical Damage",
+              20,
+              20
+            ],
+            [
+              "Fist of War",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding>
+	<Build level="100" targetVersion="3_0" bandit="None" pantheonMajorGod="None" pantheonMinorGod="None" characterLevelAutoMode="false" className="Templar" ascendClassName="Hierophant" mainSocketGroup="1" viewMode="TREE"/>
+	<Tree activeSpec="1">
+		<Spec title="Default" treeVersion="3_29" classId="5" ascendClassId="2" nodes="1006,1031,1105,1203,2292,3644,4247,4367,5197,5233,5743,6289,6712,7153,7388,7444,7614,8948,9386,9402,9650,10031,10490,10904,11431,13009,13191,13714,14057,14151,14870,14930,14936,15073,16775,17352,17412,17527,17735,17821,19609,19635,19939,20228,21330,21958,22480,22637,23027,24157,25222,25651,26270,26481,26714,27203,27564,27611,27659,27929,29171,29353,30380,30658,30940,31103,32024,32431,32455,33287,33479,33755,34098,34207,34434,34880,36121,36678,36915,36949,38176,38377,39648,39841,40366,40510,40637,41190,41472,41522,41970,42760,44184,44191,44202,44429,44797,45803,46340,46910,47251,48287,48362,49047,49254,50288,51517,52412,53118,53757,55485,55647,55676,56716,57362,58218,58763,59928,60398,60472,61471,61525,62017,62021,63282,63447,63723,63965,63976,64210,64587,65034,65167" masteryEffects="{41522,17852},{22480,4500},{38377,32279}"/>
+	</Tree>
+	<Items activeItemSet="1">
+		<Item id="1">
+Rarity: RARE
+Parity Wand
+Prophecy Wand
+Item Level: 86
+Quality: 20
+Sockets: B-B-B
+Implicits: 1
++1 to Level of all Lightning Spell Gems
+Adds 3 to 80 Lightning Damage to Spells
+100% increased Spell Damage
+38% increased Critical Strike Chance for Spells
++46% to Cold Resistance
++60 to maximum Mana
+12% increased Cast Speed
+		</Item>
+		<Item id="2">
+Rarity: RARE
+Parity Ward
+Titanium Spirit Shield
+Item Level: 86
+Quality: 20
+Sockets: B-B
+Implicits: 0
++38 to maximum Energy Shield
+80% increased Energy Shield
++46% to Fire Resistance
++55 to Intelligence
++60 to maximum Mana
+60% increased Spell Damage
+		</Item>
+		<Item id="3">
+Rarity: RARE
+Parity Crown
+Hubris Circlet
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B
+Implicits: 0
++110 to maximum Energy Shield
++110 to maximum Life
++55 to Intelligence
++46% to Lightning Resistance
++48 to maximum Mana
+38% increased Critical Strike Chance for Spells
+		</Item>
+		<Item id="4">
+Rarity: UNIQUE
+Soul Mantle
+Spidersilk Robe
+Implicits: 0
+Socketed Gems are Supported by Level 20 Spell Totem
+25% increased Spell Damage
+120% increased Energy Shield
+30% increased Totem Life
+Inflicts a random Hex on you when your Totems die
+		</Item>
+		<Item id="5">
+Rarity: RARE
+Parity Grip
+Sorcerer Gloves
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B
+Implicits: 0
++80 to maximum Energy Shield
++99 to maximum Life
++46% to Fire Resistance
++46% to Cold Resistance
++60 to maximum Mana
++40 to Intelligence
+		</Item>
+		<Item id="6">
+Rarity: RARE
+Parity Stride
+Sorcerer Boots
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B
+Implicits: 0
++80 to maximum Energy Shield
++99 to maximum Life
+30% increased Movement Speed
++46% to Lightning Resistance
++46% to Fire Resistance
++40 to Intelligence
+		</Item>
+		<Item id="7">
+Rarity: RARE
+Parity Cord
+Crystal Belt
+Item Level: 86
+Quality: 20
+Implicits: 1
++110 to maximum Energy Shield
++90 to maximum Life
++46% to Fire Resistance
++46% to Cold Resistance
++40 to Strength
++60 to maximum Mana
+		</Item>
+		<Item id="8">
+Rarity: UNIQUE
+Ashes of the Stars
+Onyx Amulet
+Requires Level 60
+Implicits: 1
++16 to all Attributes
+10% increased Experience Gain of Gems
++1 to Level of all Skill Gems
++30% to Quality of all Skill Gems
+		</Item>
+		<Item id="9">
+Rarity: RARE
+Parity Loop
+Opal Ring
+Item Level: 86
+Quality: 20
+Implicits: 1
++60 to maximum Energy Shield
++95 to maximum Life
++46% to Lightning Resistance
++46% to Cold Resistance
++40 to Intelligence
+40% increased Critical Strike Chance for Spells
+		</Item>
+		<Item id="10">
+Rarity: RARE
+Parity Band
+Opal Ring
+Item Level: 86
+Quality: 20
+Implicits: 1
++60 to maximum Energy Shield
++95 to maximum Life
++46% to Lightning Resistance
++46% to Fire Resistance
++40 to Intelligence
+60% increased Spell Damage
+		</Item>
+		<ItemSet id="1">
+			<Slot name="Weapon 1" itemId="1"/>
+			<Slot name="Weapon 2" itemId="2"/>
+			<Slot name="Helmet" itemId="3"/>
+			<Slot name="Body Armour" itemId="4"/>
+			<Slot name="Gloves" itemId="5"/>
+			<Slot name="Boots" itemId="6"/>
+			<Slot name="Belt" itemId="7"/>
+			<Slot name="Amulet" itemId="8"/>
+			<Slot name="Ring 1" itemId="9"/>
+			<Slot name="Ring 2" itemId="10"/>
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1">
+			<Skill enabled="true" mainActiveSkill="1" slot="Weapon 1">
+				<Gem gemId="Metadata/Items/Gems/SkillGemStormBurst" variantId="StormBurstAltX" skillId="StormBurstAltX" nameSpec="Storm Burst of Repulsion" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemSpellTotem" variantId="SupportSpellTotem" skillId="SupportSpellTotem" nameSpec="Spell Totem" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemIncreasedDuration" variantId="SupportMoreDuration" skillId="SupportMoreDuration" nameSpec="More Duration" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemIncreasedCriticalDamage" variantId="SupportIncreasedCriticalDamage" skillId="SupportIncreasedCriticalDamage" nameSpec="Increased Critical Damage" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemIncreasedCriticalStrikes" variantId="SupportIncreasedCriticalStrikes" skillId="SupportIncreasedCriticalStrikes" nameSpec="Increased Critical Strikes" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SupportGemLightningPenetration" variantId="SupportLightningPenetration" skillId="SupportLightningPenetration" nameSpec="Lightning Penetration" level="20" quality="20" enabled="true" />
+			</Skill>
+			<Skill enabled="true" mainActiveSkill="1" slot="Helmet">
+				<Gem gemId="Metadata/Items/Gems/SkillGemWrath" variantId="Wrath" skillId="Wrath" nameSpec="Wrath" level="20" quality="20" enabled="true" />
+				<Gem gemId="Metadata/Items/Gems/SkillGemArcaneCloak" variantId="ArcaneCloak" skillId="ArcaneCloak" nameSpec="Arcane Cloak" level="20" quality="20" enabled="true" />
+			</Skill>
+		</SkillSet>
+	</Skills>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="resistancePenalty" number="0"/>
+		</ConfigSet>
+	</Config>
+</PathOfBuilding>

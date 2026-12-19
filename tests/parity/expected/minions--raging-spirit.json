@@ -1,0 +1,118 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/minions--raging-spirit.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 109,
+    "Dex": 0,
+    "Int": 245
+  },
+  "ascendancy": {
+    "name": "Occultist",
+    "nodes": [
+      18378
+    ]
+  },
+  "ailments": {
+    "poison": {
+      "chance": 0,
+      "totalDps": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "bleed": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "shock": {
+      "chance": 0,
+      "max": 50
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "ignite": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    }
+  },
+  "skillDot": null,
+  "Str": 244,
+  "Dex": 154,
+  "Int": 742,
+  "Life": 1,
+  "Mana": 1655,
+  "EnergyShield": 4309,
+  "LifeUnreserved": 1,
+  "ManaUnreserved": 399,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 8,
+  "FireResistTotal": 295,
+  "ColdResistTotal": 189,
+  "LightningResistTotal": 209,
+  "ChaosResistTotal": 8,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 2083,
+  "Evasion": 20,
+  "BlockChance": 45,
+  "SpellBlockChance": 9,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.27,
+  "EffectiveMovementSpeedMod": 1.27,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 43.4,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "meleeEvadeChance": 0,
+    "enemyLevel": 1,
+    "spellSuppressionChance": 0,
+    "hitSize": 1000,
+    "blockChance": 45,
+    "takenHit": {
+      "Physical": 610,
+      "Fire": 240,
+      "Cold": 250,
+      "Chaos": 0,
+      "Lightning": 710
+    }
+  },
+  "offence": {
+    "kind": "minion",
+    "averageHit": 0,
+    "averageDamage": 0,
+    "critMultiplier": 1.5,
+    "totalDPS": 0,
+    "totemLimit": null,
+    "skill": "Summon Raging Spirit",
+    "hitsPerUse": 1,
+    "speed": 2.9,
+    "enemyLevel": 1,
+    "minion": {
+      "hitChance": 100,
+      "speed": 3.7894736842105,
+      "averageHit": 1630.09,
+      "critChance": 5
+    },
+    "hitChance": 100,
+    "hitByType": {
+      "Physical": 0,
+      "Fire": 0,
+      "Cold": 0,
+      "Chaos": 0,
+      "Lightning": 0
+    },
+    "hitRangeByType": [],
+    "critChance": 0
+  }
+}

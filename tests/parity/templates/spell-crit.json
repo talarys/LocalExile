@@ -1,0 +1,104 @@
+{
+  "_about": "Archetype 6, self-cast crit spell with a life and energy shield hybrid: a level 100 Lightning Tendrils (of Eccentricity) Elementalist with Marylene's Fallacy and a rare staff. Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; notables and keystones at about 50% or more that exist on the 3.29 tree), fitted to 3.29 by treefit.py; no second ascendancy (99% have none). Gems and items are what most of those characters use. Variant: Ethereal Knives of the Massacre.",
+  "base": {
+    "skills": [
+      {
+        "slot": "Weapon 1",
+        "main": true,
+        "gems": [
+          [
+            "Lightning Tendrils of Eccentricity",
+            20,
+            20
+          ],
+          [
+            "Infused Channelling",
+            20,
+            20
+          ],
+          [
+            "Inspiration",
+            20,
+            20
+          ],
+          [
+            "Controlled Destruction",
+            20,
+            20
+          ],
+          [
+            "Arcane Surge",
+            20,
+            20
+          ],
+          [
+            "Focused Channelling",
+            20,
+            20
+          ]
+        ]
+      },
+      {
+        "slot": "Helmet",
+        "gems": [
+          [
+            "Wrath",
+            20,
+            20
+          ],
+          [
+            "Discipline",
+            20,
+            20
+          ]
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "ethereal-knives",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Ethereal Knives of the Massacre",
+              20,
+              20
+            ],
+            [
+              "Infused Channelling",
+              20,
+              20
+            ],
+            [
+              "Inspiration",
+              20,
+              20
+            ],
+            [
+              "Controlled Destruction",
+              20,
+              20
+            ],
+            [
+              "Arcane Surge",
+              20,
+              20
+            ],
+            [
+              "Focused Channelling",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

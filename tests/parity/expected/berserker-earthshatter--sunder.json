@@ -1,0 +1,126 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/berserker-earthshatter--sunder.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 155,
+    "Dex": 133,
+    "Int": 0
+  },
+  "ascendancy": {
+    "nodes": [
+      24528,
+      29294,
+      32251,
+      42861,
+      50024,
+      57560,
+      59920,
+      63583,
+      63673
+    ],
+    "name": "Berserker"
+  },
+  "ailments": {
+    "poison": {
+      "totalDps": 0,
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "shock": {
+      "chance": 0,
+      "max": 50
+    },
+    "ignite": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "bleed": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    }
+  },
+  "skillDot": null,
+  "Str": 457,
+  "Dex": 159,
+  "Int": 224,
+  "Life": 10148,
+  "Mana": 1019,
+  "EnergyShield": 31,
+  "LifeUnreserved": 10148,
+  "ManaUnreserved": 611,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 39,
+  "FireResistTotal": 204,
+  "ColdResistTotal": 185,
+  "LightningResistTotal": 193,
+  "ChaosResistTotal": 39,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 5492,
+  "Evasion": 3156,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.27,
+  "EffectiveMovementSpeedMod": 1.27,
+  "LifeRegenRecovery": 619,
+  "ManaRegenRecovery": 28.5,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "enemyLevel": 1,
+    "spellSuppressionChance": 0,
+    "blockChance": 0,
+    "hitSize": 1000,
+    "takenHit": {
+      "Lightning": 242,
+      "Fire": 232.32,
+      "Physical": 396,
+      "Cold": 242,
+      "Chaos": 671
+    },
+    "meleeEvadeChance": 95
+  },
+  "offence": {
+    "averageDamage": 305791.58077011,
+    "critMultiplier": 0,
+    "totalDPS": 319062.93537553,
+    "hitChance": 100,
+    "totemLimit": null,
+    "minion": null,
+    "speed": 1.0434,
+    "enemyLevel": 1,
+    "hitsPerUse": 1,
+    "hitByType": {
+      "Lightning": 0,
+      "Fire": 0,
+      "Physical": 305791.58077011,
+      "Cold": 0,
+      "Chaos": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        237011.67393212,
+        374571.48760811
+      ]
+    },
+    "critChance": 0,
+    "kind": "hit",
+    "skill": "Sunder",
+    "averageHit": 305791.58077011
+  }
+}

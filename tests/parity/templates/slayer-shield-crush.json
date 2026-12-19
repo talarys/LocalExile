@@ -1,0 +1,102 @@
+{
+  "_about": "Archetype 5, physical impale with a shield: a level 100 Slayer using Shield Crush with Impale, a sword and shield, block and spell block, life with armour and evasion. The tree is poe.ninja's allocation shares (Covens, min level 90, Shield Crush), fitted to 3.29 by treefit.py: Glancing Blows (97%), the Slayer notables (Masterful Form, Impact, Brutal Fervour, Bane of Legends, 62% to 65%) and life nodes. Sword and shield is 90%. No bloodline reaches 50%.",
+  "base": {
+    "items": {
+      "Boots": {
+        "unique": "Ralakesh's Impatience"
+      }
+    },
+    "skills": [
+      {
+        "slot": "Body Armour",
+        "main": true,
+        "gems": [
+          [
+            "Shield Crush",
+            20,
+            20
+          ],
+          [
+            "Impale",
+            20,
+            20
+          ],
+          [
+            "Pulverise",
+            20,
+            20
+          ],
+          [
+            "Brutality",
+            20,
+            20
+          ],
+          [
+            "Greater Multistrike",
+            20,
+            20
+          ],
+          [
+            "Melee Physical Damage",
+            20,
+            20
+          ]
+        ]
+      }
+    ]
+  },
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "lacerate",
+      "skills": [
+        {
+          "slot": "Body Armour",
+          "main": true,
+          "gems": [
+            [
+              "Lacerate",
+              20,
+              20
+            ],
+            [
+              "Impale",
+              20,
+              20
+            ],
+            [
+              "Pulverise",
+              20,
+              20
+            ],
+            [
+              "Brutality",
+              20,
+              20
+            ],
+            [
+              "Greater Multistrike",
+              20,
+              20
+            ],
+            [
+              "Melee Physical Damage",
+              20,
+              20
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "emperors-vigilance",
+      "items": {
+        "Weapon 2": {
+          "unique": "Emperor's Vigilance"
+        }
+      }
+    }
+  ]
+}

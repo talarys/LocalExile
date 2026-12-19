@@ -1,0 +1,130 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/traps--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 159,
+    "Dex": 111,
+    "Int": 122
+  },
+  "ascendancy": {
+    "name": "Chieftain",
+    "nodes": [
+      1731,
+      5643,
+      9971,
+      10238,
+      24704,
+      32249,
+      42659,
+      48480,
+      61355
+    ]
+  },
+  "ailments": {
+    "ignite": {
+      "seconds": 5.25,
+      "chance": 6,
+      "dps": 12034.7238375
+    },
+    "shock": {
+      "chance": 0,
+      "max": 50
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "bleed": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "poison": {
+      "totalDps": 0,
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    }
+  },
+  "skillDot": {
+    "stacks": false,
+    "seconds": 1.32,
+    "dps": 77770.40585808
+  },
+  "Str": 615,
+  "Dex": 114,
+  "Int": 194,
+  "Life": 11432,
+  "Mana": 768,
+  "EnergyShield": 79,
+  "LifeUnreserved": 11432,
+  "ManaUnreserved": 115,
+  "FireResist": 80,
+  "ColdResist": 80,
+  "LightningResist": 80,
+  "ChaosResist": 75,
+  "FireResistTotal": 160,
+  "ColdResistTotal": 318,
+  "LightningResistTotal": 270,
+  "ChaosResistTotal": 156,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 14481,
+  "Evasion": 25,
+  "BlockChance": 46,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.29,
+  "EffectiveMovementSpeedMod": 1.29,
+  "LifeRegenRecovery": 1470.1,
+  "ManaRegenRecovery": 37.5,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
+    "blockChance": 46,
+    "spellSuppressionChance": 0,
+    "enemyLevel": 1,
+    "takenHit": {
+      "Physical": 62,
+      "Fire": 280,
+      "Cold": 200,
+      "Chaos": 250,
+      "Lightning": 200
+    }
+  },
+  "offence": {
+    "hitRangeByType": {
+      "Fire": [
+        14348,
+        21530
+      ]
+    },
+    "kind": "trap",
+    "speed": 1.725,
+    "averageHit": 18477.17,
+    "averageDamage": 18477.17,
+    "critMultiplier": 1.5,
+    "enemyLevel": 1,
+    "totemLimit": null,
+    "skill": "Fire Trap",
+    "totalDPS": 31873.11825,
+    "hitChance": 100,
+    "critChance": 6,
+    "hitsPerUse": 1,
+    "minion": null,
+    "hitByType": {
+      "Physical": 0,
+      "Fire": 17939,
+      "Cold": 0,
+      "Chaos": 0,
+      "Lightning": 0
+    }
+  }
+}

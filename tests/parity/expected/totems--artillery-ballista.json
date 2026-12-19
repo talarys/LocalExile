@@ -1,0 +1,130 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/totems--artillery-ballista.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 70,
+    "Dex": 212,
+    "Int": 155
+  },
+  "ascendancy": {
+    "name": "Hierophant",
+    "nodes": [
+      1105,
+      14870,
+      22637,
+      25651,
+      26714,
+      30940,
+      34434,
+      40510,
+      44797
+    ]
+  },
+  "ailments": {
+    "shock": {
+      "chance": 57.15,
+      "max": 50
+    },
+    "poison": {
+      "seconds": 0,
+      "totalDps": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "bleed": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "ignite": {
+      "seconds": 4,
+      "chance": 57.15,
+      "dps": 317.89431634536
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    }
+  },
+  "skillDot": null,
+  "Str": 209,
+  "Dex": 170,
+  "Int": 514,
+  "Life": 7073,
+  "Mana": 1541,
+  "EnergyShield": 1847,
+  "LifeUnreserved": 7073,
+  "ManaUnreserved": 770,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 8,
+  "FireResistTotal": 203,
+  "ColdResistTotal": 149,
+  "LightningResistTotal": 195,
+  "ChaosResistTotal": 8,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 20,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.27,
+  "EffectiveMovementSpeedMod": 1.27,
+  "LifeRegenRecovery": 834.6,
+  "ManaRegenRecovery": 269.7,
+  "EnduranceChargesMax": 4,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 4,
+  "defence": {
+    "takenHit": {
+      "Physical": 840,
+      "Chaos": 920,
+      "Lightning": 210,
+      "Fire": 201.6,
+      "Cold": 210
+    },
+    "spellSuppressionChance": 0,
+    "blockChance": 0,
+    "meleeEvadeChance": 0,
+    "enemyLevel": 1,
+    "hitSize": 1000
+  },
+  "offence": {
+    "skill": "Artillery Ballista",
+    "minion": null,
+    "critChance": 57.15,
+    "speed": 1.01035,
+    "hitByType": {
+      "Physical": 0,
+      "Chaos": 0,
+      "Lightning": 3616.2,
+      "Fire": 196.5,
+      "Cold": 0
+    },
+    "hitRangeByType": {
+      "Fire": [
+        98,
+        295
+      ],
+      "Lightning": [
+        728,
+        6504.4
+      ]
+    },
+    "totemLimit": 9,
+    "kind": "totem",
+    "hitsPerUse": 1,
+    "averageHit": 9783.045057,
+    "averageDamage": 9783.045057,
+    "critMultiplier": 3.74,
+    "totalDPS": 9884.2995733399,
+    "enemyLevel": 1,
+    "hitChance": 100
+  }
+}

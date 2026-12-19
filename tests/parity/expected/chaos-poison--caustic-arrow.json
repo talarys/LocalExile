@@ -1,0 +1,134 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/chaos-poison--caustic-arrow.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 0,
+    "Dex": 212,
+    "Int": 154
+  },
+  "ascendancy": {
+    "nodes": [
+      1697,
+      14156,
+      20480,
+      32662,
+      36242,
+      40813,
+      51101,
+      63293,
+      64111
+    ],
+    "name": "Pathfinder"
+  },
+  "ailments": {
+    "shock": {
+      "chance": 0,
+      "max": 50
+    },
+    "bleed": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
+    },
+    "poison": {
+      "totalDps": 9832.7033836135,
+      "seconds": 2.944,
+      "chance": 65,
+      "dps": 1816.31805
+    },
+    "ignite": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    }
+  },
+  "skillDot": {
+    "stacks": false,
+    "seconds": 2.013,
+    "dps": 10893.8440558
+  },
+  "Str": 334,
+  "Dex": 356,
+  "Int": 158,
+  "Life": 10388,
+  "Mana": 749,
+  "EnergyShield": 341,
+  "LifeUnreserved": 10388,
+  "ManaUnreserved": 749,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 75,
+  "FireResistTotal": 254,
+  "ColdResistTotal": 246,
+  "LightningResistTotal": 198,
+  "ChaosResistTotal": 256,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 7486,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 8,
+  "MovementSpeedMod": 1.45,
+  "EffectiveMovementSpeedMod": 1.45,
+  "LifeRegenRecovery": 612.9,
+  "ManaRegenRecovery": 21,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "enemyLevel": 1,
+    "blockChance": 0,
+    "spellSuppressionChance": 8,
+    "takenHit": {
+      "Cold": 250,
+      "Chaos": 250,
+      "Physical": 1000,
+      "Lightning": 250,
+      "Fire": 240
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 95
+  },
+  "offence": {
+    "averageHit": 1240.9816,
+    "averageDamage": 1240.9816,
+    "critMultiplier": 1.5,
+    "hitChance": 100,
+    "totemLimit": null,
+    "skill": "Caustic Arrow",
+    "minion": null,
+    "totalDPS": 2507.65151912,
+    "hitsPerUse": 1,
+    "enemyLevel": 1,
+    "hitByType": {
+      "Cold": 0,
+      "Chaos": 1091,
+      "Physical": 103.4,
+      "Lightning": 0,
+      "Fire": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        51.2,
+        155.6
+      ],
+      "Chaos": [
+        641,
+        1541
+      ]
+    },
+    "speed": 2.0207,
+    "kind": "hit",
+    "critChance": 7.8
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/aura-stacker--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 191,
+    "Dex": 119,
+    "Int": 155
+  },
+  "ascendancy": {
+    "name": "Guardian",
+    "nodes": [
+      409,
+      3458,
+      4494,
+      5929,
+      16745,
+      19641,
+      32992,
+      39728,
+      40010
+    ]
+  },
+  "ailments": {
+    "bleed": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0
+    },
+    "ignite": {
+      "chance": 40,
+      "dps": 12121.717532245,
+      "seconds": 4
+    },
+    "poison": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0,
+      "totalDps": 0
+    },
+    "freeze": {
+      "chance": 63.523
+    },
+    "chill": {
+      "chance": 100,
+      "max": 30
+    },
+    "shock": {
+      "chance": 63.523,
+      "max": 50
+    }
+  },
+  "skillDot": null,
+  "Str": 393,
+  "Dex": 244,
+  "Int": 323,
+  "Life": 7270,
+  "Mana": 1797,
+  "EnergyShield": 338,
+  "LifeUnreserved": 7270,
+  "ManaUnreserved": 712,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 8,
+  "FireResistTotal": 314,
+  "ColdResistTotal": 235,
+  "LightningResistTotal": 235,
+  "ChaosResistTotal": 8,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 4776,
+  "Evasion": 27,
+  "BlockChance": 25,
+  "SpellBlockChance": 5,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.35,
+  "EffectiveMovementSpeedMod": 1.35,
+  "LifeRegenRecovery": 130.9,
+  "ManaRegenRecovery": 50.3,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "spellSuppressionChance": 0,
+    "hitSize": 1000,
+    "meleeEvadeChance": 6,
+    "blockChance": 25,
+    "takenHit": {
+      "Physical": 510,
+      "Lightning": 250,
+      "Fire": 240,
+      "Chaos": 920,
+      "Cold": 250
+    },
+    "enemyLevel": 1
+  },
+  "offence": {
+    "averageHit": 77683.192639605,
+    "skill": "Static Strike",
+    "critChance": 59.47,
+    "totalDPS": 220744.5602047,
+    "totemLimit": null,
+    "minion": null,
+    "speed": 2.8416,
+    "hitsPerUse": 1,
+    "hitChance": 100,
+    "critMultiplier": 3.37,
+    "enemyLevel": 1,
+    "hitRangeByType": {
+      "Lightning": [
+        6316.3695,
+        33064.9305
+      ],
+      "Fire": [
+        5736.29,
+        8163.54
+      ],
+      "Physical": [
+        1484.945,
+        2751.105
+      ],
+      "Cold": [
+        2441.88,
+        4523.33
+      ]
+    },
+    "averageDamage": 77683.192639605,
+    "kind": "hit",
+    "hitByType": {
+      "Physical": 2118.025,
+      "Lightning": 19690.65,
+      "Fire": 6949.915,
+      "Chaos": 0,
+      "Cold": 3482.605
+    }
+  }
+}

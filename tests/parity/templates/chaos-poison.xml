@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding>
+	<Build level="100" targetVersion="3_0" bandit="None" pantheonMajorGod="None" pantheonMinorGod="None" characterLevelAutoMode="false" className="Ranger" ascendClassName="Pathfinder" mainSocketGroup="1" viewMode="TREE"/>
+	<Tree activeSpec="1">
+		<Spec title="Default" treeVersion="3_29" classId="2" ascendClassId="3" nodes="529,1203,1325,1697,2094,2913,3167,3469,3533,3644,5197,5233,5237,5616,5743,6289,6359,6363,6712,7374,8544,9206,9386,10031,10904,11088,11364,12801,13009,14057,14156,14930,15073,15405,16236,16544,17352,17735,17821,19069,19228,19858,20228,20480,21330,21413,23027,23471,24083,24914,25067,25766,26270,26481,26528,26866,27283,29353,29933,29937,30380,31315,31471,31508,32117,32662,32802,33287,33740,34400,34678,34880,35556,36221,36242,36801,36915,36949,37504,38662,39648,39718,39821,39916,40813,41190,41472,41866,43684,44202,44429,44908,44967,45035,45593,46910,48099,48287,49254,50338,50422,50459,50570,50862,51101,53114,53118,55485,55676,58218,58271,59370,59766,59928,60398,60472,60942,61262,61471,62017,62021,63282,63293,63723,63795,63843,64111,64210,64587,64709,65034,65108,65210" masteryEffects=""/>
+	</Tree>
+	<Items activeItemSet="1">
+		<Item id="1">
+Rarity: RARE
+Parity Visage
+Hubris Circlet
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
++95 to maximum Life
++104 to maximum Energy Shield
++48% to Cold Resistance
++48% to Lightning Resistance
++35% to Chaos Resistance
++60 to Intelligence
+25% increased Damage over Time
+		</Item>
+		<Item id="2">
+Rarity: RARE
+Parity Garb
+Assassin's Garb
+Item Level: 86
+Quality: 20
+Sockets: B-B-B-B-B-B
+Implicits: 0
++189 to maximum Life
+110% increased Evasion Rating
++48% to Fire Resistance
++48% to Cold Resistance
++48% to Lightning Resistance
++35% to Chaos Resistance
+		</Item>
+		<Item id="3">
+Rarity: RARE
+Parity Grip
+Slink Gloves
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
++129 to maximum Life
+Adds 14 to 32 Chaos Damage to Attacks
++55 to Dexterity
++48% to Fire Resistance
++48% to Cold Resistance
++37% to Chaos Resistance
+		</Item>
+		<Item id="4">
+Rarity: RARE
+Parity Stride
+Slink Boots
+Item Level: 86
+Quality: 20
+Sockets: G-G-G-G
+Implicits: 0
+35% increased Movement Speed
++129 to maximum Life
++48% to Fire Resistance
++48% to Lightning Resistance
++37% to Chaos Resistance
+		</Item>
+		<Item id="5">
+Rarity: RARE
+Parity Cord
+Leather Belt
+Item Level: 86
+Implicits: 0
++144 to maximum Life
++60 to Strength
++48% to Fire Resistance
++48% to Cold Resistance
+40% increased Chaos Damage
++37% to Chaos Resistance
+		</Item>
+		<Item id="6">
+Rarity: UNIQUE
+Fury Valve
+Turquoise Amulet
+Requires Level 40
+Implicits: 1
++24 to Dexterity and Intelligence
+25% increased Evasion Rating
++20% to all Elemental Resistances
+Skills fire 2 additional Projectiles
+30% increased Projectile Speed
+Modifiers to number of Projectiles instead apply
+to the number of targets Projectiles Split towards
+		</Item>
+		<Item id="7">
+Rarity: UNIQUE
+Betrayal's Sting
+Steel Ring
+Implicits: 1
+Adds 4 to 14 Physical Damage to Attacks
++35 to Dexterity
+-20% to all Elemental Resistances
++30% to Chaos Resistance
+5% increased Movement Speed
+40% chance to inflict an additional Poison on the same Target when you inflict Poison
+		</Item>
+		<Item id="8">
+Rarity: RARE
+Parity Band
+Prismatic Ring
+Item Level: 86
+Implicits: 0
++114 to maximum Life
++48% to Fire Resistance
++48% to Cold Resistance
++48% to Lightning Resistance
++37% to Chaos Resistance
+30% increased Damage over Time
+		</Item>
+		<ItemSet id="1">
+			<Slot name="Helmet" itemId="1"/>
+			<Slot name="Body Armour" itemId="2"/>
+			<Slot name="Gloves" itemId="3"/>
+			<Slot name="Boots" itemId="4"/>
+			<Slot name="Belt" itemId="5"/>
+			<Slot name="Amulet" itemId="6"/>
+			<Slot name="Ring 1" itemId="7"/>
+			<Slot name="Ring 2" itemId="8"/>
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1"/>
+	</Skills>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="resistancePenalty" number="0"/>
+		</ConfigSet>
+	</Config>
+</PathOfBuilding>

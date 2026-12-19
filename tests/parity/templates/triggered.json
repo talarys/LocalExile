@@ -1,0 +1,90 @@
+{
+  "_about": "Archetype 13, triggered spells: a level 100 Assassin with Chaos Inoculation; Cyclone in a dagger pair is linked to Cast On Critical Strike (86% of Cyclone Assassins) and the triggered spell Forbidden Rite of Soul Sacrifice (47%). The main skill group is that one group; mainActiveSkill selects the spell, and Path of Building treats it as triggered by the Cast On Critical Strike support in the same group, the attack being Cyclone. No second ascendancy (89% have none). The tree is the poe.ninja's passive lists (Covens, level 90+, class and skill filtered: ascendancy, keystone and mastery shares of 50% or more) fitted to 3.29 by treefit.py.",
+  "variants": [
+    {
+      "name": "plain"
+    },
+    {
+      "name": "arc",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Cyclone",
+              20,
+              20
+            ],
+            [
+              "Arc",
+              20,
+              20
+            ],
+            [
+              "Cast On Critical Strike",
+              20,
+              20
+            ],
+            [
+              "Increased Critical Damage",
+              20,
+              20
+            ],
+            [
+              "Lightning Penetration",
+              20,
+              20
+            ],
+            [
+              "Empower",
+              4,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ice-nova",
+      "skills": [
+        {
+          "slot": "Weapon 1",
+          "main": true,
+          "gems": [
+            [
+              "Cyclone",
+              20,
+              20
+            ],
+            [
+              "Ice Nova",
+              20,
+              20
+            ],
+            [
+              "Cast On Critical Strike",
+              20,
+              20
+            ],
+            [
+              "Increased Critical Damage",
+              20,
+              20
+            ],
+            [
+              "Cold Penetration",
+              20,
+              20
+            ],
+            [
+              "Empower",
+              4,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/totems--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 111,
+    "Dex": 0,
+    "Int": 245
+  },
+  "ascendancy": {
+    "nodes": [
+      1105,
+      14870,
+      22637,
+      25651,
+      26714,
+      30940,
+      34434,
+      40510,
+      44797
+    ],
+    "name": "Hierophant"
+  },
+  "ailments": {
+    "poison": {
+      "totalDps": 0,
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "ignite": {
+      "chance": 0,
+      "seconds": 4,
+      "dps": 0
+    },
+    "shock": {
+      "max": 50,
+      "chance": 47.44
+    },
+    "bleed": {
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "chill": {
+      "max": 30,
+      "chance": 0
+    },
+    "freeze": {
+      "chance": 0
+    }
+  },
+  "skillDot": null,
+  "Str": 209,
+  "Dex": 50,
+  "Int": 569,
+  "Life": 6602,
+  "Mana": 1748,
+  "EnergyShield": 2337,
+  "LifeUnreserved": 6602,
+  "ManaUnreserved": 874,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 8,
+  "FireResistTotal": 249,
+  "ColdResistTotal": 195,
+  "LightningResistTotal": 195,
+  "ChaosResistTotal": 8,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 17,
+  "BlockChance": 45,
+  "SpellBlockChance": 9,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.24,
+  "EffectiveMovementSpeedMod": 1.24,
+  "LifeRegenRecovery": 382.9,
+  "ManaRegenRecovery": 159.1,
+  "EnduranceChargesMax": 4,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 4,
+  "defence": {
+    "spellSuppressionChance": 0,
+    "takenHit": {
+      "Cold": 210,
+      "Chaos": 920,
+      "Physical": 840,
+      "Lightning": 210,
+      "Fire": 201.6
+    },
+    "blockChance": 45,
+    "hitSize": 1000,
+    "enemyLevel": 1,
+    "meleeEvadeChance": 0
+  },
+  "offence": {
+    "hitsPerUse": 1,
+    "speed": 4.6666666666667,
+    "hitByType": {
+      "Cold": 0,
+      "Chaos": 0,
+      "Physical": 695.75,
+      "Lightning": 2173.5,
+      "Fire": 0
+    },
+    "hitRangeByType": {
+      "Lightning": [
+        1687,
+        2660
+      ],
+      "Physical": [
+        557,
+        834.5
+      ]
+    },
+    "minion": null,
+    "kind": "totem",
+    "totalDPS": 25967.064461333,
+    "averageHit": 5564.370956,
+    "averageDamage": 5564.370956,
+    "critChance": 47.44,
+    "hitChance": 100,
+    "totemLimit": 3,
+    "skill": "Storm Burst of Repulsion",
+    "enemyLevel": 1,
+    "critMultiplier": 2.98
+  }
+}

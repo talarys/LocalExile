@@ -1,0 +1,118 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/minions--plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 109,
+    "Dex": 111,
+    "Int": 245
+  },
+  "ascendancy": {
+    "nodes": [
+      18378
+    ],
+    "name": "Occultist"
+  },
+  "ailments": {
+    "shock": {
+      "max": 50,
+      "chance": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "ignite": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "bleed": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "poison": {
+      "seconds": 0,
+      "chance": 0,
+      "totalDps": 0,
+      "dps": 0
+    },
+    "chill": {
+      "max": 30,
+      "chance": 0
+    }
+  },
+  "skillDot": null,
+  "Str": 244,
+  "Dex": 154,
+  "Int": 742,
+  "Life": 1,
+  "Mana": 1655,
+  "EnergyShield": 4677,
+  "LifeUnreserved": 1,
+  "ManaUnreserved": 399,
+  "FireResist": 76,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 8,
+  "FireResistTotal": 295,
+  "ColdResistTotal": 189,
+  "LightningResistTotal": 209,
+  "ChaosResistTotal": 8,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 2381,
+  "Evasion": 23,
+  "BlockChance": 45,
+  "SpellBlockChance": 9,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.27,
+  "EffectiveMovementSpeedMod": 1.27,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 43.4,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "spellSuppressionChance": 0,
+    "meleeEvadeChance": 3,
+    "takenHit": {
+      "Lightning": 680,
+      "Fire": 240,
+      "Cold": 250,
+      "Physical": 660,
+      "Chaos": 0
+    },
+    "hitSize": 1000,
+    "enemyLevel": 1,
+    "blockChance": 45
+  },
+  "offence": {
+    "kind": "minion",
+    "averageHit": 0,
+    "skill": "Raise Spectre",
+    "critMultiplier": 1.5,
+    "totalDPS": 0,
+    "totemLimit": null,
+    "minion": {
+      "hitChance": 100,
+      "critChance": 1,
+      "averageHit": 4345.74825,
+      "speed": 0.8
+    },
+    "speed": 1.9058823529412,
+    "hitChance": 100,
+    "hitsPerUse": 1,
+    "averageDamage": 0,
+    "enemyLevel": 1,
+    "critChance": 0,
+    "hitRangeByType": [],
+    "hitByType": {
+      "Lightning": 0,
+      "Fire": 0,
+      "Cold": 0,
+      "Physical": 0,
+      "Chaos": 0
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/traps--ice-trap.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 159,
+    "Dex": 111,
+    "Int": 122
+  },
+  "ascendancy": {
+    "name": "Chieftain",
+    "nodes": [
+      1731,
+      5643,
+      9971,
+      10238,
+      24704,
+      32249,
+      42659,
+      48480,
+      61355
+    ]
+  },
+  "ailments": {
+    "ignite": {
+      "seconds": 5.25,
+      "dps": 0,
+      "chance": 0
+    },
+    "bleed": {
+      "seconds": 0,
+      "dps": 0,
+      "chance": 0
+    },
+    "chill": {
+      "max": 30,
+      "chance": 100
+    },
+    "freeze": {
+      "chance": 5
+    },
+    "poison": {
+      "totalDps": 0,
+      "seconds": 0,
+      "dps": 0,
+      "chance": 0
+    },
+    "shock": {
+      "max": 50,
+      "chance": 0
+    }
+  },
+  "skillDot": null,
+  "Str": 615,
+  "Dex": 114,
+  "Int": 194,
+  "Life": 11432,
+  "Mana": 768,
+  "EnergyShield": 79,
+  "LifeUnreserved": 11432,
+  "ManaUnreserved": 115,
+  "FireResist": 80,
+  "ColdResist": 80,
+  "LightningResist": 80,
+  "ChaosResist": 75,
+  "FireResistTotal": 160,
+  "ColdResistTotal": 318,
+  "LightningResistTotal": 270,
+  "ChaosResistTotal": 156,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 14481,
+  "Evasion": 25,
+  "BlockChance": 46,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1.29,
+  "EffectiveMovementSpeedMod": 1.29,
+  "LifeRegenRecovery": 1470.1,
+  "ManaRegenRecovery": 37.5,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "blockChance": 46,
+    "takenHit": {
+      "Chaos": 250,
+      "Lightning": 200,
+      "Fire": 280,
+      "Physical": 62,
+      "Cold": 200
+    },
+    "spellSuppressionChance": 0,
+    "enemyLevel": 1,
+    "meleeEvadeChance": 0,
+    "hitSize": 1000
+  },
+  "offence": {
+    "averageDamage": 22754.08775,
+    "critMultiplier": 1.5,
+    "skill": "Ice Trap",
+    "totemLimit": null,
+    "enemyLevel": 1,
+    "critChance": 5,
+    "speed": 1.725,
+    "hitsPerUse": 1,
+    "totalDPS": 39250.80136875,
+    "hitByType": {
+      "Chaos": 0,
+      "Lightning": 0,
+      "Fire": 0,
+      "Physical": 0,
+      "Cold": 22199.11
+    },
+    "hitRangeByType": {
+      "Cold": [
+        17761.7,
+        26636.52
+      ]
+    },
+    "minion": null,
+    "kind": "trap",
+    "hitChance": 100,
+    "averageHit": 22754.08775
+  }
+}
