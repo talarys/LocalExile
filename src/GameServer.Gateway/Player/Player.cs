@@ -299,6 +299,7 @@ public sealed record MonsterAttack(ushort SkillId, double Seconds, double Range,
     public bool AlwaysStuns { get; init; }
     public bool CannotBeStunnedDuringAction { get; init; }
     public bool CannotBeKnockedBackDuringAction { get; init; }
+    public bool CannotDieDuringAction { get; init; }
     public bool CannotStun { get; init; }
     public bool CannotBeBlockedDodgedOrSuppressed { get; init; }
     public bool CannotBeEvaded { get; init; }
@@ -1000,6 +1001,7 @@ public sealed class SpawnedMonster(string label, PlayerWalk walk, int aggroRange
     public double SwingOrderedAt;
     public int? StunImmuneSwing;
     public int? KnockbackImmuneSwing;
+    public int? UndyingSwing;
     public DamageType? LastWildStrikeElement;
     public DamageType? LastElementalHitElement;
     // A known ordinary melee clip's contact and recovery, measured before action speed. The generation prevents
@@ -1531,7 +1533,12 @@ public sealed partial class Player(AreaLayout layout, uint ticket, uint seed) : 
     /// <summary>The hand-over for a change of what the player's stats are built from: the game sets it and marks what reads
     /// the input. An input the framework holds marks itself when it changes (its setter).</summary>
     public static Action<Player, StatInput>? StatsChanged;
-    public void MarkStatsDirty(StatInput input) => StatsChanged?.Invoke(this, input);
+    public int PassiveRevision { get; private set; }
+    public void MarkStatsDirty(StatInput input)
+    {
+        if (input == StatInput.Passives) PassiveRevision++;
+        StatsChanged?.Invoke(this, input);
+    }
 
     public readonly CharacterBuildImports.Session BuildImport = new();
     public bool BuildFinalized;
@@ -2051,6 +2058,13 @@ public sealed partial class Player(AreaLayout layout, uint ticket, uint seed) : 
     /// <summary>The stance the next Flesh and Stone activation starts in ("Blood" or "Sand"): the skill alternates on each
     /// use, and the stance flips when the aura starts (Game.ToggleAura), not when it ends.</summary>
     public string Stance = "Blood";
+    // A new stance owner can select the same stance as its predecessor.
+    public int StanceRevision { get; private set; }
+    public void SelectStance(string stance)
+    {
+        Stance = stance;
+        StanceRevision++;
+    }
     // When each skill with a cooldown (GrantedEffects row) may be used again, in Clock seconds. Owned by the area's frame.
     public readonly Dictionary<int, double> SkillReadyAt = [];
     // Ordinary stored uses retain recharge debt and base-time progress through recovery-rate/capacity changes.
