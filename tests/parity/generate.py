@@ -48,9 +48,9 @@ def gem_table(pob_dir):
         fields = dict(re.findall(r'^\t\t(\w+) = "([^"]*)",', body, re.M))
         if "name" not in fields or "grantedEffectId" not in fields:
             continue
-        # The game's gem id where Path of Building files the gem under another key (SkillGemSupportElementalDamageWithAttacks
-        # is the game's SupportGemWeaponElementalDamage): evryBuild's exporter matches gemId against the game's ids, and
-        # Path of Building still finds the gem by its skillId.
+        # gemId is the game's id (gameId), as Path of Building saves it (SkillsTab: gemData.gameId) and finds it again
+        # (gemsByGameId); its data key differs for most gems (SkillGemSupportElementalDamageWithAttacks is the game's
+        # SupportGemWeaponElementalDamage).
         entry = (fields.get("gameId", key), fields.get("variantId", fields["grantedEffectId"]), fields["grantedEffectId"],
                  fields["name"])
         name = fields["name"].lower()
