@@ -12,7 +12,7 @@ using GameServer.Core.World;
 
 public static partial class Game
 {
-    sealed record ParityCombatState(string[]? Charges, bool Flasks, string[]? Buffs);
+    sealed record ParityCombatState(string[]? Charges, bool Flasks, string[]? Buffs, string? Spectre = null);
 
     sealed class ParityHeld(ParityCombatState state)
     {
@@ -23,6 +23,12 @@ public static partial class Game
     }
 
     static readonly Store<Player, ParityHeld> ParityStates = new();
+
+    /// <summary>The monster the build's Raise Spectre raises (its "spectre": the monster's metadata id), or null: hit-dealt
+    /// raises it from that monster's corpse, as the game raises a spectre from the corpse a player stands by.</summary>
+    internal static string? ParitySpectre(Player player) => player.ParityState is { } json
+        ? JsonSerializer.Deserialize<ParityCombatState>(json, new JsonSerializerOptions { PropertyNameCaseInsensitive = true })?.Spectre
+        : null;
     const double ParityBuffSeconds = 3600;
     const double ParityRefreshSeconds = 3;
 

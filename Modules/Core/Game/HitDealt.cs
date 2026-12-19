@@ -86,9 +86,12 @@ public static partial class Game
         // A skill that needs a corpse (Raise Zombie) gets one the way the game makes it: a plain monster beside the player,
         // killed through the game's own kill path, and the use is aimed at that corpse (the dummy is not a corpse).
         uint useTarget = id;
-        if (SummonData.Find(SkillsFor(player).EffectId(skill.Effect)) is { Corpse: true })
+        if (SummonData.Find(SkillsFor(player).EffectId(skill.Effect)) is { Corpse: true } corpseSkill)
         {
-            var body = Monsters.All.FirstOrDefault(v => v.Supported && v.Id.StartsWith("Metadata/Monsters/", StringComparison.Ordinal)
+            // Raise Spectre raises what the build's spectre is: the corpse is of that monster.
+            var spectreBody = corpseSkill.Family == "Spectre" && ParitySpectre(player) is { } spectreId
+                ? Monsters.All.FirstOrDefault(v => v.Id == spectreId) ?? throw new InvalidOperationException($"no monster {spectreId}") : null;
+            var body = spectreBody ?? Monsters.All.FirstOrDefault(v => v.Supported && v.Id.StartsWith("Metadata/Monsters/", StringComparison.Ordinal)
                 && v.LifeData.IsUsableAsCorpse(0) == true && v.Id != OfflineTargetId && !v.Id.Contains("Boss", StringComparison.Ordinal))
                 ?? throw new InvalidOperationException("no monster usable as a corpse");
             uint corpseId = await SpawnMonster(player, body, 1, MonsterRarity.Normal, here.X + 3, here.Y, extraStats: null, alone: true);

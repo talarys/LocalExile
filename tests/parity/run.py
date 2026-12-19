@@ -179,6 +179,10 @@ def has_main_skill(name):
 def state_env(builds):
     """PARITY_STATE_FILE for the Gateway: the builds' combat states by character name (templates' "state")."""
     states = {character_name(b): generate.state_of(b) for b in builds if generate.state_of(b)}
+    for b in builds:  # the build's Spectre (Path of Building's Build > Spectre): what Raise Spectre raises in hit-dealt
+        spectre = ET.parse(build_path(b)).getroot().find("Build/Spectre")
+        if spectre is not None and spectre.get("id"):
+            states[character_name(b)] = {**states.get(character_name(b), {}), "spectre": spectre.get("id")}
     path = HERE / "pob-out" / "states.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(states), encoding="utf-8")
@@ -316,6 +320,18 @@ def export_stage(name, pob_dir, data_dir, db):
             "warnings": warnings}
 
 
+def bloodline_of(name):
+    """(the Bloodline, its tree nodes) of a template build: the template's "bloodline" key and the build file's passive tree
+    (the server keeps the nodes that belong to that Bloodline); ("", "") for a build with none."""
+    if "--" not in name:
+        return "", ""
+    template = json.loads((HERE / "templates" / f"{name.split('--')[0]}.json").read_text(encoding="utf-8"))
+    if not template.get("bloodline"):
+        return "", ""
+    spec = ET.parse(build_path(name)).getroot().find(".//Spec")
+    return template["bloodline"], spec.get("nodes", "") if spec is not None else ""
+
+
 def set_ascendancies(builds):
     """Gives the builds' characters their Path of Building ascendancy and nodes (expected/<name>.json "ascendancy"), which
     the export leaves out, through the Gateway's set-ascendancy --batch (the game's own ascendancy rules), one process.
@@ -326,7 +342,8 @@ def set_ascendancies(builds):
         if not ascendancy.get("name"):
             continue
         nodes = ",".join(str(n) for n in ascendancy.get("nodes", []))
-        items.append(f"{character_name(name)}={ascendancy['name']}" + (f"={nodes}" if nodes else ""))
+        bloodline, bloodline_nodes = bloodline_of(name)
+        items.append(f"{character_name(name)}={ascendancy['name']}={nodes}" + (f"={bloodline}={bloodline_nodes}" if bloodline else ""))
         names[character_name(name)] = name
     if not items:
         return {}
