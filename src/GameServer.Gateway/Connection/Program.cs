@@ -121,6 +121,9 @@ if (args is ["hit-taken", ..]) return HitTakenCommand(args[1..]);
 // `hit-dealt [--area <id>] [--n N] [--seed S] <name> ...`: a character's main skill used on a plain target, its damage per hit
 // (Program.HitDealt.cs); the parity suite's damage-dealt path.
 if (args is ["hit-dealt", ..]) return HitDealtCommand(args[1..]);
+// `set-ascendancy <character> <ascendancy> [<node>,...]`: a saved character's main ascendancy, checked by the game's rules
+// (Program.SetAscendancy.cs); the parity suite adds the build's ascendancy after its export.
+if (args is ["set-ascendancy", ..]) return SetAscendancyCommand(args[1..]);
 if (args is ["commands"])
 {
     try
