@@ -4943,7 +4943,11 @@ public static partial class Game
             player, targetId, m, damage, lifeLost, shieldLost,
             phys, fire, cold, lightning, chaos,
             critical, directPlayerHit, lifeBefore > 0 && m.Life == 0, reflected, now,
-            ResolveDamageSource(player, source ?? (directPlayerHit || reflected ? null : new DamageSource("minion", DamageSourceScope.Current?.Skill)),
+            // A hit the player didn't deal directly comes from a device or a minion: the ambient scope's kind when it names
+            // one (a trap, mine or totem detonating or firing), else a minion.
+            ResolveDamageSource(player, source ?? (directPlayerHit || reflected ? null
+                    : DamageSourceScope.Current is { Kind: "trap" or "mine" or "totem" or "minion" } device ? device
+                    : new DamageSource("minion", DamageSourceScope.Current?.Skill)),
                 reflected ? "reflect" : null)));
     }
 
