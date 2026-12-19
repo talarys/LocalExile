@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/mastery-reservation.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/mastery-reservation.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 58,
     "Dex": 0,
@@ -38,28 +38,25 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "hitSize": 1000,
-    "meleeEvadeChance": 0,
-    "blockChance": 0,
-    "spellSuppressionChance": 0,
-    "enemyLevel": 1,
     "takenHit": {
       "Lightning": 1000,
       "Fire": 900,
       "Physical": 960,
       "Cold": 1000,
       "Chaos": 1000
-    }
+    },
+    "enemyLevel": 1,
+    "meleeEvadeChance": 0,
+    "blockChance": 0,
+    "spellSuppressionChance": 0,
+    "hitSize": 1000
   },
   "offence": {
-    "averageDamage": 0,
-    "critMultiplier": 1.5,
-    "totalDPS": 0,
-    "critChance": 0,
-    "enemyLevel": 1,
-    "speed": 0,
-    "hitChance": 100,
     "skill": "Determination",
+    "speed": 0,
+    "critChance": 0,
+    "hitsPerUse": 1,
+    "hitChance": 100,
     "hitByType": {
       "Lightning": 0,
       "Fire": 0,
@@ -67,6 +64,11 @@
       "Cold": 0,
       "Chaos": 0
     },
-    "averageHit": 0
+    "enemyLevel": 1,
+    "hitRangeByType": [],
+    "averageHit": 0,
+    "averageDamage": 0,
+    "critMultiplier": 1.5,
+    "totalDPS": 0
   }
 }

@@ -1,0 +1,8 @@
+{
+  "_about": "A small check of the template machinery: attack-plain's Marauder with a Rusted Hatchet, one skill gem swapped per variant.",
+  "variants": [
+    {"name": "heavy-strike", "skills": [{"slot": "Weapon 1", "main": true, "gems": [["Heavy Strike", 1, 0]]}]},
+    {"name": "cleave", "skills": [{"slot": "Weapon 1", "main": true, "gems": [["Cleave", 1, 0]]}]},
+    {"name": "double-strike", "skills": [{"slot": "Weapon 1", "main": true, "gems": [["Double Strike", 1, 0]]}]}
+  ]
+}

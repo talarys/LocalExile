@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/attack-plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/attack-plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 12,
     "Dex": 6,
@@ -38,35 +38,42 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "blockChance": 0,
-    "hitSize": 1000,
-    "spellSuppressionChance": 0,
     "takenHit": {
-      "Cold": 1000,
       "Physical": 1000,
       "Chaos": 1000,
       "Lightning": 1000,
-      "Fire": 1000
+      "Fire": 1000,
+      "Cold": 1000
     },
+    "hitSize": 1000,
     "enemyLevel": 1,
+    "blockChance": 0,
+    "spellSuppressionChance": 0,
     "meleeEvadeChance": 0
   },
   "offence": {
-    "critChance": 5,
-    "averageHit": 26.65,
-    "averageDamage": 26.65,
-    "critMultiplier": 1.5,
-    "totalDPS": 33.97875,
-    "hitChance": 100,
-    "skill": "Heavy Strike",
     "speed": 1.275,
     "enemyLevel": 1,
+    "critChance": 5,
+    "totalDPS": 33.97875,
+    "hitsPerUse": 1,
+    "hitChance": 100,
     "hitByType": {
-      "Cold": 0,
       "Physical": 26,
       "Chaos": 0,
       "Lightning": 0,
-      "Fire": 0
-    }
+      "Fire": 0,
+      "Cold": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        18.2,
+        33.8
+      ]
+    },
+    "skill": "Heavy Strike",
+    "averageHit": 26.65,
+    "averageDamage": 26.65,
+    "critMultiplier": 1.5
   }
 }

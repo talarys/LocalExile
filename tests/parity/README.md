@@ -22,7 +22,8 @@ first active gem skill) 1000 times on the game's Target Dummy (level 1, no resis
 through the game's skill-use entry (`hit-dealt`: `OnUseObject`, the C→S 0x24 handler), in fast-forward area frames.
 Path of Building's `offence` section is the same skill against the same plain enemy (`dump.lua` sets the enemy to no
 boss with no defences). The report's third table compares the average hit, critical strikes weighted in, and each damage
-type of it (within 3 standard errors of the server's per-hit sample), the critical strike and hit shares (within 3
+type of it (within 3 standard errors of the server's per-hit sample), the critical strike and hit shares (a use that hits several times, as
+Double Strike's two, counts each hit's roll: `offence.hitsPerUse`, Path of Building's dpsMultiplier; within 3
 standard errors of the chances) and uses per second (within 1%). An attack's uses per second come from the game, which
 refuses a use before the attack time has passed; a spell's do not: the game accepts each cast as it comes and leaves the
 cast time to the client, so the run casts again once the last cast has hit and the speed row reads `missing` ("paced by
@@ -92,6 +93,18 @@ A build is a Path of Building build file in `builds/<name>.xml` whose character 
 same name (capitalised). `PobHeadless --import-db <copy of characters.db> --character <Name> --save-xml builds/<name>.xml`
 makes one from a character. Then `run.py --update-expected --pob <evryBuild folder> --build <name>` writes its expected
 numbers.
+
+### Template builds
+
+A template is a build file in `templates/<template>.xml` (a character with its passive tree and gear); `templates/<template>.json`
+lists its variants, each a suite build named `<template>--<variant>`: the skill group to put in a slot (gems by Path of
+Building's names, with level, quality and optionally enabled), the items to put in slots (Path of Building item text) and
+Config inputs (`generate.py` has the format). The build names come from the JSON alone; with `--pob` the suite writes the
+variants' build files into `pob-out/generated/` (the gem ids come from the evryBuild folder's `Data/Gems.lua`), then treats
+them as any build. A build name too long for a character name (23 characters) gets a hashed ending (`PMarauderAxeDoublZ88B20`).
+
+Builds run in batches of 20 (`BATCH` in `run.py`): with `--pob` each batch restores the base database, exports its builds and
+runs the three stages, since an account holds at most 24 characters.
 
 `dotnet run --project src/GameServer.Gateway -- hit-taken [--area <id>] [--n N] [--seed S] <Name> [<Name> ...]` prints one JSON line per
 character: for each damage type, the hits, the evaded and blocked counts, and the average taken per landed hit (the

@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/bare-marauder-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/bare-marauder-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 0,
     "Dex": 0,
@@ -38,35 +38,42 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "enemyLevel": 1,
+    "meleeEvadeChance": 0,
+    "spellSuppressionChance": 0,
+    "blockChance": 0,
     "takenHit": {
       "Lightning": 1000,
       "Fire": 1000,
+      "Physical": 1000,
       "Chaos": 1000,
-      "Cold": 1000,
-      "Physical": 1000
+      "Cold": 1000
     },
-    "hitSize": 1000,
-    "meleeEvadeChance": 0,
-    "blockChance": 0,
-    "spellSuppressionChance": 0
+    "enemyLevel": 1,
+    "hitSize": 1000
   },
   "offence": {
+    "hitChance": 100,
+    "critChance": 0,
     "hitByType": {
       "Lightning": 0,
       "Fire": 0,
+      "Physical": 5,
       "Chaos": 0,
-      "Cold": 0,
-      "Physical": 5
+      "Cold": 0
     },
-    "averageHit": 5,
+    "hitRangeByType": {
+      "Physical": [
+        2,
+        8
+      ]
+    },
+    "skill": "Default Attack",
     "averageDamage": 5,
     "critMultiplier": 1.5,
     "totalDPS": 6,
-    "enemyLevel": 1,
     "speed": 1.2,
-    "critChance": 0,
-    "hitChance": 100,
-    "skill": "Default Attack"
+    "hitsPerUse": 1,
+    "enemyLevel": 1,
+    "averageHit": 5
   }
 }

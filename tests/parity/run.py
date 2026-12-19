@@ -16,6 +16,7 @@ The compare writes reports/<date>/report.md. Exit code 1 when anything mismatche
 """
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import shutil
@@ -30,16 +31,21 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE))
 import compare  # noqa: E402
+import generate  # noqa: E402
 
 EXPECTED = HERE / "expected"
 COMBAT_AREA = "1_1_2"  # The Coast: a WorldAreas id that is not a town (auras are restored outside towns)
 # The auras the server keeps as a character's active auras (characters.active_auras holds these effect ids).
 AURA_SKILLS = {"Determination", "Grace", "Haste", "Hatred", "Anger", "Wrath", "Clarity", "Vitality", "Precision"}
-BUILDS = ["bare-marauder-1", "bare-ranger-1", "bare-witch-1", "bare-duelist-1", "bare-templar-1",
+HAND_BUILDS = ["bare-marauder-1", "bare-ranger-1", "bare-witch-1", "bare-duelist-1", "bare-templar-1",
           "bare-shadow-1", "bare-scion-1", "bare-marauder-90", "item-body-armour", "item-ring",
           "passive-life", "passive-armour-resists", "mastery-life-no-body-life", "mastery-life-body-life",
           "aura-determination", "mastery-reservation", "item-shield-block", "item-boots-speed", "item-body-evasion",
           "attack-plain", "attack-flat-added", "attack-crit", "spell-plain"]
+# The template builds (generate.py): templates/<template>.json's variants, named "<template>--<variant>".
+BUILDS = HAND_BUILDS + list(generate.variant_builds())
+GENERATED = HERE / "pob-out" / "generated"  # where the template builds' files are written (with --pob)
+BATCH = 20  # builds exported and run together: an account holds at most 24 characters
 PROBE_SRC = Path(os.environ.get("PARITY_PROBE_DIR", ""))  # folder with parity-probe.dll and mod.json
 POB_EXE = HERE / "PobHeadless" / "bin" / "Release" / "net10.0" / "PobHeadless.exe"
 ACCOUNT = "parity"
@@ -47,11 +53,26 @@ LEAGUE = "Standard"
 
 
 def character_name(build):
-    """Character name for a build: "P" + CamelCase of the build name, 3-23 characters (bare-marauder-1 -> PBareMarauder1)."""
+    """Character name for a build: "P" + CamelCase of the build name (bare-marauder-1 -> PBareMarauder1). A name over 23
+    characters keeps its first 17 and ends in 5 characters of the build name's hash, so it stays the same and unique."""
     name = "P" + "".join(part.capitalize() for part in build.split("-"))
-    if not 3 <= len(name) <= 23:
-        raise StageError(f"character name {name} for {build} is not 3-23 characters")
+    if len(name) > 23:
+        name = name[:17] + "Z" + hashlib.sha1(build.encode()).hexdigest()[:5].upper()
+    if len(name) < 3:
+        raise StageError(f"character name {name} for {build} is under 3 characters")
     return name
+
+
+def build_path(name):
+    """A build's Path of Building file: builds/<name>.xml, or the generated file of a template build."""
+    return GENERATED / f"{name}.xml" if "--" in name else HERE / "builds" / f"{name}.xml"
+
+
+def generate_builds(builds, pob_dir):
+    """Writes the files of the template builds among `builds` (the gem ids come from the evryBuild folder)."""
+    wanted = {b for b in builds if "--" in b}
+    if wanted:
+        generate.write_all(GENERATED, pob_dir, wanted)
 
 
 class StageError(RuntimeError):
@@ -68,7 +89,7 @@ def run(args, **kw):
 def pob_stage(name, pob_dir, pob_out):
     """PobHeadless's dump for a build: {"phase1": the compared numbers, "requirements": Str/Dex/Int needed, ...}."""
     out = pob_out / f"{name}.json"
-    run([str(POB_EXE), "--pob", str(pob_dir), "--build", str(HERE / "builds" / f"{name}.xml"),
+    run([str(POB_EXE), "--pob", str(pob_dir), "--build", str(build_path(name)),
          "--out", str(out)])
     return json.loads(out.read_text(encoding="utf-8"))
 
@@ -119,8 +140,9 @@ def hit_dealt_stage(builds, area):
 def has_main_skill(name):
     """Whether the build has an enabled active skill gem that is not an aura (with none, Path of Building's main skill is
     its default attack, which the server's run does not use) and Path of Building found a hit for it."""
-    root = ET.fromstring((HERE / "builds" / f"{name}.xml").read_text(encoding="utf-8"))
-    if not any(g.get("enabled") == "true" and g.get("skillId") not in AURA_SKILLS for g in root.iter("Gem")):
+    path = build_path(name)
+    root = ET.fromstring(path.read_text(encoding="utf-8")) if path.exists() else None
+    if root is not None and not any(g.get("enabled") == "true" and g.get("skillId") not in AURA_SKILLS for g in root.iter("Gem")):
         return False
     try:
         offence = expected_numbers(name).get("offence") or {}
@@ -131,6 +153,8 @@ def has_main_skill(name):
 
 def gateway_stage(command, builds, options):
     """One Gateway offline command for the builds' characters, one JSON line each: {build: dump or StageError}."""
+    if not builds:
+        return {}
     names = {character_name(b): b for b in builds}
     done = run(["dotnet", "run", "--project", str(REPO / "src" / "GameServer.Gateway"), "--", command, *options,
                 *names], capture_output=True, text=True, check=False, cwd=REPO)
@@ -170,7 +194,7 @@ def export_stage(name, pob_dir, data_dir, db):
 
     Returns the findings for the report (omitted items and gems, warnings)."""
     exporter = pob_dir / "LocalExile" / "evryBuild.Export.exe"
-    code = (HERE / "builds" / f"{name}.xml").read_text(encoding="utf-8")
+    code = build_path(name).read_text(encoding="utf-8")
     request = {"operation": "preview", "database": str(db), "dataFolder": str(data_dir), "account": ACCOUNT,
                "name": character_name(name), "league": LEAGUE, "code": code}
 
@@ -216,9 +240,9 @@ PARKED_ACCOUNT = "00000000-0000-0000-0000-000000000000"  # no account: where cha
 
 
 def park_other_characters(db, builds):
-    """Moves the test database's characters that are not suite builds off every account (an account holds at most 24
+    """Moves the test database's characters that are not among `builds` off every account (an account holds at most 24
     characters, and the copied base brings the copied account's own). Only the working copy changes; the base keeps them."""
-    names = [character_name(b) for b in BUILDS]
+    names = [character_name(b) for b in builds]
     with sqlite3.connect(db) as conn:
         conn.execute(f"UPDATE account_characters SET account_id = ? WHERE name NOT IN ({','.join('?' * len(names))})",
                      [PARKED_ACCOUNT, *names])
@@ -405,6 +429,7 @@ def main():
     if args.update_expected:
         if not args.pob:
             ap.error("--update-expected needs --pob EVRYBUILD_DIR")
+        generate_builds(builds, Path(args.pob))
         update_expected(builds, Path(args.pob), pob_out)
         print(f"expected numbers written to {EXPECTED}", flush=True)
         return 0
@@ -415,6 +440,8 @@ def main():
     server = Server(args.port_base) if args.live else None
     exports = {}
     if args.pob:
+        generate_builds(builds, Path(args.pob))
+    if args.pob and args.live:
         exports = export_builds(builds, Path(args.pob), server)
     mapping = json.loads((HERE / "mapping.json").read_text(encoding="utf-8"))
     started = False
@@ -440,10 +467,15 @@ def main():
             taken_dumps = {}
             dealt_dumps = {}
         else:
-            offline = [b for b in builds if not exports.get(b, (None, None))[1]]
-            dumps = offline_stage(offline, args.area)
-            taken_dumps = hit_taken_stage(offline, args.area)
-            dealt_dumps = hit_dealt_stage([b for b in offline if has_main_skill(b)], args.area)
+            dumps, taken_dumps, dealt_dumps = {}, {}, {}
+            # With --pob each batch gets the base database again, so an account never holds more than BATCH builds.
+            for batch in [builds[i:i + BATCH] for i in range(0, len(builds), BATCH)] if args.pob else [builds]:
+                if args.pob:
+                    exports.update(export_builds(batch, Path(args.pob), server))
+                offline = [b for b in batch if not exports.get(b, (None, None))[1]]
+                dumps.update(offline_stage(offline, args.area))
+                taken_dumps.update(hit_taken_stage(offline, args.area))
+                dealt_dumps.update(hit_dealt_stage([b for b in offline if has_main_skill(b)], args.area))
         for name in builds:
             print(f"== {name}", flush=True)
             if exports.get(name, (None, None))[1]:

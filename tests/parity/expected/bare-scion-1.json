@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/bare-scion-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/bare-scion-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 0,
     "Dex": 0,
@@ -38,35 +38,42 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "takenHit": {
-      "Physical": 1000,
-      "Lightning": 1000,
-      "Fire": 1000,
-      "Chaos": 1000,
-      "Cold": 1000
-    },
-    "blockChance": 0,
     "spellSuppressionChance": 0,
-    "enemyLevel": 1,
+    "takenHit": {
+      "Fire": 1000,
+      "Cold": 1000,
+      "Chaos": 1000,
+      "Physical": 1000,
+      "Lightning": 1000
+    },
+    "hitSize": 1000,
     "meleeEvadeChance": 0,
-    "hitSize": 1000
+    "blockChance": 0,
+    "enemyLevel": 1
   },
   "offence": {
-    "critMultiplier": 1.5,
-    "totalDPS": 4.8,
+    "critChance": 0,
+    "enemyLevel": 1,
+    "hitChance": 100,
+    "hitsPerUse": 1,
+    "hitByType": {
+      "Fire": 0,
+      "Cold": 0,
+      "Chaos": 0,
+      "Physical": 4,
+      "Lightning": 0
+    },
     "skill": "Default Attack",
     "speed": 1.2,
-    "critChance": 0,
-    "averageDamage": 4,
-    "hitByType": {
-      "Physical": 4,
-      "Lightning": 0,
-      "Fire": 0,
-      "Chaos": 0,
-      "Cold": 0
-    },
-    "hitChance": 100,
     "averageHit": 4,
-    "enemyLevel": 1
+    "averageDamage": 4,
+    "critMultiplier": 1.5,
+    "totalDPS": 4.8,
+    "hitRangeByType": {
+      "Physical": [
+        2,
+        6
+      ]
+    }
   }
 }

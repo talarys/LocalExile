@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/attack-crit.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/attack-crit.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 12,
     "Dex": 6,
@@ -39,34 +39,41 @@
   "PowerChargesMax": 3,
   "defence": {
     "spellSuppressionChance": 0,
-    "enemyLevel": 1,
     "takenHit": {
+      "Fire": 1000,
       "Cold": 1000,
-      "Chaos": 1000,
       "Physical": 1000,
-      "Lightning": 1000,
-      "Fire": 1000
+      "Chaos": 1000,
+      "Lightning": 1000
     },
     "hitSize": 1000,
     "meleeEvadeChance": 0,
+    "enemyLevel": 1,
     "blockChance": 0
   },
   "offence": {
-    "hitChance": 100,
     "hitByType": {
+      "Fire": 0,
       "Cold": 0,
-      "Chaos": 0,
       "Physical": 27.3,
-      "Lightning": 0,
-      "Fire": 0
+      "Chaos": 0,
+      "Lightning": 0
     },
+    "hitRangeByType": {
+      "Physical": [
+        19.5,
+        35.1
+      ]
+    },
+    "hitChance": 100,
     "averageHit": 28.0644,
     "averageDamage": 28.0644,
     "critMultiplier": 1.5,
-    "totalDPS": 35.78211,
     "skill": "Heavy Strike",
-    "enemyLevel": 1,
+    "totalDPS": 35.78211,
     "speed": 1.275,
-    "critChance": 5.6
+    "critChance": 5.6,
+    "enemyLevel": 1,
+    "hitsPerUse": 1
   }
 }

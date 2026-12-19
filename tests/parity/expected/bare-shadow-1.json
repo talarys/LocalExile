@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/bare-shadow-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/bare-shadow-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 0,
     "Dex": 0,
@@ -40,33 +40,40 @@
   "defence": {
     "enemyLevel": 1,
     "spellSuppressionChance": 0,
+    "blockChance": 0,
     "hitSize": 1000,
     "meleeEvadeChance": 0,
-    "blockChance": 0,
     "takenHit": {
+      "Chaos": 1000,
+      "Lightning": 1000,
       "Fire": 1000,
       "Cold": 1000,
-      "Physical": 1000,
-      "Chaos": 1000,
-      "Lightning": 1000
+      "Physical": 1000
     }
   },
   "offence": {
-    "hitByType": {
-      "Fire": 0,
-      "Cold": 0,
-      "Physical": 3.5,
-      "Chaos": 0,
-      "Lightning": 0
-    },
-    "speed": 1.2,
-    "enemyLevel": 1,
-    "averageHit": 3.5,
-    "averageDamage": 3.5,
-    "critMultiplier": 1.5,
     "totalDPS": 4.2,
     "skill": "Default Attack",
     "critChance": 0,
-    "hitChance": 100
+    "enemyLevel": 1,
+    "hitsPerUse": 1,
+    "hitChance": 100,
+    "hitByType": {
+      "Chaos": 0,
+      "Lightning": 0,
+      "Fire": 0,
+      "Cold": 0,
+      "Physical": 3.5
+    },
+    "hitRangeByType": {
+      "Physical": [
+        2,
+        5
+      ]
+    },
+    "speed": 1.2,
+    "averageHit": 3.5,
+    "averageDamage": 3.5,
+    "critMultiplier": 1.5
   }
 }

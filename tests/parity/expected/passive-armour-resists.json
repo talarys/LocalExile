@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/passive-armour-resists.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/passive-armour-resists.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 0,
     "Dex": 0,
@@ -38,35 +38,42 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
+    "spellSuppressionChance": 0,
+    "enemyLevel": 1,
     "hitSize": 1000,
     "meleeEvadeChance": 0,
     "blockChance": 0,
-    "enemyLevel": 1,
     "takenHit": {
       "Cold": 900,
-      "Physical": 1000,
+      "Chaos": 1000,
       "Lightning": 900,
       "Fire": 900,
-      "Chaos": 1000
-    },
-    "spellSuppressionChance": 0
+      "Physical": 1000
+    }
   },
   "offence": {
-    "totalDPS": 6.6,
-    "critChance": 0,
-    "enemyLevel": 1,
-    "skill": "Default Attack",
-    "speed": 1.2,
-    "averageHit": 5.5,
     "hitByType": {
       "Cold": 0,
-      "Physical": 5.5,
+      "Chaos": 0,
       "Lightning": 0,
       "Fire": 0,
-      "Chaos": 0
+      "Physical": 5.5
+    },
+    "skill": "Default Attack",
+    "enemyLevel": 1,
+    "averageHit": 5.5,
+    "averageDamage": 5.5,
+    "critChance": 0,
+    "totalDPS": 6.6,
+    "critMultiplier": 1.5,
+    "hitRangeByType": {
+      "Physical": [
+        2,
+        9
+      ]
     },
     "hitChance": 100,
-    "averageDamage": 5.5,
-    "critMultiplier": 1.5
+    "hitsPerUse": 1,
+    "speed": 1.2
   }
 }

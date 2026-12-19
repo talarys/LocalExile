@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/spell-plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/spell-plain.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 0,
     "Dex": 0,
@@ -38,35 +38,42 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "spellSuppressionChance": 0,
     "hitSize": 1000,
+    "meleeEvadeChance": 0,
     "takenHit": {
-      "Fire": 1000,
-      "Cold": 1000,
       "Physical": 1000,
       "Chaos": 1000,
-      "Lightning": 1000
+      "Lightning": 1000,
+      "Fire": 1000,
+      "Cold": 1000
     },
     "enemyLevel": 1,
-    "meleeEvadeChance": 0,
-    "blockChance": 0
+    "blockChance": 0,
+    "spellSuppressionChance": 0
   },
   "offence": {
+    "enemyLevel": 1,
+    "hitsPerUse": 1,
     "hitByType": {
-      "Fire": 11.5,
-      "Cold": 0,
       "Physical": 0,
       "Chaos": 0,
-      "Lightning": 0
+      "Lightning": 0,
+      "Fire": 11.5,
+      "Cold": 0
     },
+    "hitRangeByType": {
+      "Fire": [
+        9,
+        14
+      ]
+    },
+    "speed": 1.3333333333333,
     "averageHit": 11.7875,
-    "hitChance": 100,
+    "averageDamage": 11.7875,
     "critMultiplier": 1.5,
     "totalDPS": 15.716666666667,
-    "speed": 1.3333333333333,
-    "critChance": 5,
     "skill": "Fireball",
-    "averageDamage": 11.7875,
-    "enemyLevel": 1
+    "hitChance": 100,
+    "critChance": 5
   }
 }

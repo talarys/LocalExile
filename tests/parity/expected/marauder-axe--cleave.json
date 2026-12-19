@@ -1,0 +1,79 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/marauder-axe--cleave.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 12,
+    "Dex": 6,
+    "Int": 0
+  },
+  "Str": 32,
+  "Dex": 14,
+  "Int": 14,
+  "Life": 294,
+  "Mana": 161,
+  "EnergyShield": 0,
+  "LifeUnreserved": 294,
+  "ManaUnreserved": 161,
+  "FireResist": 0,
+  "ColdResist": 0,
+  "LightningResist": 0,
+  "ChaosResist": 0,
+  "FireResistTotal": 0,
+  "ColdResistTotal": 0,
+  "LightningResistTotal": 0,
+  "ChaosResistTotal": 0,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 15,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1,
+  "EffectiveMovementSpeedMod": 1,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 2.8,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "spellSuppressionChance": 0,
+    "blockChance": 0,
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
+    "enemyLevel": 1,
+    "takenHit": {
+      "Lightning": 1000,
+      "Fire": 1000,
+      "Cold": 1000,
+      "Physical": 1000,
+      "Chaos": 1000
+    }
+  },
+  "offence": {
+    "hitByType": {
+      "Lightning": 0,
+      "Fire": 0,
+      "Cold": 0,
+      "Physical": 16,
+      "Chaos": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        11,
+        21
+      ]
+    },
+    "averageHit": 16.4,
+    "averageDamage": 16.4,
+    "critMultiplier": 1.5,
+    "totalDPS": 19.68,
+    "enemyLevel": 1,
+    "hitChance": 100,
+    "critChance": 5,
+    "speed": 1.2,
+    "hitsPerUse": 1,
+    "skill": "Cleave"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/bare-witch-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/bare-witch-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 0,
     "Dex": 0,
@@ -38,35 +38,42 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "hitSize": 1000,
-    "meleeEvadeChance": 0,
-    "enemyLevel": 1,
-    "spellSuppressionChance": 0,
-    "blockChance": 0,
     "takenHit": {
       "Physical": 1000,
       "Lightning": 1000,
       "Fire": 1000,
-      "Cold": 1000,
-      "Chaos": 1000
-    }
+      "Chaos": 1000,
+      "Cold": 1000
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
+    "blockChance": 0,
+    "enemyLevel": 1,
+    "spellSuppressionChance": 0
   },
   "offence": {
-    "speed": 1.2,
-    "enemyLevel": 1,
+    "critChance": 0,
     "skill": "Default Attack",
+    "speed": 1.2,
+    "hitChance": 100,
+    "hitsPerUse": 1,
     "hitByType": {
       "Physical": 3.5,
       "Lightning": 0,
       "Fire": 0,
-      "Cold": 0,
-      "Chaos": 0
+      "Chaos": 0,
+      "Cold": 0
     },
-    "averageHit": 3.5,
+    "hitRangeByType": {
+      "Physical": [
+        2,
+        5
+      ]
+    },
     "averageDamage": 3.5,
+    "averageHit": 3.5,
+    "enemyLevel": 1,
     "critMultiplier": 1.5,
-    "totalDPS": 4.2,
-    "critChance": 0,
-    "hitChance": 100
+    "totalDPS": 4.2
   }
 }

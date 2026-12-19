@@ -1,0 +1,79 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/marauder-axe--heavy-strike.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 12,
+    "Dex": 6,
+    "Int": 0
+  },
+  "Str": 32,
+  "Dex": 14,
+  "Int": 14,
+  "Life": 294,
+  "Mana": 161,
+  "EnergyShield": 0,
+  "LifeUnreserved": 294,
+  "ManaUnreserved": 161,
+  "FireResist": 0,
+  "ColdResist": 0,
+  "LightningResist": 0,
+  "ChaosResist": 0,
+  "FireResistTotal": 0,
+  "ColdResistTotal": 0,
+  "LightningResistTotal": 0,
+  "ChaosResistTotal": 0,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 15,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1,
+  "EffectiveMovementSpeedMod": 1,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 2.8,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "takenHit": {
+      "Fire": 1000,
+      "Cold": 1000,
+      "Physical": 1000,
+      "Chaos": 1000,
+      "Lightning": 1000
+    },
+    "blockChance": 0,
+    "spellSuppressionChance": 0,
+    "hitSize": 1000,
+    "enemyLevel": 1,
+    "meleeEvadeChance": 0
+  },
+  "offence": {
+    "critMultiplier": 1.5,
+    "totalDPS": 33.97875,
+    "skill": "Heavy Strike",
+    "speed": 1.275,
+    "critChance": 5,
+    "hitsPerUse": 1,
+    "hitChance": 100,
+    "hitByType": {
+      "Fire": 0,
+      "Cold": 0,
+      "Physical": 26,
+      "Chaos": 0,
+      "Lightning": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        18.2,
+        33.8
+      ]
+    },
+    "averageHit": 26.65,
+    "enemyLevel": 1,
+    "averageDamage": 26.65
+  }
+}

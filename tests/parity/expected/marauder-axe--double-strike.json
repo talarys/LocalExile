@@ -1,0 +1,79 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/marauder-axe--double-strike.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 12,
+    "Dex": 6,
+    "Int": 0
+  },
+  "Str": 32,
+  "Dex": 14,
+  "Int": 14,
+  "Life": 294,
+  "Mana": 161,
+  "EnergyShield": 0,
+  "LifeUnreserved": 294,
+  "ManaUnreserved": 161,
+  "FireResist": 0,
+  "ColdResist": 0,
+  "LightningResist": 0,
+  "ChaosResist": 0,
+  "FireResistTotal": 0,
+  "ColdResistTotal": 0,
+  "LightningResistTotal": 0,
+  "ChaosResistTotal": 0,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 15,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 0,
+  "MovementSpeedMod": 1,
+  "EffectiveMovementSpeedMod": 1,
+  "LifeRegenRecovery": 0,
+  "ManaRegenRecovery": 2.8,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 3,
+  "PowerChargesMax": 3,
+  "defence": {
+    "spellSuppressionChance": 0,
+    "enemyLevel": 1,
+    "takenHit": {
+      "Chaos": 1000,
+      "Lightning": 1000,
+      "Fire": 1000,
+      "Physical": 1000,
+      "Cold": 1000
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
+    "blockChance": 0
+  },
+  "offence": {
+    "speed": 1.2,
+    "enemyLevel": 1,
+    "hitsPerUse": 2,
+    "hitByType": {
+      "Chaos": 0,
+      "Lightning": 0,
+      "Fire": 0,
+      "Physical": 13,
+      "Cold": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        9,
+        17
+      ]
+    },
+    "averageHit": 13.325,
+    "averageDamage": 13.325,
+    "critMultiplier": 1.5,
+    "totalDPS": 31.98,
+    "hitChance": 100,
+    "critChance": 5,
+    "skill": "Double Strike"
+  }
+}

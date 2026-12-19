@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/mastery-life-body-life.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/mastery-life-body-life.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 12,
     "Dex": 0,
@@ -38,35 +38,42 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "enemyLevel": 1,
-    "spellSuppressionChance": 0,
+    "meleeEvadeChance": 0,
     "blockChance": 0,
+    "enemyLevel": 1,
     "takenHit": {
-      "Chaos": 1000,
-      "Cold": 970,
-      "Fire": 790,
       "Lightning": 970,
-      "Physical": 990
+      "Fire": 790,
+      "Cold": 970,
+      "Physical": 990,
+      "Chaos": 1000
     },
-    "hitSize": 1000,
-    "meleeEvadeChance": 0
+    "spellSuppressionChance": 0,
+    "hitSize": 1000
   },
   "offence": {
+    "averageDamage": 7,
+    "skill": "Default Attack",
     "totalDPS": 8.4,
     "speed": 1.2,
-    "skill": "Default Attack",
-    "enemyLevel": 1,
+    "hitsPerUse": 1,
     "hitChance": 100,
-    "averageDamage": 7,
-    "hitByType": {
-      "Chaos": 0,
-      "Cold": 0,
-      "Fire": 0,
-      "Lightning": 0,
-      "Physical": 7
-    },
+    "enemyLevel": 1,
     "averageHit": 7,
-    "critChance": 0,
-    "critMultiplier": 1.5
+    "hitByType": {
+      "Lightning": 0,
+      "Fire": 0,
+      "Cold": 0,
+      "Physical": 7,
+      "Chaos": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        3,
+        11
+      ]
+    },
+    "critMultiplier": 1.5,
+    "critChance": 0
   }
 }

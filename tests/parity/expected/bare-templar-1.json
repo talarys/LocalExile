@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/bare-templar-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/bare-templar-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 0,
     "Dex": 0,
@@ -41,32 +41,39 @@
     "takenHit": {
       "Lightning": 1000,
       "Fire": 1000,
-      "Chaos": 1000,
       "Cold": 1000,
-      "Physical": 1000
+      "Physical": 1000,
+      "Chaos": 1000
     },
     "enemyLevel": 1,
     "spellSuppressionChance": 0,
     "blockChance": 0,
-    "hitSize": 1000,
-    "meleeEvadeChance": 0
+    "meleeEvadeChance": 0,
+    "hitSize": 1000
   },
   "offence": {
-    "speed": 1.2,
+    "hitChance": 100,
+    "hitsPerUse": 1,
     "hitByType": {
       "Lightning": 0,
       "Fire": 0,
-      "Chaos": 0,
       "Cold": 0,
-      "Physical": 4
+      "Physical": 4,
+      "Chaos": 0
     },
-    "averageHit": 4,
-    "hitChance": 100,
-    "critMultiplier": 1.5,
-    "totalDPS": 4.8,
     "critChance": 0,
-    "skill": "Default Attack",
+    "averageHit": 4,
+    "averageDamage": 4,
     "enemyLevel": 1,
-    "averageDamage": 4
+    "totalDPS": 4.8,
+    "speed": 1.2,
+    "critMultiplier": 1.5,
+    "hitRangeByType": {
+      "Physical": [
+        2,
+        6
+      ]
+    },
+    "skill": "Default Attack"
   }
 }

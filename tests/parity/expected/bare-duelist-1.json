@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/bare-duelist-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/bare-duelist-1.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 0,
     "Dex": 0,
@@ -39,34 +39,41 @@
   "PowerChargesMax": 3,
   "defence": {
     "spellSuppressionChance": 0,
-    "hitSize": 1000,
-    "meleeEvadeChance": 0,
-    "blockChance": 0,
-    "enemyLevel": 1,
     "takenHit": {
       "Cold": 1000,
-      "Physical": 1000,
       "Chaos": 1000,
+      "Physical": 1000,
       "Lightning": 1000,
       "Fire": 1000
-    }
+    },
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
+    "enemyLevel": 1,
+    "blockChance": 0
   },
   "offence": {
+    "skill": "Default Attack",
+    "enemyLevel": 1,
+    "hitsPerUse": 1,
+    "critChance": 0,
+    "hitByType": {
+      "Cold": 0,
+      "Chaos": 0,
+      "Physical": 4,
+      "Lightning": 0,
+      "Fire": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        2,
+        6
+      ]
+    },
+    "speed": 1.2,
     "averageHit": 4,
     "averageDamage": 4,
     "critMultiplier": 1.5,
     "totalDPS": 4.8,
-    "critChance": 0,
-    "enemyLevel": 1,
-    "skill": "Default Attack",
-    "speed": 1.2,
-    "hitChance": 100,
-    "hitByType": {
-      "Cold": 0,
-      "Physical": 4,
-      "Chaos": 0,
-      "Lightning": 0,
-      "Fire": 0
-    }
+    "hitChance": 100
   }
 }

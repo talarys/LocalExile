@@ -169,13 +169,15 @@ def compare_dealt(offence, dealt):
         server = by_type.get(damage_type, 0)
         if pob or server:
             hit_row(f"{damage_type}HitAverage", pob, server)
+    per_use = max(1, round(offence.get("hitsPerUse") or 1))
     for key, pob, share, n in (
             ("CritChance", offence["critChance"] / 100, run["crits"] / hits if hits else 0, hits),
-            ("HitChance", offence["hitChance"] / 100, hits / uses if uses else 0, uses)):
+            # A use can hit the target several times (Double Strike): each of its hitsPerUse hits rolls to hit.
+            ("HitChance", offence["hitChance"] / 100, hits / (uses * per_use) if uses else 0, uses * per_use)):
         ok = within_share(share, pob, n) if 0 < pob < 1 else abs(share - pob) < 1e-9
         rows.append({"key": key, "status": "match" if ok else "mismatch", "pob": round(pob * 100, 2),
                      "server": round(share * 100, 2), "diff": round((share - pob) * 100, 2), "stat": "hit-dealt",
-                     "sample": f"{n} {'hits' if key == 'CritChance' else 'uses'}"})
+                     "sample": f"{n} {'hits' if key == 'CritChance' else 'uses' if per_use == 1 else 'hit rolls'}"})
     speed = run.get("usesPerSecond")
     if speed is None:
         # The game leaves a spell's cast time to the client (hit-dealt's pacedBy "client"): nothing to compare.

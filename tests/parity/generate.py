@@ -1,0 +1,110 @@
+"""Builds from templates: a template is a Path of Building build in templates/<template>.xml (a level 100 character with
+its passive tree and gear); templates/<template>.json lists its swaps, each one suite build:
+
+{"variants": [
+  {"name": "mirage",                                    # the build is "<template>--<name>"
+   "skills": [{"slot": "Body Armour", "main": true,     # replaces the template's skill group in that slot (or adds one)
+               "gems": [["Tornado Shot", 21, 20], ["Mirage Archer", 20, 20, false]]}],  # name, level, quality, enabled
+   "items": {"Helmet": "Rarity: UNIQUE\\n..."},          # Path of Building item text, put in that slot
+   "config": {"conditionOnConsecratedGround": true}}]}  # Config inputs: true/false is a boolean, a number a number
+
+Gem names are Path of Building's (Data/Gems.lua of the evryBuild folder): "Tornado Shot", "Mirage Archer Support" or
+"Mirage Archer" both work, and transfigured gems by their full name. The build names need only the JSON; writing the
+build files needs the evryBuild folder (the gem ids), as the export and --update-expected do.
+"""
+import json
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+TEMPLATES = HERE / "templates"
+
+
+def variant_builds():
+    """{build name: (template, variant)} for every template's variants, in file order."""
+    builds = {}
+    for spec in sorted(TEMPLATES.glob("*.json")):
+        template = spec.stem
+        if not (TEMPLATES / f"{template}.xml").exists():
+            raise ValueError(f"{spec.name} has no {template}.xml")
+        for variant in json.loads(spec.read_text(encoding="utf-8"))["variants"]:
+            name = f"{template}--{variant['name']}"
+            if name in builds:
+                raise ValueError(f"two variants named {name}")
+            builds[name] = (template, variant)
+    return builds
+
+
+def gem_table(pob_dir):
+    """Path of Building's gems by lower-case name (a support also as "<name> support"): (gemId, variantId, skillId, name)."""
+    text = (Path(pob_dir) / "Data" / "Gems.lua").read_text(encoding="utf-8")
+    table = {}
+    for key, body in re.findall(r'^\t\["([^"]+)"\] = \{(.*?)^\t\},', text, re.S | re.M):
+        fields = dict(re.findall(r'^\t\t(\w+) = "([^"]*)",', body, re.M))
+        if "name" not in fields or "grantedEffectId" not in fields:
+            continue
+        entry = (key, fields.get("variantId", fields["grantedEffectId"]), fields["grantedEffectId"], fields["name"])
+        name = fields["name"].lower()
+        table.setdefault(name, entry)
+        if "SupportGem" in key or "/SkillGemSupport" in key:
+            table.setdefault(name + " support", entry)
+    return table
+
+
+def _gem_element(gems, spec):
+    name, level, quality, *rest = spec
+    enabled = rest[0] if rest else True
+    found = gems.get(name.lower())
+    if found is None:
+        raise ValueError(f"no gem named {name!r} in Path of Building's Data/Gems.lua")
+    gem_id, variant_id, skill_id, full_name = found
+    return ET.Element("Gem", {"gemId": gem_id, "variantId": variant_id, "skillId": skill_id, "nameSpec": full_name,
+                              "level": str(level), "quality": str(quality), "enabled": "true" if enabled else "false"})
+
+
+def render(template, variant, gems):
+    """The build file text of one variant of a template."""
+    root = ET.parse(TEMPLATES / f"{template}.xml").getroot()
+    build = root.find("Build")
+    skill_set = root.find("Skills").find("SkillSet")
+    for group in variant.get("skills", []):
+        skills = list(skill_set.findall("Skill"))
+        skill = next((s for s in skills if s.get("slot") == group.get("slot")), None)
+        if skill is None:
+            skill = ET.SubElement(skill_set, "Skill", {"enabled": "true", "mainActiveSkill": "1"})
+            if group.get("slot"):
+                skill.set("slot", group["slot"])
+        for gem in list(skill.findall("Gem")):
+            skill.remove(gem)
+        for spec in group["gems"]:
+            skill.append(_gem_element(gems, spec))
+        if group.get("main"):
+            build.set("mainSocketGroup", str(list(skill_set.findall("Skill")).index(skill) + 1))
+    items = root.find("Items")
+    item_set = items.find("ItemSet")
+    for slot, text in variant.get("items", {}).items():
+        new_id = str(max([int(i.get("id")) for i in items.findall("Item")] + [0]) + 1)
+        item = ET.Element("Item", {"id": new_id})
+        item.text = "\n" + text.strip() + "\n"
+        items.insert(len(items.findall("Item")), item)
+        placed = next((s for s in item_set.findall("Slot") if s.get("name") == slot), None)
+        if placed is None:
+            placed = ET.SubElement(item_set, "Slot", {"name": slot})
+        placed.set("itemId", new_id)
+    config = root.find("Config").find("ConfigSet")
+    for key, value in variant.get("config", {}).items():
+        for old in [i for i in config.findall("Input") if i.get("name") == key]:
+            config.remove(old)
+        kind = "boolean" if isinstance(value, bool) else "number" if isinstance(value, (int, float)) else "string"
+        ET.SubElement(config, "Input", {"name": key, kind: str(value).lower() if kind == "boolean" else str(value)})
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode")
+
+
+def write_all(out_dir, pob_dir, only=None):
+    """Writes <out_dir>/<build>.xml for every variant build (or those in `only`)."""
+    gems = gem_table(pob_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, (template, variant) in variant_builds().items():
+        if only is None or name in only:
+            (out_dir / f"{name}.xml").write_text(render(template, variant, gems), encoding="utf-8")

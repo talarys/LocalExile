@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/aura-determination.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/aura-determination.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 58,
     "Dex": 0,
@@ -38,35 +38,37 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "spellSuppressionChance": 0,
-    "blockChance": 0,
     "enemyLevel": 1,
+    "blockChance": 0,
+    "hitSize": 1000,
+    "meleeEvadeChance": 0,
     "takenHit": {
+      "Physical": 970,
+      "Chaos": 1000,
       "Lightning": 1000,
       "Fire": 900,
-      "Cold": 1000,
-      "Chaos": 1000,
-      "Physical": 970
+      "Cold": 1000
     },
-    "hitSize": 1000,
-    "meleeEvadeChance": 0
+    "spellSuppressionChance": 0
   },
   "offence": {
-    "skill": "Determination",
-    "hitByType": {
-      "Lightning": 0,
-      "Fire": 0,
-      "Cold": 0,
-      "Chaos": 0,
-      "Physical": 0
-    },
+    "enemyLevel": 1,
     "averageHit": 0,
     "averageDamage": 0,
     "critMultiplier": 1.5,
     "totalDPS": 0,
-    "hitChance": 100,
-    "enemyLevel": 1,
     "speed": 0,
-    "critChance": 0
+    "skill": "Determination",
+    "hitsPerUse": 1,
+    "hitChance": 100,
+    "critChance": 0,
+    "hitRangeByType": [],
+    "hitByType": {
+      "Physical": 0,
+      "Chaos": 0,
+      "Lightning": 0,
+      "Fire": 0,
+      "Cold": 0
+    }
   }
 }

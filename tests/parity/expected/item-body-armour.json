@@ -1,5 +1,5 @@
 {
-  "_about": "Path of Building phase 1 numbers for builds/item-body-armour.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-18).",
+  "_about": "Path of Building phase 1 numbers for builds/item-body-armour.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
   "requirements": {
     "Str": 12,
     "Dex": 0,
@@ -39,34 +39,41 @@
   "PowerChargesMax": 3,
   "defence": {
     "meleeEvadeChance": 0,
-    "enemyLevel": 1,
     "takenHit": {
+      "Physical": 990,
       "Chaos": 1000,
       "Lightning": 1000,
       "Fire": 900,
-      "Cold": 1000,
-      "Physical": 990
+      "Cold": 1000
     },
     "spellSuppressionChance": 0,
     "blockChance": 0,
+    "enemyLevel": 1,
     "hitSize": 1000
   },
   "offence": {
+    "averageDamage": 5,
+    "critMultiplier": 1.5,
     "enemyLevel": 1,
     "speed": 1.2,
-    "critChance": 0,
     "totalDPS": 6,
+    "hitChance": 100,
+    "hitsPerUse": 1,
     "skill": "Default Attack",
     "hitByType": {
+      "Physical": 5,
       "Chaos": 0,
       "Lightning": 0,
       "Fire": 0,
-      "Cold": 0,
-      "Physical": 5
+      "Cold": 0
     },
-    "averageHit": 5,
-    "averageDamage": 5,
-    "critMultiplier": 1.5,
-    "hitChance": 100
+    "hitRangeByType": {
+      "Physical": [
+        2,
+        8
+      ]
+    },
+    "critChance": 0,
+    "averageHit": 5
   }
 }

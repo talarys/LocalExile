@@ -86,11 +86,21 @@ local defence = {
 -- is the hit with critical strikes weighted in; HitChance and CritChance are percentages; Speed is uses per second.
 local mainSkillName = dkjson.null
 pcall(function() mainSkillName = mode.calcsTab.mainEnv.player.mainSkill.activeEffect.grantedEffect.name end)
+-- Hits on one target per use (Double Strike 2; a projectile skill's count when they all can hit, as Path of Building assumes).
+local hitsPerUse = 1
+pcall(function() hitsPerUse = mode.calcsTab.mainEnv.player.mainSkill.skillData.dpsMultiplier or 1 end)
 -- An attack keeps its hit per hand (output.MainHand; a dual wielder's off hand is not compared yet), a spell at the top.
 local hand = output.MainHand or output
-local hitByType = {}
+local hitByType, hitRangeByType = {}, {}
+-- The ranges exist only in the Calcs tab's output (CalcOffence writes <Type>Min/Max in CALCS mode).
+local calcsOutput = mode.calcsTab.calcsOutput or {}
+local calcsHand = calcsOutput.MainHand or calcsOutput
 for _, damageType in ipairs(defenceTypes) do
 	hitByType[damageType] = hand[damageType .. "HitAverage"] or 0
+	-- The non-critical hit's range of the type (for finding where a difference starts).
+	if (calcsHand[damageType .. "Max"] or 0) > 0 then
+		hitRangeByType[damageType] = { calcsHand[damageType .. "Min"] or 0, calcsHand[damageType .. "Max"] }
+	end
 end
 local offence = {
 	skill = mainSkillName,
@@ -98,9 +108,11 @@ local offence = {
 	averageHit = hand.AverageHit or output.AverageHit or 0,
 	averageDamage = output.AverageDamage or 0,
 	hitByType = hitByType,
+	hitRangeByType = hitRangeByType,
 	critChance = output.CritChance or 0,
 	critMultiplier = output.CritMultiplier or 0,
 	hitChance = output.HitChance or 0,
+	hitsPerUse = hitsPerUse,
 	speed = output.Speed or 0,
 	totalDPS = output.TotalDPS or 0,
 }
