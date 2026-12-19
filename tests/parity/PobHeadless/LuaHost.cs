@@ -27,7 +27,41 @@ internal sealed class LuaHost : IDisposable
         luaL_openlibs(state);
         var host = new LuaHost(state);
         host.Run(Prelude, "=prelude");
+        host.RegisterInflate();
         return host;
+    }
+
+    // SimpleGraphic's Inflate (zlib or gzip data, the format detected), which the headless stub leaves empty: Path of Building reads
+    // a timeless jewel's lookup table through it (Modules/DataJewelFileLoader.lua), and without it the jewel conquers nothing.
+    // bootstrap.lua puts it in place of the stub as Inflate.
+    private delegate int LuaCFunction(IntPtr l);
+    private LuaCFunction? _inflate;
+
+    private void RegisterInflate()
+    {
+        _inflate = l =>
+        {
+            UIntPtr length = UIntPtr.Zero;
+            IntPtr data = lua_tolstring(l, 1, ref length);
+            if (data == IntPtr.Zero) { lua_pushstring(l, ""); return 1; }
+            byte[] compressed = new byte[(int)length];
+            Marshal.Copy(data, compressed, 0, compressed.Length);
+            try
+            {
+                using var input = new MemoryStream(compressed);
+                using Stream stream = compressed.Length > 1 && compressed[0] == 0x1f && compressed[1] == 0x8b
+                    ? new System.IO.Compression.GZipStream(input, System.IO.Compression.CompressionMode.Decompress)
+                    : new System.IO.Compression.ZLibStream(input, System.IO.Compression.CompressionMode.Decompress);
+                using var output = new MemoryStream();
+                stream.CopyTo(output);
+                byte[] result = output.ToArray();
+                lua_pushlstring(l, result, (UIntPtr)(uint)result.Length);
+            }
+            catch (InvalidDataException) { lua_pushstring(l, ""); }
+            return 1;
+        };
+        lua_pushcclosure(_state, Marshal.GetFunctionPointerForDelegate(_inflate), 0);
+        lua_setfield(_state, GlobalsIndex, "EB_Inflate");
     }
 
     public void SetGlobal(string name, string value)
@@ -82,6 +116,9 @@ internal sealed class LuaHost : IDisposable
         [MarshalAs(UnmanagedType.LPUTF8Str)] string name);
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] private static extern int lua_pcall(IntPtr l, int nargs, int nresults, int errfunc);
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] private static extern IntPtr lua_tolstring(IntPtr l, int index, IntPtr length);
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] private static extern IntPtr lua_tolstring(IntPtr l, int index, ref UIntPtr length);
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] private static extern void lua_pushlstring(IntPtr l, byte[] value, UIntPtr length);
+    [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] private static extern void lua_pushcclosure(IntPtr l, IntPtr function, int upvalues);
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)] private static extern void lua_settop(IntPtr l, int index);
     [DllImport(Lib, CallingConvention = CallingConvention.Cdecl)]
     private static extern void lua_getfield(IntPtr l, int index, [MarshalAs(UnmanagedType.LPUTF8Str)] string key);

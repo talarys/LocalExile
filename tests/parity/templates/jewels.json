@@ -1,0 +1,28 @@
+{
+  "_about": "Passive tree jewels (stage 1: normal and unique jewels), on the ranger-bow-crit character: evryBuild's exporter skips passive tree jewels, so after the export the Gateway's set-jewels puts each one into its socket through the game's own socket rules (run.py). The tree has the basic sockets 33989, 60735 and 61834 and the large sockets 46882 and 32763 allocated. plain: no jewel (the baseline); rare-life-crit: a rare Cobalt Jewel with life, critical strike chance and multiplier, projectile damage; watchers-eye: Watcher's Eye with Wrath mods (the build runs Wrath); lethal-pride: a timeless jewel (Kaom's, seed 10000) in a large socket, which conquers the passives in its radius; thread-of-hope: Thread of Hope in a large socket (the tree allocates passives in its ring without a path).",
+  "xml": "ranger-bow-crit",
+  "base": {
+    "skills": [
+      {"slot": "Weapon 1", "main": true, "gems": [["Lightning Arrow", 20, 20], ["Elemental Damage with Attacks", 20, 20], ["Trinity", 20, 20], ["Mirage Archer", 20, 20, false], ["Inspiration", 20, 20], ["Increased Critical Damage", 20, 20]]},
+      {"slot": "Helmet", "gems": [["Wrath", 20, 20], ["Precision", 20, 20]]}
+    ],
+    "config": {"multiplierGaleForce": 10}
+  },
+  "variants": [
+    {"name": "plain"},
+    {"name": "rare-life-crit", "jewels": [
+      {"node": 33989,
+       "text": "Rarity: RARE\nParity Eye\nCobalt Jewel\nItem Level: 84\nImplicits: 0\n7% increased maximum Life\n12% increased Critical Strike Chance\n+12% to Critical Strike Multiplier\n12% increased Projectile Damage",
+       "server": {"spec": {"base": "Cobalt Jewel", "rarity": "Rare", "itemLevel": 84, "mods": [
+         {"id": "PercentIncreasedLifeJewel", "values": [7]}, {"id": "CriticalStrikeChanceJewel", "values": [12]}, {"id": "CriticalStrikeMultiplierJewel", "values": [12]}, {"id": "ProjectileDamageJewel", "values": [12]}]}}}]},
+    {"name": "watchers-eye", "jewels": [
+      {"node": 60735,
+       "text": "Rarity: UNIQUE\nWatcher's Eye\nPrismatic Jewel\nImplicits: 0\n100% increased Critical Strike Chance while affected by Wrath\n60% increased Lightning Damage while affected by Wrath\nDamage Penetrates 15% Lightning Resistance while affected by Wrath",
+       "server": {"spec": {"unique": "Watcher's Eye", "mods": [
+         {"id": "WrathIncreasedCriticalStrikeChance", "values": [100]}, {"id": "WrathIncreasedLightningDamage", "values": [60]}, {"id": "WrathLightningPenetration", "values": [15]}]}}}]},
+    {"name": "lethal-pride", "jewels": [
+      {"node": 46882,
+       "text": "Rarity: UNIQUE\nLethal Pride\nTimeless Jewel\nLimited to: 1 Historic\nRadius: Large\nImplicits: 0\nCommanded leadership over 10000 warriors under Kaom\nPassives in radius are Conquered by the Karui\nHistoric",
+       "server": {"timeless": {"name": "Lethal Pride", "seed": 10000, "conqueror": 1}}}]}
+  ]
+}

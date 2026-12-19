@@ -83,6 +83,10 @@ public interface IGameLogic
     /// <summary>For the offline commands without frames (character-stats, hit-taken): puts the parity suite's combat state
     /// (<see cref="Player.ParityState"/>) on the player (Modules/Core/Game/ParityState.cs); what could not be applied, or null. <paramref name="inFrames"/>: the player is attached to its area's frames (flasks need them).</summary>
     Task<string?>? OfflineParityState(Player player, bool inFrames) => null;
+    /// <summary>For set-jewels: puts a jewel into the passive tree socket <paramref name="node"/> of an offline player (as loaded by
+    /// <see cref="PrepareCharacter"/>) through the game's own socket checks and its inventory (Modules/Core/Game/OfflineJewels.cs), which
+    /// saves the item; null when it went in, else the reason it was refused (nothing changes).</summary>
+    string? OfflineSocketJewel(Player player, ushort node, Item jewel) => "the game rules cannot socket a jewel offline";
 }
 
 /// <summary>A player as mods see it, with its connection.</summary>
