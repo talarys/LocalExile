@@ -52,6 +52,7 @@ public static partial class Game
         // and full life for the target, so neither ends the run's skill.
         async Task Step()
         {
+            await HoldParityState(player);
             player.PlayerLife = player.PlayerMaxLife;
             player.PlayerMana = (uint)Math.Max(0, (int)player.Pools.Mana);
             m.Life = m.MaxLife;
@@ -125,8 +126,10 @@ public static partial class Game
         double first = double.NaN, last = double.NaN;
         bool lasting = false;
         ushort sequence = 0;
+        string? parityState = player.ParityState is { } parityJson ? await ApplyParityState(player, parityJson) : null;
         while (uses < n)
         {
+            await HoldParityState(player);
             player.PlayerLife = player.PlayerMaxLife;
             player.PlayerMana = (uint)Math.Max(0, (int)player.Pools.Mana);
             m.Life = m.MaxLife;
@@ -218,6 +221,7 @@ public static partial class Game
         return new
         {
             skill = skill.Name,
+            parityState,
             skillLevel = skill.Level,
             target = new { dummy.Id, level },
             uses,

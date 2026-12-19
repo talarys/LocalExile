@@ -84,14 +84,19 @@ public partial class Program
         var player = OfflinePlayerOf(store, character, area);
         // The login's order (Program.Connection): the level and the save's progress, then the stats the client is sent.
         int level = Logic.PrepareCharacter(player, character.Level);
-        var stats = Logic.FinalStats(player).OrderBy(s => s.Id).ToList();
-        var values = stats.ToDictionary(s => s.Id, s => s.Value);
-        int Get(uint id) => values.GetValueOrDefault(id);
-        double manaPerMinute = PanelStats.ManaPerMinute(id => Get(id), (uint)Math.Max(0, Get(Stat.MaximumMana)));
-        var derived = new Dictionary<string, object?> { ["ManaRegenRecovery"] = Math.Round(manaPerMinute / 60, 3) };
-        // The game's own reservation rules (LifeUnreserved, ManaUnreserved), on the player as the login loaded it.
-        foreach (var (key, value) in Logic.UnreservedPools(player) ?? new Dictionary<string, int>())
-            derived[key] = value;
+        List<(uint Id, int Value)> stats = [];
+        var derived = new Dictionary<string, object?>();
+        string? parityState = WithParityState(player, () =>
+        {
+            stats = Logic.FinalStats(player).OrderBy(s => s.Id).ToList();
+            var values = stats.ToDictionary(s => s.Id, s => s.Value);
+            int Get(uint id) => values.GetValueOrDefault(id);
+            double manaPerMinute = PanelStats.ManaPerMinute(id => Get(id), (uint)Math.Max(0, Get(Stat.MaximumMana)));
+            derived["ManaRegenRecovery"] = Math.Round(manaPerMinute / 60, 3);
+            // The game's own reservation rules (LifeUnreserved, ManaUnreserved), on the player as the login loaded it.
+            foreach (var (key, value) in Logic.UnreservedPools(player) ?? new Dictionary<string, int>())
+                derived[key] = value;
+        });
         return new
         {
             character = character.Name,
@@ -100,6 +105,7 @@ public partial class Program
             @class = character.Class.ToString(),
             stats = stats.Select(s => new { id = s.Id, name = Stats.Name(s.Id), value = s.Value }),
             derived,
+            parityState,
         };
     }
 }

@@ -137,6 +137,14 @@ rolls). It is not a lockstep client: the server walks it up and swings for it, a
   steps one frame per frame with no wall-clock wait). What it is sent goes through as anyone's, and `EndWorldFrame` writes
   nothing. `Modules/Core/Game/HitDealt.cs` spawns the dummy and uses the skill.
 
+### Combat state
+
+A template variant may name a combat state, `"state": {"charges": ["frenzy","power","endurance"], "flasks": true, "buffs": ["onslaught"]}`
+(`templates/combat-state.json`). `generate.py` writes it into the build as Path of Building Config inputs (`useFrenzyCharges`, ...,
+`buffOnslaught`) and `active="true"` on the flask slots; `run.py` writes the same state per character to `pob-out/states.json`
+(`PARITY_STATE_FILE`), and the Gateway's character-stats, hit-taken and hit-dealt apply it through the game's own paths
+(`Modules/Core/Game/ParityState.cs`). A life or mana flask is refused while the pools are full, so only utility flasks apply.
+
 ### Known export issues
 
 evryBuild's exporter saves some implicits as another modifier with the same stat: a Paua Amulet's mana regeneration as

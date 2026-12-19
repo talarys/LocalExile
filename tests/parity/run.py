@@ -166,6 +166,15 @@ def has_main_skill(name):
                                            or offence.get("kind", "hit") != "hit")
 
 
+def state_env(builds):
+    """PARITY_STATE_FILE for the Gateway: the builds' combat states by character name (templates' "state")."""
+    states = {character_name(b): generate.state_of(b) for b in builds if generate.state_of(b)}
+    path = HERE / "pob-out" / "states.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(states), encoding="utf-8")
+    return {"PARITY_STATE_FILE": str(path)}
+
+
 def build_gateway():
     """Builds the Gateway and the game module once (the commands then run the built program, not `dotnet run`)."""
     with timed("build"):
@@ -223,14 +232,15 @@ def parity_stage(builds, area, jobs):
     groups = [ordered[i::jobs] for i in range(jobs)]
     tmp = Path(tempfile.mkdtemp(prefix="parity-db-")) if jobs > 1 else None
     try:
-        envs = [None] * jobs
+        state = state_env(builds)
+        envs = [dict(state) for _ in range(jobs)]
         if tmp:
             for i in range(jobs):
                 folder = tmp / str(i)
                 folder.mkdir()
                 snapshot(REPO / "data" / "characters.db", folder / "characters.db")
                 snapshot(REPO / "data" / "auth.db", folder / "auth.db")
-                envs[i] = {"Game_CHARACTERS_DB": str(folder / "characters.db")}
+                envs[i]["Game_CHARACTERS_DB"] = str(folder / "characters.db")
         with timed("parity-run", f"{jobs} jobs"):
             with ThreadPoolExecutor(jobs) as pool:
                 outcomes = list(pool.map(lambda i: parity_job(groups[i], area, envs[i]), range(jobs)))
@@ -491,6 +501,8 @@ def write_report(results, out_dir, exports=None, damage=None, dealt=None, ailing
     bad = False
     for name, (rows, error) in results.items():
         lines += [f"## {name}", ""]
+        if generate.state_of(name):
+            lines += [f"Combat state: {json.dumps(generate.state_of(name))}", ""]
         export_error = exports.get(name, (None, None))[1]
         found = exports.get(name, (None, None))[0]
         lines += export_lines(export_error if export_error else found)

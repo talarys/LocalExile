@@ -1,0 +1,136 @@
+{
+  "_about": "Combat state variants on the crit bow Ranger (templates/ranger-bow-crit): the same build compared with its charges at maximum, its flasks active and Onslaught on, in Path of Building (Config inputs, active flask slots) and on the server (tests/parity/README.md, Modules/Core/Game/ParityState.cs). Build 'no-state' is the control.",
+  "xml": "ranger-bow-crit",
+  "base": {
+    "skills": [
+      {
+        "slot": "Weapon 1",
+        "main": true,
+        "gems": [
+          [
+            "Lightning Arrow",
+            20,
+            20
+          ],
+          [
+            "Elemental Damage with Attacks",
+            20,
+            20
+          ],
+          [
+            "Trinity",
+            20,
+            20
+          ],
+          [
+            "Mirage Archer",
+            20,
+            20,
+            false
+          ],
+          [
+            "Inspiration",
+            20,
+            20
+          ],
+          [
+            "Increased Critical Damage",
+            20,
+            20
+          ]
+        ]
+      },
+      {
+        "slot": "Helmet",
+        "gems": [
+          [
+            "Wrath",
+            20,
+            20
+          ],
+          [
+            "Precision",
+            20,
+            20
+          ]
+        ]
+      }
+    ],
+    "config": {
+      "multiplierGaleForce": 10
+    }
+  },
+  "variants": [
+    {
+      "name": "no-state",
+      "items": {
+        "Flask 1": "Rarity: NORMAL\nDiamond Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 2": "Rarity: NORMAL\nQuicksilver Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 3": "Rarity: NORMAL\nJade Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 4": "Rarity: NORMAL\nEternal Life Flask\nItem Level: 86\nImplicits: 0"
+      }
+    },
+    {
+      "name": "charges-max",
+      "items": {
+        "Flask 1": "Rarity: NORMAL\nDiamond Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 2": "Rarity: NORMAL\nQuicksilver Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 3": "Rarity: NORMAL\nJade Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 4": "Rarity: NORMAL\nEternal Life Flask\nItem Level: 86\nImplicits: 0"
+      },
+      "state": {
+        "charges": [
+          "frenzy",
+          "power",
+          "endurance"
+        ]
+      }
+    },
+    {
+      "name": "flasks-on",
+      "items": {
+        "Flask 1": "Rarity: NORMAL\nDiamond Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 2": "Rarity: NORMAL\nQuicksilver Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 3": "Rarity: NORMAL\nJade Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 4": "Rarity: NORMAL\nEternal Life Flask\nItem Level: 86\nImplicits: 0"
+      },
+      "state": {
+        "flasks": true
+      }
+    },
+    {
+      "name": "onslaught",
+      "items": {
+        "Flask 1": "Rarity: NORMAL\nDiamond Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 2": "Rarity: NORMAL\nQuicksilver Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 3": "Rarity: NORMAL\nJade Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 4": "Rarity: NORMAL\nEternal Life Flask\nItem Level: 86\nImplicits: 0"
+      },
+      "state": {
+        "buffs": [
+          "onslaught"
+        ]
+      }
+    },
+    {
+      "name": "all-on",
+      "items": {
+        "Flask 1": "Rarity: NORMAL\nDiamond Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 2": "Rarity: NORMAL\nQuicksilver Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 3": "Rarity: NORMAL\nJade Flask\nItem Level: 86\nImplicits: 0",
+        "Flask 4": "Rarity: NORMAL\nEternal Life Flask\nItem Level: 86\nImplicits: 0"
+      },
+      "state": {
+        "charges": [
+          "frenzy",
+          "power",
+          "endurance"
+        ],
+        "flasks": true,
+        "buffs": [
+          "onslaught"
+        ]
+      }
+    }
+  ]
+}

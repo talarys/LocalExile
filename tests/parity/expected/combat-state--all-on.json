@@ -1,0 +1,130 @@
+{
+  "_about": "Path of Building phase 1 numbers for builds/combat-state--all-on.xml, from PobHeadless (run.py --update-expected, evryBuild 2026-12-19).",
+  "requirements": {
+    "Str": 70,
+    "Dex": 212,
+    "Int": 155
+  },
+  "ascendancy": {
+    "nodes": [
+      5443,
+      24848,
+      26067,
+      28995,
+      45313,
+      53086,
+      56856,
+      59837,
+      64028
+    ],
+    "name": "Deadeye"
+  },
+  "ailments": {
+    "ignite": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 4
+    },
+    "bleed": {
+      "dps": 213.38717282767,
+      "chance": 10,
+      "seconds": 5
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "shock": {
+      "max": 50,
+      "chance": 89.43
+    },
+    "chill": {
+      "max": 30,
+      "chance": 0
+    },
+    "poison": {
+      "dps": 0,
+      "chance": 0,
+      "seconds": 0,
+      "totalDps": 0
+    }
+  },
+  "skillDot": null,
+  "Str": 104,
+  "Dex": 427,
+  "Int": 169,
+  "Life": 5212,
+  "Mana": 718,
+  "EnergyShield": 0,
+  "LifeUnreserved": 5212,
+  "ManaUnreserved": 317,
+  "FireResist": 75,
+  "ColdResist": 75,
+  "LightningResist": 75,
+  "ChaosResist": 70,
+  "FireResistTotal": 122,
+  "ColdResistTotal": 170,
+  "LightningResistTotal": 170,
+  "ChaosResistTotal": 70,
+  "FireResistMax": null,
+  "ColdResistMax": null,
+  "LightningResistMax": null,
+  "ChaosResistMax": null,
+  "Armour": 0,
+  "Evasion": 15463,
+  "BlockChance": 0,
+  "SpellBlockChance": 0,
+  "SpellSuppressionChance": 100,
+  "MovementSpeedMod": 2.22,
+  "EffectiveMovementSpeedMod": 2.5752,
+  "LifeRegenRecovery": 104.2,
+  "ManaRegenRecovery": 12.6,
+  "EnduranceChargesMax": 3,
+  "FrenzyChargesMax": 4,
+  "PowerChargesMax": 3,
+  "defence": {
+    "hitSize": 1000,
+    "meleeEvadeChance": 95,
+    "blockChance": 0,
+    "enemyLevel": 1,
+    "spellSuppressionChance": 100,
+    "takenHit": {
+      "Physical": 880,
+      "Lightning": 220,
+      "Fire": 220,
+      "Cold": 220,
+      "Chaos": 300
+    }
+  },
+  "offence": {
+    "speed": 4.378072,
+    "hitChance": 100,
+    "critChance": 89.43,
+    "totemLimit": null,
+    "hitsPerUse": 1,
+    "minion": null,
+    "hitByType": {
+      "Physical": 483,
+      "Lightning": 23782,
+      "Fire": 0,
+      "Cold": 0,
+      "Chaos": 0
+    },
+    "hitRangeByType": {
+      "Physical": [
+        241.5,
+        724.5
+      ],
+      "Lightning": [
+        3617.9,
+        43946.1
+      ]
+    },
+    "enemyLevel": 1,
+    "kind": "hit",
+    "averageHit": 112801.77316,
+    "skill": "Lightning Arrow",
+    "averageDamage": 112801.77316,
+    "critMultiplier": 5.08,
+    "totalDPS": 493854.28462215
+  }
+}

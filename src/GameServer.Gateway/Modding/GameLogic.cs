@@ -80,6 +80,9 @@ public interface IGameLogic
     /// <summary>For hit-dealt: the player's main skill used n times on a plain target through the game's skill-use entry, in
     /// fast-forward area frames (Modules/Core/Game/HitDealt.cs); null when the rules have no such run.</summary>
     Task<object>? OfflineHitDealt(Player player, int uses) => null;
+    /// <summary>For the offline commands without frames (character-stats, hit-taken): puts the parity suite's combat state
+    /// (<see cref="Player.ParityState"/>) on the player (Modules/Core/Game/ParityState.cs); what could not be applied, or null. <paramref name="inFrames"/>: the player is attached to its area's frames (flasks need them).</summary>
+    Task<string?>? OfflineParityState(Player player, bool inFrames) => null;
 }
 
 /// <summary>A player as mods see it, with its connection.</summary>

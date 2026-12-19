@@ -810,6 +810,7 @@ public sealed class GameLogic : IGameLogic, IWorldAdmissionRules
 
     public object? OfflineHitTaken(Player player, int hitsPerType) => Rules.OfflineHitTakenRun(player, hitsPerType);
     public Task<object>? OfflineHitDealt(Player player, int uses) => Rules.OfflineHitDealtRun(player, uses);
+    public Task<string?>? OfflineParityState(Player player, bool inFrames) => player.ParityState is { } json ? Rules.ApplyParityState(player, json, inFrames) : null;
 
     public async Task Entered(Player player, int level, int ticketLevel)
     {
