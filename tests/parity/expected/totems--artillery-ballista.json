@@ -20,32 +20,32 @@
     ]
   },
   "ailments": {
-    "shock": {
-      "chance": 57.15,
-      "max": 50
-    },
-    "poison": {
-      "seconds": 0,
-      "totalDps": 0,
-      "chance": 0,
-      "dps": 0
-    },
-    "freeze": {
-      "chance": 0
-    },
-    "bleed": {
-      "seconds": 0,
-      "chance": 0,
-      "dps": 0
-    },
     "ignite": {
       "seconds": 4,
       "chance": 57.15,
       "dps": 317.89431634536
     },
+    "shock": {
+      "chance": 57.15,
+      "max": 50
+    },
     "chill": {
       "chance": 0,
       "max": 30
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "poison": {
+      "totalDps": 0,
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
+    },
+    "bleed": {
+      "seconds": 0,
+      "chance": 0,
+      "dps": 0
     }
   },
   "skillDot": null,
@@ -53,10 +53,10 @@
   "Dex": 170,
   "Int": 514,
   "Life": 7073,
-  "Mana": 1541,
+  "Mana": 1837,
   "EnergyShield": 1847,
   "LifeUnreserved": 7073,
-  "ManaUnreserved": 770,
+  "ManaUnreserved": 918,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
@@ -77,54 +77,54 @@
   "MovementSpeedMod": 1.27,
   "EffectiveMovementSpeedMod": 1.27,
   "LifeRegenRecovery": 834.6,
-  "ManaRegenRecovery": 269.7,
+  "ManaRegenRecovery": 321.5,
   "EnduranceChargesMax": 4,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 4,
   "defence": {
+    "enemyLevel": 1,
     "takenHit": {
+      "Lightning": 210,
       "Physical": 840,
       "Chaos": 920,
-      "Lightning": 210,
-      "Fire": 201.6,
-      "Cold": 210
+      "Cold": 210,
+      "Fire": 201.6
     },
-    "spellSuppressionChance": 0,
-    "blockChance": 0,
+    "hitSize": 1000,
     "meleeEvadeChance": 0,
-    "enemyLevel": 1,
-    "hitSize": 1000
+    "blockChance": 0,
+    "spellSuppressionChance": 0
   },
   "offence": {
-    "skill": "Artillery Ballista",
-    "minion": null,
+    "averageHit": 9951.881935,
+    "averageDamage": 9951.881935,
     "critChance": 57.15,
+    "totalDPS": 10054.883913027,
+    "totemLimit": 9,
     "speed": 1.01035,
+    "critMultiplier": 3.74,
+    "hitChance": 100,
+    "enemyLevel": 1,
+    "hitsPerUse": 1,
     "hitByType": {
+      "Lightning": 3682,
       "Physical": 0,
       "Chaos": 0,
-      "Lightning": 3616.2,
-      "Fire": 196.5,
-      "Cold": 0
+      "Cold": 0,
+      "Fire": 196.5
     },
     "hitRangeByType": {
+      "Lightning": [
+        793.8,
+        6570.2
+      ],
       "Fire": [
         98,
         295
-      ],
-      "Lightning": [
-        728,
-        6504.4
       ]
     },
-    "totemLimit": 9,
+    "minion": null,
     "kind": "totem",
-    "hitsPerUse": 1,
-    "averageHit": 9783.045057,
-    "averageDamage": 9783.045057,
-    "critMultiplier": 3.74,
-    "totalDPS": 9884.2995733399,
-    "enemyLevel": 1,
-    "hitChance": 100
+    "skill": "Artillery Ballista"
   }
 }

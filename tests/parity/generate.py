@@ -4,7 +4,11 @@ its passive tree and gear); templates/<template>.json lists its swaps, each one 
 {"variants": [
   {"name": "mirage",                                    # the build is "<template>--<name>"
    "skills": [{"slot": "Body Armour", "main": true,     # replaces the template's skill group in that slot (or adds one)
-               "gems": [["Tornado Shot", 21, 20], ["Mirage Archer", 20, 20, false]]}],  # name, level, quality, enabled
+               "gems": [["Tornado Shot", 21, 20, true, {"part": 2}],     # name, level, quality, enabled, options:
+                       ["Mirage Archer", 20, 20, false]]}],     # "part" is the skill part (Path of Building's skillPart),
+                                                                # "minion" the minion raised (skillMinion, a monster id: a
+                                                                # Raise Spectre gem's also becomes the build's <Spectre>),
+                                                                # "minionSkill" the minion's skill (skillMinionSkill)
    "items": {"Helmet": "Rarity: RARE\\n...",            # Path of Building item text, put in that slot,
              "Ring 1": {"unique": "The Taming"}},      # or a unique by name: its current version, top rolls
    "config": {"conditionOnConsecratedGround": true},   # Config inputs: true/false is a boolean, a number a number
@@ -104,13 +108,21 @@ def unique_text(pob_dir, name):
 
 def _gem_element(gems, spec):
     name, level, quality, *rest = spec
+    options = rest.pop() if rest and isinstance(rest[-1], dict) else {}
     enabled = rest[0] if rest else True
     found = gems.get(name.lower())
     if found is None:
         raise ValueError(f"no gem named {name!r} in Path of Building's Data/Gems.lua")
     gem_id, variant_id, skill_id, full_name = found
-    return ET.Element("Gem", {"gemId": gem_id, "variantId": variant_id, "skillId": skill_id, "nameSpec": full_name,
-                              "level": str(level), "quality": str(quality), "enabled": "true" if enabled else "false"})
+    gem = ET.Element("Gem", {"gemId": gem_id, "variantId": variant_id, "skillId": skill_id, "nameSpec": full_name,
+                             "level": str(level), "quality": str(quality), "enabled": "true" if enabled else "false"})
+    for key, attribute in (("part", "skillPart"), ("minion", "skillMinion"), ("minionSkill", "skillMinionSkill")):
+        if key in options:
+            gem.set(attribute, str(options[key]))
+    unknown = set(options) - {"part", "minion", "minionSkill"}
+    if unknown:
+        raise ValueError(f"gem {name!r}: unknown options {sorted(unknown)}")
+    return gem
 
 
 def render(template, variant, gems, pob_dir):
@@ -135,7 +147,13 @@ def _apply(root, variant, gems, pob_dir):
         for gem in list(skill.findall("Gem")):
             skill.remove(gem)
         for spec in group["gems"]:
-            skill.append(_gem_element(gems, spec))
+            gem = _gem_element(gems, spec)
+            skill.append(gem)
+            if gem.get("skillId") == "RaiseSpectre" and gem.get("skillMinion"):
+                # a spectre is also listed in the build (Path of Building's spectre list), the gem names it by id
+                for old in build.findall("Spectre"):
+                    build.remove(old)
+                ET.SubElement(build, "Spectre", {"id": gem.get("skillMinion")})
         if group.get("main"):
             build.set("mainSocketGroup", str(list(skill_set.findall("Skill")).index(skill) + 1))
     items = root.find("Items")

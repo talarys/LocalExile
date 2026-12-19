@@ -91,6 +91,7 @@ Implicits: 0
 +46% to Lightning Resistance
 +46% to Fire Resistance
 +40 to Intelligence
++70 to maximum Mana
 		</Item>
 		<Item id="7">
 Rarity: RARE
@@ -130,6 +131,7 @@ Implicits: 1
 +46% to Cold Resistance
 +40 to Intelligence
 40% increased Critical Strike Chance for Spells
++70 to maximum Mana
 		</Item>
 		<Item id="10">
 Rarity: RARE
@@ -144,6 +146,7 @@ Implicits: 1
 +46% to Fire Resistance
 +40 to Intelligence
 60% increased Spell Damage
++70 to maximum Mana
 		</Item>
 		<ItemSet id="1">
 			<Slot name="Weapon 1" itemId="1"/>

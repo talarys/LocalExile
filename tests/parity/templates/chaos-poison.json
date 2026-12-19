@@ -1,5 +1,5 @@
 {
-  "_about": "Archetype 8, chaos damage over time with poison and life: a level 100 Poisonous Concoction of Bouncing Pathfinder (Fury Valve, Betrayal's Sting, no weapon, as poe.ninja shows). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; the main-tree notables and keystones at about 50% or more are jewel-cluster nodes, so the usual poison notables stand in), fitted to 3.29 by treefit.py; no second ascendancy (100% have none). Variants: Toxic Rain, Caustic Arrow (a bow and quiver put on).",
+  "_about": "Archetype 8, chaos damage over time with poison and life: a level 100 Poisonous Concoction of Bouncing Pathfinder (Fury Valve, Betrayal's Sting, no weapon, as poe.ninja shows). Tree: the poe.ninja allocation shares (Covens, level 90+, this skill and ascendancy; the main-tree notables and keystones at about 50% or more are jewel-cluster nodes, so the usual poison notables stand in), fitted to 3.29 by treefit.py; no second ascendancy (100% have none). Variants: Toxic Rain, Caustic Arrow (a bow and quiver put on). Five flasks (Eternal Life, Quicksilver, Jade, Basalt, Diamond) and the skill's Life part (the skill adds chaos damage from life flask recovery).",
   "base": {
     "skills": [
       {
@@ -9,7 +9,11 @@
           [
             "Poisonous Concoction of Bouncing",
             20,
-            20
+            20,
+            true,
+            {
+              "part": 2
+            }
           ],
           [
             "Unbound Ailments",
@@ -38,7 +42,14 @@
           ]
         ]
       }
-    ]
+    ],
+    "items": {
+      "Flask 1": "Rarity: NORMAL\nEternal Life Flask\nItem Level: 86\nImplicits: 0",
+      "Flask 2": "Rarity: NORMAL\nQuicksilver Flask\nItem Level: 86\nImplicits: 0",
+      "Flask 3": "Rarity: NORMAL\nJade Flask\nItem Level: 86\nImplicits: 0",
+      "Flask 4": "Rarity: NORMAL\nBasalt Flask\nItem Level: 86\nImplicits: 0",
+      "Flask 5": "Rarity: NORMAL\nDiamond Flask\nItem Level: 86\nImplicits: 0"
+    }
   },
   "variants": [
     {

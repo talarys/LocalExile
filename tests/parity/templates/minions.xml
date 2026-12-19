@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PathOfBuilding>
-	<Build level="100" targetVersion="3_0" bandit="None" pantheonMajorGod="None" pantheonMinorGod="None" characterLevelAutoMode="false" className="Witch" ascendClassName="Necromancer" mainSocketGroup="1" viewMode="TREE"><Spectre id="Metadata/Monsters/AtlasExiles/EyrieInfluenceMonsters/EyrieSeraphArcherSpectre"/></Build>
+	<Build level="100" targetVersion="3_0" bandit="None" pantheonMajorGod="None" pantheonMinorGod="None" characterLevelAutoMode="false" className="Witch" ascendClassName="Necromancer" mainSocketGroup="1" viewMode="TREE"></Build>
 	<Tree activeSpec="1">
 		<Spec title="Default" treeVersion="3_29" classId="3" ascendClassId="1" secondaryAscendClassId="7" nodes="487,1031,1203,1822,2292,3644,4177,4247,4397,5197,5233,5743,6289,6712,6764,7444,7938,8948,9086,9386,9402,9650,10031,10904,11455,11551,14021,14057,14603,14930,14936,17412,17527,17570,17735,17821,18309,18769,18865,19103,19635,21330,21958,22472,22480,23027,24426,24824,25222,26270,26298,26481,27203,27611,27659,27929,28076,28311,28862,29171,29353,30380,30658,31103,32024,32710,33287,33755,34880,35260,36542,36678,36858,36915,36949,37569,37671,38176,38190,39648,39841,40366,40637,40653,41190,41472,41635,42668,42760,42800,43647,43689,44191,44202,44429,44948,46340,48287,48362,48719,49047,49254,49605,49651,51108,51517,52412,53118,53456,54159,54447,55247,55332,55646,55676,57264,58218,59826,59928,60398,60440,60472,60791,61320,61653,62017,62108,63282,63422,63425,63723,63799,64210,64587" masteryEffects="{43647,57179},{28862,62252},{44948,64875},{22480,4500}"/>
 	</Tree>
@@ -155,12 +155,6 @@ Minions have 20% increased maximum Life
 	<Skills activeSkillSet="1">
 		<SkillSet id="1">
 			<Skill enabled="true" mainActiveSkill="1" slot="Body Armour">
-				<Gem gemId="Metadata/Items/Gems/SkillGemRaiseSpectre" variantId="RaiseSpectre" skillId="RaiseSpectre" nameSpec="Raise Spectre" level="20" quality="20" enabled="true" skillMinion="Metadata/Monsters/AtlasExiles/EyrieInfluenceMonsters/EyrieSeraphArcherSpectre" />
-				<Gem gemId="Metadata/Items/Gems/SupportGemMinionDamage" variantId="SupportMinionDamage" skillId="SupportMinionDamage" nameSpec="Minion Damage" level="20" quality="20" enabled="true" />
-				<Gem gemId="Metadata/Items/Gems/SupportGemControlledDestruction" variantId="SupportControlledDestruction" skillId="SupportControlledDestruction" nameSpec="Controlled Destruction" level="20" quality="20" enabled="true" />
-				<Gem gemId="Metadata/Items/Gems/SupportGemPierce" variantId="SupportPierce" skillId="SupportPierce" nameSpec="Pierce" level="20" quality="20" enabled="true" />
-				<Gem gemId="Metadata/Items/Gems/SupportGemReturningProjectiles" variantId="SupportReturningProjectiles" skillId="SupportReturningProjectiles" nameSpec="Returning Projectiles" level="20" quality="20" enabled="true" />
-				<Gem gemId="Metadata/Items/Gems/SupportGemMulticast" variantId="SupportSpellEcho" skillId="SupportSpellEcho" nameSpec="Spell Echo" level="20" quality="20" enabled="true" />
 			</Skill>
 			<Skill enabled="true" mainActiveSkill="1" slot="Gloves">
 				<Gem gemId="Metadata/Items/Gems/SkillGemDiscipline" variantId="Discipline" skillId="Discipline" nameSpec="Discipline" level="20" quality="20" enabled="true" />

@@ -1,5 +1,54 @@
 {
-  "_about": "Archetype 14, aura stacker: a level 100 Guardian with Static Strike in a Judgement Staff (poe.ninja: Static Strike Guardians run The Taming 87%, a staff, Herald of Purity 83%, Melee Physical Damage, Ruthless, Elemental Damage with Attacks) and six aura gems on reservation efficiency. Mind over Matter is not taken by these characters (under 8%), so the build is life-based. No second ascendancy (80% have none). The tree is the poe.ninja's passive lists (Covens, level 90+, class and skill filtered: ascendancy, keystone and mastery shares of 50% or more) fitted to 3.29 by treefit.py.",
+  "_about": "Archetype 14, aura stacker with Mind over Matter: a level 100 Guardian (Templar) with Static Strike in a Judgement Staff, Mind over Matter, and six auras (Discipline, Purity of Ice, Purity of Lightning in a Level 5 Enlighten group; Clarity, Vitality, Precision) held by reservation efficiency (tree: Contemplative Meditation, Sovereignty, Champion of the Cause; amulet anointed with Self-Control) and a 4,300 mana pool (Righteous Decree, Arcane Will, Insightfulness, flat mana on gear), 1,179 mana left unreserved. The attributes and the Guardian ascendancy come from poe.ninja's Static Strike Guardians (The Taming 87%, Herald of Purity 83%, Unwavering Crusade 98%); the tree is that list fitted to 3.29 by treefit.py with Mind over Matter and the reservation and mana notables wanted. Shockwave and Void Shockwave give the same numbers in Path of Building (neither models the extra hit; only the mana multiplier differs), so only the shockwave variant is kept.",
+  "base": {
+    "skills": [
+      {
+        "slot": "Body Armour",
+        "gems": [
+          [
+            "Enlighten Support",
+            5,
+            0
+          ],
+          [
+            "Discipline",
+            20,
+            20
+          ],
+          [
+            "Purity of Ice",
+            20,
+            20
+          ],
+          [
+            "Purity of Lightning",
+            20,
+            20
+          ]
+        ]
+      },
+      {
+        "slot": "Helmet",
+        "gems": [
+          [
+            "Clarity",
+            20,
+            20
+          ],
+          [
+            "Vitality",
+            20,
+            20
+          ],
+          [
+            "Precision",
+            20,
+            20
+          ]
+        ]
+      }
+    ]
+  },
   "variants": [
     {
       "name": "plain"
@@ -33,47 +82,6 @@
             ],
             [
               "Shockwave Support",
-              20,
-              20
-            ],
-            [
-              "Greater Multistrike",
-              20,
-              20
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "name": "void-shockwave",
-      "skills": [
-        {
-          "slot": "Weapon 1",
-          "main": true,
-          "gems": [
-            [
-              "Static Strike",
-              20,
-              20
-            ],
-            [
-              "Melee Physical Damage",
-              20,
-              20
-            ],
-            [
-              "Ruthless",
-              20,
-              20
-            ],
-            [
-              "Elemental Damage with Attacks",
-              20,
-              20
-            ],
-            [
-              "Void Shockwave",
               20,
               20
             ],

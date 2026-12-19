@@ -6,7 +6,6 @@
     "Int": 245
   },
   "ascendancy": {
-    "name": "Hierophant",
     "nodes": [
       1105,
       14870,
@@ -17,25 +16,14 @@
       34434,
       40510,
       44797
-    ]
+    ],
+    "name": "Hierophant"
   },
   "ailments": {
-    "bleed": {
-      "chance": 0,
-      "seconds": 0,
-      "dps": 0
-    },
     "ignite": {
       "chance": 0,
-      "seconds": 4,
-      "dps": 0
-    },
-    "freeze": {
-      "chance": 0
-    },
-    "shock": {
-      "chance": 47.44,
-      "max": 50
+      "dps": 0,
+      "seconds": 4
     },
     "chill": {
       "chance": 0,
@@ -43,9 +31,21 @@
     },
     "poison": {
       "chance": 0,
-      "totalDps": 0,
+      "dps": 0,
       "seconds": 0,
-      "dps": 0
+      "totalDps": 0
+    },
+    "bleed": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0
+    },
+    "freeze": {
+      "chance": 0
+    },
+    "shock": {
+      "chance": 47.44,
+      "max": 50
     }
   },
   "skillDot": null,
@@ -53,10 +53,10 @@
   "Dex": 50,
   "Int": 569,
   "Life": 6602,
-  "Mana": 1748,
+  "Mana": 2044,
   "EnergyShield": 2337,
   "LifeUnreserved": 6602,
-  "ManaUnreserved": 874,
+  "ManaUnreserved": 1022,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
@@ -77,50 +77,50 @@
   "MovementSpeedMod": 1.24,
   "EffectiveMovementSpeedMod": 1.24,
   "LifeRegenRecovery": 382.9,
-  "ManaRegenRecovery": 159.1,
+  "ManaRegenRecovery": 186,
   "EnduranceChargesMax": 4,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 4,
   "defence": {
-    "blockChance": 45,
+    "meleeEvadeChance": 0,
     "enemyLevel": 1,
     "spellSuppressionChance": 0,
-    "hitSize": 1000,
+    "blockChance": 45,
     "takenHit": {
-      "Physical": 840,
-      "Lightning": 210,
-      "Fire": 201.6,
       "Cold": 210,
-      "Chaos": 920
+      "Physical": 840,
+      "Chaos": 920,
+      "Lightning": 210,
+      "Fire": 201.6
     },
-    "meleeEvadeChance": 0
+    "hitSize": 1000
   },
   "offence": {
+    "totemLimit": 3,
+    "skill": "Arc",
+    "minion": null,
     "hitsPerUse": 1,
+    "enemyLevel": 1,
     "speed": 1.1666666666667,
-    "hitByType": {
-      "Physical": 0,
-      "Lightning": 14632.8,
-      "Fire": 0,
-      "Cold": 0,
-      "Chaos": 0
-    },
+    "critChance": 47.44,
     "hitRangeByType": {
       "Lightning": [
-        5401.2,
-        23864.4
+        5672.8,
+        24136
       ]
     },
-    "minion": null,
+    "hitByType": {
+      "Cold": 0,
+      "Physical": 0,
+      "Chaos": 0,
+      "Lightning": 14904.4,
+      "Fire": 0
+    },
     "kind": "totem",
-    "totalDPS": 33107.1587392,
-    "averageHit": 28377.5646336,
-    "enemyLevel": 1,
-    "critMultiplier": 2.98,
-    "critChance": 47.44,
-    "totemLimit": 3,
     "hitChance": 100,
-    "averageDamage": 28377.5646336,
-    "skill": "Arc"
+    "averageHit": 28904.2817728,
+    "averageDamage": 28904.2817728,
+    "critMultiplier": 2.98,
+    "totalDPS": 33721.662068267
   }
 }

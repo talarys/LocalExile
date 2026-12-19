@@ -71,6 +71,9 @@ A template is `templates/<template>.xml` (a character with tree and gear) plus `
 variants, each a build named `<template>--<variant>`. A variant can:
 
 - swap the skill group in a slot (gems by Path of Building's names, with level, quality, enabled);
+- set a gem's options as a last element, `["Raise Spectre", 20, 20, true, {"part": 2, "minion": "<monster id>", "minionSkill": 1}]`:
+  `part` is the skill part (`skillPart`), `minion` the minion raised (`skillMinion`; a Raise Spectre gem's also becomes the
+  build's `<Spectre>`), `minionSkill` the minion's skill (`skillMinionSkill`);
 - put items in slots (Path of Building item text), including uniques;
 - reuse another build's XML with `"xml"`;
 - set a combat state with `"state": {"charges": [...], "flasks": true, "buffs": [...]}`.

@@ -6,6 +6,7 @@
     "Int": 154
   },
   "ascendancy": {
+    "name": "Pathfinder",
     "nodes": [
       1697,
       14156,
@@ -16,36 +17,35 @@
       51101,
       63293,
       64111
-    ],
-    "name": "Pathfinder"
+    ]
   },
   "ailments": {
-    "poison": {
-      "seconds": 2.944,
-      "dps": 1396.68525,
-      "totalDps": 94292.746434432,
-      "chance": 65
-    },
-    "ignite": {
-      "dps": 0,
-      "seconds": 0,
-      "chance": 0
-    },
-    "chill": {
-      "max": 30,
-      "chance": 0
+    "shock": {
+      "chance": 0,
+      "max": 50
     },
     "freeze": {
       "chance": 0
     },
     "bleed": {
+      "chance": 0,
       "dps": 0,
-      "seconds": 0,
-      "chance": 0
+      "seconds": 0
     },
-    "shock": {
-      "max": 50,
-      "chance": 0
+    "ignite": {
+      "chance": 0,
+      "dps": 0,
+      "seconds": 0
+    },
+    "poison": {
+      "chance": 65,
+      "dps": 2136.417,
+      "totalDps": 144233.37431194,
+      "seconds": 2.944
+    },
+    "chill": {
+      "chance": 0,
+      "max": 30
     }
   },
   "skillDot": null,
@@ -82,7 +82,7 @@
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 3,
   "defence": {
-    "hitSize": 1000,
+    "blockChance": 0,
     "takenHit": {
       "Cold": 250,
       "Physical": 1000,
@@ -92,39 +92,39 @@
     },
     "spellSuppressionChance": 8,
     "enemyLevel": 1,
-    "blockChance": 0,
+    "hitSize": 1000,
     "meleeEvadeChance": 95
   },
   "offence": {
-    "kind": "hit",
-    "totemLimit": null,
-    "averageHit": 1502.2,
-    "averageDamage": 1502.2,
-    "critMultiplier": 1.5,
-    "skill": "Poisonous Concoction of Bouncing",
-    "critChance": 7.2,
-    "minion": null,
-    "totalDPS": 37855.44,
-    "speed": 1.26,
     "hitsPerUse": 20,
-    "enemyLevel": 1,
+    "totemLimit": null,
     "hitChance": 100,
     "hitByType": {
       "Cold": 0,
       "Physical": 14.5,
-      "Chaos": 1435.5,
+      "Chaos": 2209.5,
       "Lightning": 0,
       "Fire": 0
     },
     "hitRangeByType": {
-      "Physical": [
-        7,
-        22
-      ],
       "Chaos": [
         1139,
         1732
+      ],
+      "Physical": [
+        7,
+        22
       ]
-    }
+    },
+    "minion": null,
+    "kind": "hit",
+    "speed": 1.26,
+    "skill": "Poisonous Concoction of Bouncing",
+    "averageDamage": 2304.064,
+    "critMultiplier": 1.5,
+    "totalDPS": 58062.4128,
+    "enemyLevel": 1,
+    "critChance": 7.2,
+    "averageHit": 2304.064
   }
 }

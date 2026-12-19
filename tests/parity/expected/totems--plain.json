@@ -20,17 +20,6 @@
     "name": "Hierophant"
   },
   "ailments": {
-    "poison": {
-      "totalDps": 0,
-      "chance": 0,
-      "seconds": 0,
-      "dps": 0
-    },
-    "ignite": {
-      "chance": 0,
-      "seconds": 4,
-      "dps": 0
-    },
     "shock": {
       "max": 50,
       "chance": 47.44
@@ -40,11 +29,22 @@
       "seconds": 0,
       "dps": 0
     },
-    "chill": {
-      "max": 30,
+    "freeze": {
       "chance": 0
     },
-    "freeze": {
+    "ignite": {
+      "chance": 0,
+      "seconds": 4,
+      "dps": 0
+    },
+    "poison": {
+      "totalDps": 0,
+      "chance": 0,
+      "seconds": 0,
+      "dps": 0
+    },
+    "chill": {
+      "max": 30,
       "chance": 0
     }
   },
@@ -53,10 +53,10 @@
   "Dex": 50,
   "Int": 569,
   "Life": 6602,
-  "Mana": 1748,
+  "Mana": 2044,
   "EnergyShield": 2337,
   "LifeUnreserved": 6602,
-  "ManaUnreserved": 874,
+  "ManaUnreserved": 1022,
   "FireResist": 76,
   "ColdResist": 75,
   "LightningResist": 75,
@@ -77,54 +77,54 @@
   "MovementSpeedMod": 1.24,
   "EffectiveMovementSpeedMod": 1.24,
   "LifeRegenRecovery": 382.9,
-  "ManaRegenRecovery": 159.1,
+  "ManaRegenRecovery": 186,
   "EnduranceChargesMax": 4,
   "FrenzyChargesMax": 3,
   "PowerChargesMax": 4,
   "defence": {
-    "spellSuppressionChance": 0,
-    "takenHit": {
-      "Cold": 210,
-      "Chaos": 920,
-      "Physical": 840,
-      "Lightning": 210,
-      "Fire": 201.6
-    },
     "blockChance": 45,
     "hitSize": 1000,
+    "meleeEvadeChance": 0,
     "enemyLevel": 1,
-    "meleeEvadeChance": 0
+    "takenHit": {
+      "Physical": 840,
+      "Chaos": 920,
+      "Lightning": 210,
+      "Fire": 201.6,
+      "Cold": 210
+    },
+    "spellSuppressionChance": 0
   },
   "offence": {
+    "totemLimit": 3,
     "hitsPerUse": 1,
-    "speed": 4.6666666666667,
+    "critChance": 47.44,
+    "hitChance": 100,
+    "enemyLevel": 1,
+    "skill": "Storm Burst of Repulsion",
     "hitByType": {
-      "Cold": 0,
-      "Chaos": 0,
       "Physical": 695.75,
-      "Lightning": 2173.5,
-      "Fire": 0
+      "Chaos": 0,
+      "Lightning": 2242.1,
+      "Fire": 0,
+      "Cold": 0
     },
     "hitRangeByType": {
-      "Lightning": [
-        1687,
-        2660
-      ],
       "Physical": [
         557,
         834.5
+      ],
+      "Lightning": [
+        1755.6,
+        2728.6
       ]
     },
-    "minion": null,
+    "totalDPS": 26587.902876267,
     "kind": "totem",
-    "totalDPS": 25967.064461333,
-    "averageHit": 5564.370956,
-    "averageDamage": 5564.370956,
-    "critChance": 47.44,
-    "hitChance": 100,
-    "totemLimit": 3,
-    "skill": "Storm Burst of Repulsion",
-    "enemyLevel": 1,
-    "critMultiplier": 2.98
+    "minion": null,
+    "averageHit": 5697.4077592,
+    "averageDamage": 5697.4077592,
+    "critMultiplier": 2.98,
+    "speed": 4.6666666666667
   }
 }
