@@ -63,6 +63,19 @@ public static partial class Game
         // sends it again on the next frame, as a held button does. A spell is not: the game accepts each cast as it comes and
         // leaves the cast time to the client, so the run casts again once the last cast has hit (or after two seconds).
         bool attack = SkillsFor(player).IsAttack(skill.Effect);
+        // Just before each hit's damage is worked out: what the hits before it left on the target, then a clean target, so
+        // each hit is measured alone (not raised by an earlier hit's shock or by modifiers that count the target's
+        // ailments). Here and not between uses: a projectile can still be in flight when the next use starts.
+        var ailments = new AilmentTally();
+        int read = 0;
+        using var clean = GameEvents.OutgoingDamage.Add("Game", (who, _, target, packet) =>
+        {
+            if (!ReferenceEquals(target, m) || !ReferenceEquals(who, player)) return packet;
+            double at = AreaTime(player);
+            if (damages.Count > read) { ailments.Read(m, at, damages.Count - read); read = damages.Count; }
+            ClearAilments(m, at);
+            return packet;
+        });
         int uses = 0, refused = 0;
         double first = double.NaN, last = double.NaN;
         ushort sequence = 0;
@@ -87,7 +100,11 @@ public static partial class Game
                 for (double until = AreaTime(player) + 2; damages.Count < uses && AreaTime(player) < until;)
                     await AreaDelay(player, TickSeconds);
         }
-        // The last use's hit, or a projectile still in flight, lands within a few seconds.
+        // The last use's hit, or a projectile still in flight, lands within a few seconds; then what it left on the target.
+        for (double until = AreaTime(player) + 3; damages.Count < uses && AreaTime(player) < until;)
+            await AreaDelay(player, TickSeconds);
+        await AreaDelay(player, TickSeconds);
+        if (damages.Count > read) ailments.Read(m, AreaTime(player), damages.Count - read);
         await AreaDelay(player, 3);
 
         int landed = damages.Count;
@@ -116,9 +133,105 @@ public static partial class Game
             },
             // Uses per second of game time, from the first accepted use to the last, over the uses between them: only for an
             // attack, which the game paces (a spell's pace is the client's).
+            ailments = ailments.Result(),
             pacedBy = attack ? "game" : "client",
             usesPerSecond = !attack || uses < 2 || last <= first ? (double?)null : Math.Round((uses - 1) / (last - first), 4),
             gameSeconds = Math.Round(AreaTime(player) - start, 2),
         };
+    }
+
+    /// <summary>Takes the player's ailments off the target: ignites, bleeds, poisons, Decay, chill, freeze, shock and the
+    /// rule-defined kinds (scorch, brittle, sap and others).</summary>
+    static void ClearAilments(SpawnedMonster m, double now)
+    {
+        m.Ignites.Clear();
+        m.Bleeds.Clear();
+        m.Poisons.Clear();
+        m.Decay.Clear();
+        m.RuleAilments.Clear();
+        foreach (var kind in Enum.GetValues<MonsterElementalAilments.Kind>()) m.Ailments.RemoveActive(kind, now);
+    }
+
+    /// <summary>The ailments the hits of an offline damage-dealt run left on the target, read before the next hit clears
+    /// them: how many readings found each, and the instances' own magnitude, damage per second and duration. A reading
+    /// covers the hits that landed since the last one, normally one (several for a skill that hits several times).</summary>
+    sealed class AilmentTally
+    {
+        public int Samples;
+        int hits, ignited, bleeding, poisoned, shocked, chilled, frozen, poisonStacks;
+        double igniteDps, igniteSeconds, bleedDps, bleedSeconds, poisonDps, poisonSeconds, shock, chill;
+        // Sums of squares of the damage per second, for its standard deviation.
+        double igniteDps2, bleedDps2, poisonDps2;
+
+        public void Read(SpawnedMonster m, double now, int hitsCovered)
+        {
+            Samples++;
+            hits += hitsCovered;
+            var ignite = m.Ignites.Running(now);
+            if (ignite.Count > 0)
+            {
+                ignited++;
+                igniteDps += ignite.StrongestPerSecond;
+                igniteDps2 += ignite.StrongestPerSecond * ignite.StrongestPerSecond;
+                igniteSeconds += ignite.StrongestSeconds;
+            }
+            var bleed = m.Bleeds.Running(now);
+            if (bleed.Count > 0)
+            {
+                bleeding++;
+                bleedDps += bleed.StrongestPerSecond;
+                bleedDps2 += bleed.StrongestPerSecond * bleed.StrongestPerSecond;
+                bleedSeconds += bleed.StrongestSeconds;
+            }
+            var poison = m.Poisons.Running(now);
+            if (poison.Count > 0)
+            {
+                poisoned++;
+                poisonStacks += poison.Count;
+                poisonDps += poison.PerSecond;
+                // Each stack's own damage is not kept apart: the reading's mean per stack stands for its stacks.
+                poisonDps2 += poison.PerSecond * poison.PerSecond / poison.Count;
+                poisonSeconds += poison.MeanSeconds * poison.Count;
+            }
+            double s = m.Ailments.Magnitude(MonsterElementalAilments.Kind.Shock, now);
+            if (s > 0) { shocked++; shock += s; }
+            double c = m.Ailments.Magnitude(MonsterElementalAilments.Kind.Chill, now);
+            if (c > 0) { chilled++; chill += c; }
+            if (m.Ailments.Magnitude(MonsterElementalAilments.Kind.Freeze, now) > 0) frozen++;
+        }
+
+        // Each kind: the share of uses that applied it (%) and, over those uses, the mean of what they applied.
+        public object Result()
+        {
+            double Pct(int k) => Samples == 0 ? 0 : Math.Round(100.0 * k / Samples, 2);
+            static double Mean(double total, int k) => k == 0 ? 0 : Math.Round(total / k, 2);
+            static double Sd(double total, double squares, int k) =>
+                k < 2 ? 0 : Math.Round(Math.Sqrt(Math.Max(0, (squares - total * total / k) / (k - 1))), 2);
+            return new
+            {
+                samples = Samples,
+                hits,
+                ignite = new
+                {
+                    pct = Pct(ignited), dps = Mean(igniteDps, ignited), dpsSd = Sd(igniteDps, igniteDps2, ignited),
+                    seconds = Mean(igniteSeconds, ignited),
+                },
+                bleed = new
+                {
+                    pct = Pct(bleeding), dps = Mean(bleedDps, bleeding), dpsSd = Sd(bleedDps, bleedDps2, bleeding),
+                    seconds = Mean(bleedSeconds, bleeding),
+                },
+                // A poisoned use's stacks, their damage per second each and their duration.
+                poison = new
+                {
+                    pct = Pct(poisoned), stacks = Mean(poisonStacks, poisoned), dps = Mean(poisonDps, poisonStacks),
+                    dpsSd = Sd(poisonDps, poisonDps2, poisonStacks),
+                    seconds = Mean(poisonSeconds, poisonStacks),
+                },
+                shock = new { pct = Pct(shocked), magnitude = Mean(shock, shocked) },
+                chill = new { pct = Pct(chilled), magnitude = Mean(chill, chilled) },
+                freeze = new { pct = Pct(frozen) },
+            };
+        }
     }
 }

@@ -271,6 +271,21 @@ public sealed class MonsterIgnites
         return next;
     }
 
+    /// <summary>The instances running at <paramref name="now"/>: how many, the strongest one's damage per second and its whole
+    /// duration (read-only; the parity suite's ailment measurement).</summary>
+    public (int Count, double StrongestPerSecond, double StrongestSeconds) Running(double now)
+    {
+        int count = 0;
+        Ignite? best = null;
+        foreach (var ignite in active)
+            if (ignite.From <= now && now < ignite.Until)
+            {
+                count++;
+                if (best is not { } b || ignite.DamagePerSecond > b.DamagePerSecond) best = ignite;
+            }
+        return best is { } s ? (count, s.DamagePerSecond, s.Until - s.From) : (0, 0, 0);
+    }
+
     /// <summary>Whether any active instance was applied at or before <paramref name="maxId"/> (or any active instance when null).</summary>
     public bool HasActiveUpTo(long? maxId)
     {

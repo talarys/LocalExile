@@ -519,6 +519,22 @@ public sealed class MonsterPoisons
             ? new(at, remaining, (best.DamagePerSecond, best.Until), count, new(source.From, source.Loot), source.Owner) : null;
     }
 
+    /// <summary>The stacks running at <paramref name="now"/>: how many, their total damage per second and their mean whole
+    /// duration (read-only; the parity suite's ailment measurement).</summary>
+    public (int Count, double PerSecond, double MeanSeconds) Running(double now)
+    {
+        int count = 0;
+        double perSecond = 0, seconds = 0;
+        foreach (var p in active)
+            if (p.From <= now && now < p.Until)
+            {
+                count++;
+                perSecond += p.DamagePerSecond;
+                seconds += p.Until - p.From;
+            }
+        return (count, perSecond, count == 0 ? 0 : seconds / count);
+    }
+
     /// <summary>The highest damage stack still running at <paramref name="now"/>, or the one the death that cleared the
     /// poisons ended (<see cref="ClearAtDeath"/>): a deferred kill callback keeps the state of that death.</summary>
     public (double DamagePerSecond, double Until)? Strongest(double now) =>

@@ -115,7 +115,8 @@ def update_expected(builds, pob_dir, pob_out):
         source = {"_about": "Path of Building phase 1 numbers for builds/" + name + ".xml, from PobHeadless "
                             "(run.py --update-expected, evryBuild " + datetime.date.today().isoformat() + ").",}
         (EXPECTED / f"{name}.json").write_text(json.dumps({**source, "requirements": dump["requirements"],
-                                                           "ascendancy": dump["ascendancy"], **dump["phase1"], "defence": dump["defence"],
+                                                           "ascendancy": dump["ascendancy"], "ailments": dump["ailments"],
+                                                           **dump["phase1"], "defence": dump["defence"],
                                                            "offence": dump["offence"]},
                                                           indent=2) + "\n", encoding="utf-8")
 
@@ -381,7 +382,7 @@ def count_text(rows):
     return ", ".join(f"{v} {k}" for k, v in counts.items())
 
 
-def write_report(results, out_dir, exports=None, damage=None, dealt=None):
+def write_report(results, out_dir, exports=None, damage=None, dealt=None, ailing=None):
     """results: {build: (phase 1 rows, error)}; damage: {build: (damage-taken rows, error)}; dealt: {build: (damage-dealt
     rows, error)} (offline runs only; a build with no main skill has none)."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -390,6 +391,7 @@ def write_report(results, out_dir, exports=None, damage=None, dealt=None):
     exports = exports or {}
     damage = damage or {}
     dealt = dealt or {}
+    ailing = ailing or {}
     bad = False
     for name, (rows, error) in results.items():
         lines += [f"## {name}", ""]
@@ -399,7 +401,7 @@ def write_report(results, out_dir, exports=None, damage=None, dealt=None):
         if error:
             invalid = error.startswith("invalid:")
             lines += [(f"Not compared: {error}" if invalid else f"Stage failed: {error}"), ""]
-            summary.append((name, "invalid" if invalid else "failed", "-", "-"))
+            summary.append((name, "invalid" if invalid else "failed", "-", "-", "-"))
             bad = True
             continue
         lines += [compare.render_table(rows), ""]
@@ -419,13 +421,22 @@ def write_report(results, out_dir, exports=None, damage=None, dealt=None):
             else:
                 lines += ["### Damage dealt", "", compare.render_table(dealt_rows, sample=True), ""]
                 dealt_text = count_text(dealt_rows)
-        summary.append((name, count_text(rows), damage_text, dealt_text))
+        ailing_text = "-"
+        if name in ailing:
+            ailing_rows, ailing_error = ailing[name]
+            if ailing_error:
+                ailing_text = "not compared"
+            elif ailing_rows:
+                lines += ["### Ailments", "", compare.render_table(ailing_rows, sample=True), ""]
+                ailing_text = count_text(ailing_rows)
+        summary.append((name, count_text(rows), damage_text, dealt_text, ailing_text))
         bad = bad or any(r["status"] == "mismatch" for r in rows) \
             or any(r["status"] == "mismatch" for r in damage.get(name, ([], None))[0]) \
-            or any(r["status"] == "mismatch" for r in dealt.get(name, ([], None))[0])
-    lines += ["## Summary", "", "| build | numbers | damage taken | damage dealt |", "|---|---|---|---|"]
-    for name, counts, damage_text, dealt_text in summary:
-        lines.append(f"| {name} | {counts} | {damage_text} | {dealt_text} |")
+            or any(r["status"] == "mismatch" for r in dealt.get(name, ([], None))[0]) \
+            or any(r["status"] == "mismatch" for r in ailing.get(name, ([], None))[0])
+    lines += ["## Summary", "", "| build | numbers | damage taken | damage dealt | ailments |", "|---|---|---|---|---|"]
+    for name, counts, damage_text, dealt_text, ailing_text in summary:
+        lines.append(f"| {name} | {counts} | {damage_text} | {dealt_text} | {ailing_text} |")
     (out_dir / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return summary, bad
 
@@ -456,6 +467,7 @@ def main():
     results = {}
     damage = {}
     dealt = {}
+    ailing = {}
     server = Server(args.port_base) if args.live else None
     exports = {}
     if args.pob:
@@ -520,14 +532,16 @@ def main():
                     hit = dealt_dumps[name]
                     if isinstance(hit, Exception):
                         dealt[name] = ([], str(hit))
+                        ailing[name] = ([], str(hit))
                     else:
                         dealt[name] = (compare.compare_dealt(expected.get("offence"), hit), None)
+                        ailing[name] = (compare.compare_ailments(expected.get("ailments"), hit), None)
             except (StageError, subprocess.CalledProcessError) as e:
                 results[name] = ([], str(e))
     finally:
         if started and not args.keep_server:
             server.stop()
-    summary, bad = write_report(results, HERE / "reports" / today, exports, damage, dealt)
+    summary, bad = write_report(results, HERE / "reports" / today, exports, damage, dealt, ailing)
     print((HERE / "reports" / today / "report.md").read_text(encoding="utf-8"))
     return 1 if bad else 0
 

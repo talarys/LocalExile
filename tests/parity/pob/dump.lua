@@ -120,6 +120,53 @@ local offence = {
 	totalDPS = output.TotalDPS or 0,
 }
 
+-- The main skill's ailments on the plain target, per hit (the server's hit-dealt reads them off the target before each
+-- hit). A chance per hit, critical strikes weighted in: Path of Building's own per-hit value where it has one, else its
+-- chance on a non-critical and on a critical hit weighed by the critical strike chance. A damaging ailment counts only
+-- when it deals damage (a critical strike's ignite chance with no fire damage ignites nothing). Chill has no chance:
+-- any hit that can chill does, Path of Building's rule as the game's.
+local function perHit(name)
+	if output[name .. "ChancePerHit"] then return output[name .. "ChancePerHit"] end
+	if output[name .. "ChanceOnHit"] or output[name .. "ChanceOnCrit"] then
+		local crit = (output.CritChance or 0) / 100
+		return (1 - crit) * (output[name .. "ChanceOnHit"] or 0) + crit * (output[name .. "ChanceOnCrit"] or 0)
+	end
+	return output[name .. "Chance"] or 0
+end
+-- Path of Building gives shock and freeze a chance whatever the hit holds; it inflicts them only from the damage types
+-- that can (calcAverageSourceDamage): the ailment's own type unless the skill has <Type>Cannot<Ailment>, any other with
+-- <Type>Can<Ailment>.
+local skillModList, skillCfg
+pcall(function()
+	local skill = mode.calcsTab.mainEnv.player.mainSkill
+	skillModList, skillCfg = skill.skillModList, skill.skillCfg
+end)
+local function canInflict(ailment, ownType)
+	for damageType, average in pairs(hitByType) do
+		if average > 0 then
+			if damageType == ownType then
+				if not (skillModList and skillModList:Flag(skillCfg, damageType .. "Cannot" .. ailment)) then return true end
+			elseif skillModList and skillModList:Flag(skillCfg, damageType .. "Can" .. ailment) then
+				return true
+			end
+		end
+	end
+	return false
+end
+local function damaging(name)
+	local dps = output[name .. "DPS"] or 0
+	return { chance = dps > 0 and perHit(name) or 0, dps = dps, seconds = output[name .. "Duration"] or 0 }
+end
+local ailments = {
+	ignite = damaging("Ignite"),
+	bleed = damaging("Bleed"),
+	poison = damaging("Poison"),
+	shock = { chance = canInflict("Shock", "Lightning") and perHit("Shock") or 0, max = output.MaximumShock or 0 },
+	chill = { chance = canInflict("Chill", "Cold") and 100 or 0, max = output.MaximumChill or 0 },
+	freeze = { chance = canInflict("Freeze", "Cold") and perHit("Freeze") or 0 },
+}
+ailments.poison.totalDps = output.TotalPoisonDPS or 0
+
 local requirements = {
 	Str = output.ReqStr or 0,
 	Dex = output.ReqDex or 0,
@@ -142,5 +189,5 @@ for key, value in pairs(output) do
 end
 
 local out = assert(io.open(EB_OUT, "wb"))
-out:write(dkjson.encode({ build = EB_BUILD_XML, phase1 = phase1, requirements = requirements, ascendancy = ascendancy, defence = defence, offence = offence, raw = raw }, { indent = true, keyorder = phase1Keys }))
+out:write(dkjson.encode({ build = EB_BUILD_XML, phase1 = phase1, requirements = requirements, ascendancy = ascendancy, ailments = ailments, defence = defence, offence = offence, raw = raw }, { indent = true, keyorder = phase1Keys }))
 out:close()

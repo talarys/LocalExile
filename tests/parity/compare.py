@@ -191,6 +191,63 @@ def compare_dealt(offence, dealt):
     return rows
 
 
+DURATION_TOLERANCE = 0.01  # relative: an ailment's duration comes from the skill's stats, not a roll
+
+
+def compare_ailments(ailments, dealt):
+    """The main skill's ailments on the plain target (Path of Building's ailments section) against what the server's
+    hit-dealt run read off the target before each hit (its "ailments").
+
+    Rows, for each ailment either side applies: the chance (the share of the readings that found it, within
+    AVOIDANCE_SIGMAS standard errors of Path of Building's per-hit chance, taken over the hits a reading covers); for
+    ignite, bleed and poison the damage per second of one instance (within AVOIDANCE_SIGMAS standard errors of the
+    server's sample, at least half a point) and its duration (within 1%); for shock and chill the effect the target took,
+    against Path of Building's maximum (the plain target is level 1, so any hit reaches it)."""
+    if ailments is None:
+        return [{"key": "ailments", "status": "missing", "pob": None, "server": None, "diff": None,
+                 "stat": "ailments", "sample": "no ailments section in expected/"}]
+    run = dealt["run"]
+    found = run.get("ailments")
+    if "error" in run or not found or not found.get("samples"):
+        return [{"key": "ailments", "status": "missing", "pob": None, "server": None, "diff": None,
+                 "stat": "hit-dealt ailments", "sample": run.get("error", "no readings")}]
+    n = found["samples"]
+    per_reading = found["hits"] / n if n else 1
+    rows = []
+    for kind in ("ignite", "bleed", "poison", "shock", "chill", "freeze"):
+        pob, server = ailments.get(kind, {}), found.get(kind, {})
+        chance = min(1.0, pob.get("chance", 0) / 100)
+        share = server.get("pct", 0) / 100
+        if chance == 0 and share == 0:
+            continue
+        title = kind.capitalize()
+        # A reading covers the hits that landed since the last one: it finds the ailment if any of them applied it.
+        expected = 1 - (1 - chance) ** per_reading
+        ok = within_share(share, expected, n) if 0 < expected < 1 else abs(share - expected) < 1e-9
+        rows.append({"key": f"{title}Chance", "status": "match" if ok else "mismatch", "pob": round(expected * 100, 2),
+                     "server": round(share * 100, 2), "diff": round((share - expected) * 100, 2),
+                     "stat": "hit-dealt ailments", "sample": f"{n} readings"})
+        applied = round(share * n)
+        if kind in ("ignite", "bleed", "poison") and applied > 0 and pob.get("dps"):
+            count = applied if kind != "poison" else max(applied, round(server.get("stacks", 1) * applied))
+            se = server.get("dpsSd", 0) / math.sqrt(count)
+            allowed = max(AVOIDANCE_SIGMAS * se, 0.5)
+            ok = abs(server["dps"] - pob["dps"]) <= allowed
+            rows.append({"key": f"{title}DPS", "status": "match" if ok else "mismatch", "pob": round(pob["dps"], 2),
+                         "server": server["dps"], "diff": server["dps"] - pob["dps"], "stat": "hit-dealt ailments",
+                         "sample": f"{count} {'stacks' if kind == 'poison' else 'instances'}, ±{allowed:.2f}"})
+            ok = math.isclose(server["seconds"], pob["seconds"], rel_tol=DURATION_TOLERANCE)
+            rows.append({"key": f"{title}Duration", "status": "match" if ok else "mismatch", "pob": pob["seconds"],
+                         "server": server["seconds"], "diff": server["seconds"] - pob["seconds"],
+                         "stat": "hit-dealt ailments", "sample": f"{count} {'stacks' if kind == 'poison' else 'instances'}"})
+        if kind in ("shock", "chill") and applied > 0 and pob.get("max"):
+            ok = math.isclose(server["magnitude"], pob["max"], abs_tol=0.5)
+            rows.append({"key": f"{title}Effect", "status": "match" if ok else "mismatch", "pob": pob["max"],
+                         "server": server["magnitude"], "diff": server["magnitude"] - pob["max"],
+                         "stat": "hit-dealt ailments", "sample": f"{applied} readings, against the maximum"})
+    return rows
+
+
 def render_table(rows, sample=False):
     """A markdown table of the rows: the server stat each number came from, or (sample=True) how many hits it counts."""
     last = "sample" if sample else "server stat"
