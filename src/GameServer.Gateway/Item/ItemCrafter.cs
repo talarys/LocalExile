@@ -35,6 +35,13 @@ public static class ItemCrafter
         ("legacy", "Legacy / unreferenced"),
     ];
 
+    /// <summary>The Presence flag stats of Eldritch mods and the ClientStrings Id of the text that wraps their other lines.</summary>
+    static readonly (string Stat, string Key)[] PresenceWrappers =
+    [
+        ("local_influence_mod_requires_unique_monster_presence", "InfluenceStatConditionPresenceUniqueMonster"),
+        ("local_influence_mod_requires_celestial_boss_presence", "InfluenceStatConditionPresenceCelestialBoss"),
+    ];
+
     /// <summary>Bases a tool can craft: modifiable items with mods (equipment, flasks, jewels, maps …), no gems, stacks or
     /// placeholder rows.</summary>
     public static bool Craftable(ItemCatalog items, ItemCatalog.BaseType t) =>
@@ -373,6 +380,19 @@ public static class ItemCrafter
                         ["text"] = v.Text,
                         ["handlers"] = new JsonArray([.. v.Handlers.Select(h => (JsonNode)new JsonArray(h.Name, h.Stat))]),
                     })]),
+                };
+        // A mod gated on a boss in your Presence has a flag stat the client words with no stat description: it wraps the
+        // mod's other lines in a ClientStrings text ("While a Pinnacle Atlas Boss is in your Presence, {0}").
+        var wrappers = ClientTables.TableOrEmpty("ClientStrings").ToDictionary(r => r.Text("Id") ?? "", r => r.Text("Text"), StringComparer.Ordinal);
+        var presenceStats = mods.Values.SelectMany(m => m.Stats).Select(s => s.Name).Distinct(StringComparer.Ordinal);
+        foreach (var (stat, key) in PresenceWrappers)
+            if (presenceStats.Contains(stat, StringComparer.Ordinal) && wrappers.GetValueOrDefault(key) is { Length: > 0 } wrap)
+                yield return new JsonObject
+                {
+                    ["type"] = "desc",
+                    ["stats"] = new JsonArray(JsonValue.Create(stat)),
+                    ["variants"] = new JsonArray(),
+                    ["wrap"] = wrap,
                 };
         foreach (var w in rolls.Words.Where(w => w.List is 1 or 2))
             yield return new JsonObject { ["type"] = "word", ["list"] = w.List, ["key"] = w.Key, ["text"] = w.Text };

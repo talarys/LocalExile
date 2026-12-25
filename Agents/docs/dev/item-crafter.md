@@ -24,7 +24,7 @@ loading the game module that answers the uniques' `volatile` flag).
 | `quality` | a quality type of a catalyst or a map chisel: `id` (AlternateQualityTypes Id), `name` (as the item shows it), `item` (the currency); for a jewellery type also what it raises by its percentage: `raises` (implicit, prefix, suffix, enchant; `explicit` for a modifier that is neither prefix nor suffix) of the modifiers with any of `tags` (empty for all) |
 | `passive` | a passive an anointment can allocate: `value` (its PassiveSkillGraphId), `name`, `oils` (the three that give it), `stats` (`id`, `value`) |
 | `gem` | a gem or one of its variants: `id` (BaseItemTypes Id), `variant`, `name`, `kind` (ordinary, transfigured, trarthan, vaal, awakened, exceptional), `support`, `colour` (red, green, blue, white), `maxLevel`, `corruptedLevel` (what corruption can raise it to), `requirements` (per level from 1: `[level, str, dex, int]`), `imbues` (true on a donor support gem that can be imbued onto a skill gem via `gem.imbued`) |
-| `desc` | `stats`, `variants`: `when` (one condition per stat), `text`, `handlers` (`[name, stat]`, stat 1-based) |
+| `desc` | `stats`, `variants`: `when` (one condition per stat), `text`, `handlers` (`[name, stat]`, stat 1-based); `wrap` (only on the Eldritch Presence flag stats, with no `variants`): the ClientStrings text that conditions the mod's other lines, "While a Pinnacle Atlas Boss is in your Presence, {0}" (each line of the mod goes in place of `{0}`) |
 | `word` | `list` (1 prefix, 2 suffix), `key` (Words.dat HASH32, what `/item_give` takes), `text` |
 
 Bases are the modifiable ones with mods: equipment, flasks, jewels, maps; no stackables or placeholder rows. Gems have
