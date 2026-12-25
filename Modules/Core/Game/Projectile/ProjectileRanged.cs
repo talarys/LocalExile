@@ -53,7 +53,7 @@ public static partial class Game
         var (delay, release) = OrdinaryRangedContact(player, attackSeconds, projectileId, sequence, clientClock: lockstep);
         var pen = projectileId == OrdinaryRangedAttack.Wand
             ? SchedulePoetsPen(player, session, SkillCatalog.FirstSkillId, sequence, action, acceptedAt + attackSeconds, aim) : null;
-        int repeats = SelfAttackRepeats(CharacterPlayerStats(player));
+        int repeats = DefaultRangedAttackRepeats(CharacterPlayerStats(player));
         for (int repeat = 0; repeat <= repeats; repeat++)
         {
             int ordinal = repeat;
@@ -61,7 +61,7 @@ public static partial class Game
             session.Schedule(ProjectileRuntime.Time(lockstep ? LockstepShotAt(started, delay) : started + AttackReleaseDelay(delay)),
                 () => OrdinaryRangedReleaseCurrent(player, action, epoch)
                     && OrdinaryRangedAttack.ProjectileId(WeaponProfileFor(player, activeSet: true)) == projectileId
-                    && (ordinal == 0 || SelfAttackRepeats(CharacterPlayerStats(player)) >= ordinal),
+                    && (ordinal == 0 || DefaultRangedAttackRepeats(CharacterPlayerStats(player)) >= ordinal),
                 () => CaptureOrdinaryRangedProjectile(player, session, aim, projectileId, sequence, criticalRoll,
                     release, distiller, (uint)(repeats - ordinal), ordinal == 0 ? TakeDefaultBowArrows(player) : 0),
                 ordinal == 0 ? pen : null);
@@ -319,20 +319,33 @@ public static partial class Game
     // then draws those shots itself: a release of that projectile creates no object from here on (ClientPredicted). The
     // record is built in the send gate that writes it (SendSkills, the charge and buff updates), so ClientDrawnShot is
     // the record the client has by the frame of a release, which reads it then.
+    static readonly SkillStatOverlay DefaultExcludedOverlay = new(
+        new Dictionary<uint, int>(0),
+        [],
+        new HashSet<uint> { Stat.PhysicalDamageReductionRating, Stat.PhysicalDamageReductionRatingPlusPct });
+
     public static IReadOnlyList<GrantedSkill> PlayerDefaultSkills(Player player, IReadOnlyList<(uint, int)> stats,
-        IReadOnlyDictionary<uint, int> character)
+        IReadOnlyDictionary<uint, int> character) =>
+        PlayerDefaultSkills(player, stats, character, baseSnapshot: null);
+
+    internal static IReadOnlyList<GrantedSkill> PlayerDefaultSkills(Player player, IReadOnlyList<(uint, int)> stats,
+        IReadOnlyDictionary<uint, int> character, SkillBaseStats? baseSnapshot)
     {
         var counts = OrdinaryRangedCountStats(player, character);
-        var overrides = counts.ToDictionary(s => s.Item1, s => s.Item2);
+        Dictionary<uint, int>? overrides = counts.Count == 0 ? null : counts.ToDictionary(s => s.Item1, s => s.Item2);
+        if (OrdinaryRangedAttack.ProjectileId(WeaponProfileFor(player, activeSet: true)) is not null
+            && DefaultRangedAttackRepeats(character) is int defaultRepeats and > 0)
+            (overrides ??= [])[Stat.AttackRepeatCount] = defaultRepeats;
         if (StrikesPreviousLocation(character)
             && SkillEffectId(player, SkillCatalog.FirstSkillId) is { } attack
             && SkillsFor(player).IsStrike(SkillsFor(player).EffectRow(attack)))
-            overrides[Stat.MeleeStrikeSkillNumberOfPreviousLocationsToStrike] = 1;
+            (overrides ??= [])[Stat.MeleeStrikeSkillNumberOfPreviousLocationsToStrike] = 1;
         if (character.GetValueOrDefault(Stat.ModifiersToClawAttackSpeedAlsoAffectUnarmedMeleeAttackSpeed) != 0
             || character.GetValueOrDefault(Stat.UniqueBodyArmourUnarmedMeleeAttackSpeedPlusPctFinal) != 0
             || character.GetValueOrDefault(Stat.HollowPalmTechniqueMeleeSkillAttackSpeedPlusPctFinalFromKeystone) != 0
             || character.GetValueOrDefault(Stat.SuppressingFireDebuffNonMeleeAttackSpeedPlusPctFinal) != 0
-            || character.GetValueOrDefault(Stat.AttacksYouUseYourselfAttackSpeedPlusPctFinalFromLioneyeGlare) != 0)
+            || character.GetValueOrDefault(Stat.AttacksYouUseYourselfAttackSpeedPlusPctFinalFromLioneyeGlare) != 0
+            || character.GetValueOrDefault(Stat.EchoingShrineAttackSpeedPlusPctFinal) != 0)
         {
             var weapon = WeaponFor(player);
             int speed = weapon.IncreasedAttackSpeed(character);
@@ -343,18 +356,42 @@ public static partial class Game
             {
                 // This projection is for the default attack record. Gem skills start with the shared character speed
                 // and apply their own melee and weapon conditions.
-                var weaponStats = weapon.Melee
-                    ? WeaponStats(player, weapon, new Dictionary<uint, int>(character) { [Stat.MainHandAttackSpeedPlusPct] = defaultSpeed })
-                    : WeaponStats(player, weapon, character, defaultMainHandSpeed: defaultSpeed);
+                var weaponStats = WeaponStats(player, weapon, character, defaultMainHandSpeed: defaultSpeed);
                 foreach (var (key, value) in weaponStats)
                     if (key is Stat.MainHandAttackSpeedPlusPct or Stat.HundredTimesAttacksPerSecond or Stat.HundredTimesDamagePerSecond)
-                        overrides[key] = value;
+                        (overrides ??= [])[key] = value;
             }
         }
-        var skills = SkillsFor(player).PlayerDefaults([.. stats.Where(s =>
-            s.Item1 is not (Stat.PhysicalDamageReductionRating or Stat.PhysicalDamageReductionRatingPlusPct)
-                && !overrides.ContainsKey(s.Item1)),
-            .. overrides.Select(s => (s.Key, s.Value))]);
+        IReadOnlyList<(uint, int)> defaultStats;
+        if (overrides is null && baseSnapshot is not null)
+        {
+            defaultStats = new OverlaySkillStats(baseSnapshot, DefaultExcludedOverlay);
+        }
+        else if (overrides is null)
+        {
+            var list = new List<(uint, int)>(stats.Count);
+            for (int i = 0; i < stats.Count; i++)
+            {
+                var pair = stats[i];
+                if (pair.Item1 is not (Stat.PhysicalDamageReductionRating or Stat.PhysicalDamageReductionRatingPlusPct))
+                    list.Add(pair);
+            }
+            defaultStats = list;
+        }
+        else
+        {
+            var list = new List<(uint, int)>(stats.Count + overrides.Count);
+            for (int i = 0; i < stats.Count; i++)
+            {
+                var pair = stats[i];
+                if (pair.Item1 is not (Stat.PhysicalDamageReductionRating or Stat.PhysicalDamageReductionRatingPlusPct)
+                    && !overrides.ContainsKey(pair.Item1))
+                    list.Add(pair);
+            }
+            foreach (var (k, v) in overrides) list.Add((k, v));
+            defaultStats = list;
+        }
+        var skills = SkillsFor(player).PlayerDefaults(defaultStats);
         player.Connection.DefaultAttackRecordLockstep = player.Connection.LockstepClient;
         player.Connection.ClientDrawnShot = counts.Count > 0 && skills.Count > 0
             ? OrdinaryRangedAttack.ProjectileId(WeaponProfileFor(player, activeSet: true)) : null;

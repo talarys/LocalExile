@@ -441,6 +441,13 @@ public static partial class Game
             double duration = ShieldWeapon(player, skillId) is { } shieldWeapon
                 ? SupportedOffHandAttackSeconds(player, skillId, shieldWeapon)
                 : PreBypassOrAttackSeconds(player, skillId, state.Sequence, state.CooldownUse, starting: true);
+            if (!player.Connection.LockstepClient && IsWhirlingBlades(SkillsFor(player).EffectId(gem.Effect)))
+            {
+                var wbLanding = state.ActionToken is not null || state.Context.MovedByCast
+                    ? state.To
+                    : MovementLanding(player, gem.Effect, state.From, state.To, skillId, state.Context.Flags);
+                duration = WhirlingBladesDuration(duration, state.From, wbLanding);
+            }
             double now = state.Context.SwingAt ?? AreaTime(player);
             double next = player.NextAttackAt;
             bool ready = AttackReadyAt(player, now, next, duration);
@@ -765,10 +772,9 @@ public static partial class Game
             BeginCycloneStages(player, skillId, paymentGem, state.Action, state.ChannelGeneration.Value, at);
             if (player.ChannelMovement.Skill != 0) SyncCycloneMovementStats(player, at);
             else if (walkChanges) player.ApplyMovementSpeedAt(at);
-            if (IsMovingChannel(player, gem.Effect))
+            if (IsMovingChannel(player, gem.Effect) && !player.Connection.LockstepClient)
             {
-                // Cyclone starts moving on Frame 0 at the action's frame start (no Walk.Cancel stall): apply its initial
-                // cursor aim now; the lockstep aim bookkeeping below remembers it so the first 0x192 does not duplicate.
+                // A lockstep client's first path waits for the next frame's start (RepathLockstepCyclone).
                 ChannelAimedAt(player, state.To.X, state.To.Y, at);
             }
         }
@@ -778,7 +784,8 @@ public static partial class Game
         if (IsMovingChannel(player, gem.Effect) && player.Connection.LockstepClient)
         {
             double at = player.Connection.LockstepFrame?.Start ?? AreaTime(player);
-            player.LastLockstepChannelAim = (state.To, at);
+            // Due at the next frame's start, then every 100 ms from this one.
+            player.LastLockstepChannelAim = (state.To, at - CycloneRepathInterval);
             player.LastLockstepChannelSentAim = state.To;
             player.LockstepChannelAimPending = false;
         }
@@ -922,12 +929,16 @@ public static partial class Game
             return await RepeatSummonCast(player, skillId, state.RecoveryGeneration, state.TotemPlacementCurrent, false,
                 async () => await SummonSentinelOfRadianceAsync(player, skillId, sentinel, state.To, state.TotemPlacementCurrent) != 0);
         if (gem.Name is not null && !IsTotemSkill(player, skillId) && SummonData.Find(SkillsFor(player).EffectId(gem.Effect)) is { } summon)
-            return await CastSummon(player, skillId, summon, state.To, state.TargetId, state.RecoveryGeneration, state.TotemPlacementCurrent,
+        {
+            var at = context.TriggeredCurrent is null && summon.Family is "RagingSpirit" or "HolyRelic"
+                ? state.From : state.To;
+            return await CastSummon(player, skillId, summon, at, state.TargetId, state.RecoveryGeneration, state.TotemPlacementCurrent,
                 plannedCorpse: state.PlannedCorpse);
+        }
         if (gem.Name is not null && !IsTotemSkill(player, skillId) && IsDesecrateEffect(SkillsFor(player).EffectId(gem.Effect)))
             return CompleteSupportedUse(await Desecrate(player, skillId, state.To, state.Current));
         if (gem.Name is not null && IsTotemSkill(player, skillId)
-            && TotemVariety(player, gem.Effect, SupportedSkill(player, skillId).Stats) is { } totem)
+            && TotemVariety(player, skillId, gem.Effect, SupportedSkill(player, skillId).Stats) is { } totem)
         {
             _ = PlaceTotem(player, skillId, gem.Effect, gem.Level, totem,
                 TotemPlacementPoint(player, skillId, state.From, state.To), state.TotemPlacementCurrent,

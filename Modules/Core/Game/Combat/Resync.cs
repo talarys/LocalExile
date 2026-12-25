@@ -26,15 +26,15 @@ public static partial class Game
         // The next path queries beyond each step by the player's collision search radius
         // (see Step). A monster centred just outside the landing region can close its exit.
         int radius = landing ? ResyncRadius + player.Walk.Size + 4 : ResyncRadius;
-        var candidates = landing ? player.Area.MonstersNear(playerAt, radius) : player.Area.Monsters;
+        var candidates = landing ? player.Area.MonstersNear(playerAt, radius, includeNonTargetable: true) : player.Area.Monsters;
         foreach (var (id, m) in candidates)
         {
-            if (m.Dead || m.Life <= 0 || m.Asleep) continue;
+            if (m.Dead || m.Life <= 0 || m.Asleep || LivingCollision.PlayerPassesThrough(m)) continue;
             var at = m.Walk.Position(now);
             if (Dist(at, playerAt) > radius) continue;
             if (landing)
             {
-                if (!m.Hostile || !LivingCollision.Blocks(m) || LivingCollision.PlayerPassesThrough(m)
+                if (!m.Hostile || !LivingCollision.Blocks(m)
                     || m.Walk.Slides || m.Walk.ChargesThrough) continue;
                 // A Positioned correction clears the client's current walk and partial step.
                 // Keep the estimate on that same cell until the next monster order.
@@ -287,7 +287,7 @@ public static partial class Game
     }
 
     static bool QuickstepEnemy(SpawnedMonster enemy) =>
-        enemy is { Hostile: true, Dead: false, Life: > 0, OwnerId: null, WorldHidden: false };
+        enemy is { Hostile: true, Dead: false, Life: > 0, OwnerId: null, WorldHidden: false, NonTargetable: false };
 
     // Resolve Dash through the current terrain-aware landing before payment and commit it in the same
     // admission transaction: a blocked endpoint or a stale action cannot displace the player without a paid use.
@@ -299,10 +299,24 @@ public static partial class Game
             || !SkillsFor(player).IsMovement(effect) || !player.ProjectileActive(player.ProjectileEpoch)
             || !player.Connection.PlayerSent || player.PlayerLife == 0 || player.Paused || player.Closed || player.LeavingArea
             || player.RageRetired || player.PendingTransfer is not null || InTown(player)
-            || player.Layout.Walkable is not { } walkable || player.Layout.GridW <= 0 || player.Layout.GridH <= 0)
+            || player.Layout.Walkable is null || player.Layout.GridW <= 0 || player.Layout.GridH <= 0)
             return false;
         double now = acceptedAt ?? ProjectileWorldTime(player);
         from = player.Walk.Position(now);
+        return TryDashLandingFrom(player, effect, from, aim, out to, skill, flags);
+    }
+
+    internal static bool TryDashLandingFrom(Player player, int effect, (int X, int Y) from, (int X, int Y) aim,
+        out (int X, int Y) to, ushort skill = 0, ushort flags = 0)
+    {
+        to = default;
+        if (!IsDashMovementEffect(SkillsFor(player).EffectId(effect)) || !SkillsFor(player).IsTravel(effect)
+            || !SkillsFor(player).IsMovement(effect) || !player.ProjectileActive(player.ProjectileEpoch)
+            || !player.Connection.PlayerSent || player.PlayerLife == 0 || player.Paused || player.Closed
+                || player.LeavingArea
+            || player.RageRetired || player.PendingTransfer is not null || InTown(player)
+            || player.Layout.Walkable is not { } walkable || player.Layout.GridW <= 0 || player.Layout.GridH <= 0)
+            return false;
         // Bound the raw client aim before MovementLanding subtracts coordinates or projects the native distance.
         if (aim == from || aim.X < 0 || aim.Y < 0 || aim.X >= player.Layout.GridW || aim.Y >= player.Layout.GridH
             || from.X < 0 || from.Y < 0 || from.X >= player.Layout.GridW || from.Y >= player.Layout.GridH
@@ -312,8 +326,26 @@ public static partial class Game
         if (landing == from || landing.X < 0 || landing.Y < 0 || landing.X >= player.Layout.GridW
             || landing.Y >= player.Layout.GridH || !walkable(landing.X, landing.Y) || player.Barrier.Contains(landing))
             return false;
-        return !player.Blockers.Any(b => Math.Max(Math.Abs((long)landing.X - b.X), Math.Abs((long)landing.Y - b.Y))
-            - b.Size < 2);
+        return !ClientPathfinder.ObjectBlocks(player.Blockers, landing.X, landing.Y,
+            LivingCollision.PlayerSize + 1, LivingCollision.PlayerSize + 4);
+    }
+
+    internal static (int X, int Y) DashRepeatAim(AreaLayout layout, (int X, int Y) from, (int X, int Y) origin,
+        (int X, int Y) aim)
+    {
+        long dx = (long)aim.X - origin.X;
+        long dy = (long)aim.Y - origin.Y;
+        if (dx == 0 && dy == 0) return from;
+        int maxX = layout.GridW - 1, maxY = layout.GridH - 1;
+        if (maxX < 0 || maxY < 0) return from;
+        double scale = 1.0;
+        if (from.X + dx < 0) scale = Math.Min(scale, -(double)from.X / dx);
+        else if (from.X + dx > maxX) scale = Math.Min(scale, (double)(maxX - from.X) / dx);
+        if (from.Y + dy < 0) scale = Math.Min(scale, -(double)from.Y / dy);
+        else if (from.Y + dy > maxY) scale = Math.Min(scale, (double)(maxY - from.Y) / dy);
+        if (scale <= 0 || !double.IsFinite(scale)) return from;
+        return (Math.Clamp(from.X + (int)Math.Round(dx * scale), 0, maxX),
+            Math.Clamp(from.Y + (int)Math.Round(dy * scale), 0, maxY));
     }
 
     internal static double FlameDashPointToSegment((int X, int Y) p, (int X, int Y) a, (int X, int Y) b)
@@ -447,7 +479,7 @@ public static partial class Game
                 }
                 if (walk.ReachedGoal || player.ChannelSkill != 0 || now < player.NextAttackAt) return null;
                 var at = walk.Position(now);
-                foreach (var (_, m) in player.Area.MonstersNear(at, ResyncRadius))
+                foreach (var (_, m) in player.Area.MonstersNear(at, ResyncRadius, includeNonTargetable: true))
                     if (m.Hostile && !m.Asleep && LivingCollision.Blocks(m) && !LivingCollision.PlayerPassesThrough(m)
                         && Dist(m.Walk.Position(now), at) <= ResyncRadius)
                         return InstanceProtocol.Teleport(player.Id, at.X, at.Y, worldZ: InstanceProtocol.FollowTerrainZ);

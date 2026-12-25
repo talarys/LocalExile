@@ -310,7 +310,7 @@ public partial class Program
             // makes (ViewOf) is that player's alone.
             var view = ViewOf.Value;
             foreach (var record in batch.Records)
-                delta.Add(new(record.Object?.Id ?? 0, record.CopyBytes(), record.Log,
+                delta.Add(new(record.Object?.Id ?? 0, record.Bytes, record.Log,
                     record.Kind == OutputRecord.RecordKind.Immediate ? WorldOrder.First : record.Order, record.Kind switch
                     {
                         OutputRecord.RecordKind.Immediate => AreaDelta.Kind.Message,
@@ -402,13 +402,12 @@ public partial class Program
         try
         {
             WorldOutput.Frame frame;
-            if (player.Closed || player.Connection.WorldOutput.Closed || player.Paused) return false;
+            if (OutputEnded(player) || player.Paused) return false;
             frame = player.Connection.WorldOutput.TakeFrame();
             player.Connection.ServerFrame++;
             player.Connection.Performance.Frame(player.Connection.ServerFrame);
             if (player.Connection.LockstepClient) player.Connection.LockstepFrame = next;
             committed = true;
-            player.Connection.TurnFrame();
             long writing = Stopwatch.GetTimestamp();
             int bytes = 0;
             // The frame's records and its end in one write. Prepend S→C 0x0023 for any unseen non-monster object types
@@ -460,6 +459,9 @@ public partial class Program
         catch { if (committed) FailWorldOutput(player); throw; }
         finally { gate?.Release(); }
     }
+
+    /// <summary>Whether no record is written to this player's connection any more: nothing is sent through it, too.</summary>
+    public static bool OutputEnded(Player player) => player.Closed || player.Connection.WorldOutput.Closed;
 
     // The connection's own records and the area's frame (the same records for every connection: what is for this one), in
     // the client's frame order.

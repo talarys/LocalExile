@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Threading.Channels;
 using GameServer.Core.Diagnostics;
 using GameServer.Core.Projectiles;
@@ -145,12 +146,19 @@ public static partial class Game
             : multiplier;
 
     /// <summary>One gameplay pump and one presentation consumer per connection, regardless of projectile count.</summary>
-    public sealed partial class ProjectileSession : IOrderedProjectileWorld, IProjectileRuntime
+    public sealed partial class ProjectileSession : IProjectileSweepWorld, IProjectileRuntime
     {
         public readonly Player Player;
         readonly int epoch;
         readonly Channel<Func<Task>> output = Channel.CreateBounded<Func<Task>>(
             new BoundedChannelOptions(8192) { SingleReader = true, SingleWriter = false, FullMode = BoundedChannelFullMode.Wait });
+        // One step's hit burst goes out as one ordered output item, so a dense frame cannot fill the channel with thousands
+        // of per-hit entries; the total pending intents stay bounded instead (the real memory guard).
+        const int MaxQueuedOutputIntents = 65536;
+        readonly Lock stepOutputGate = new();
+        List<Func<Task>>? stepOutput;
+        int stepOutputDepth;
+        long queuedOutputIntents;
         // One experience update for as many kills as arrive before the record is written: a pack kill commits one per
         // corpse, and a hundred of them were a hundred packets and a hundred gate turns queued ahead of the same
         // burst's corpse explosions and loot (live 2026-11-17: the tail of a burst landed about two seconds late).
@@ -169,9 +177,15 @@ public static partial class Game
                 return [InstanceEntities.PlayerExperienceUpdate(Player.Id, value)];
             });
         }
-        sealed class Visual(uint id, ProjectileHeight height)
+        sealed class Visual(uint id, ProjectileHeight height, GameArea? area = null)
         {
             public readonly uint Id = id;
+            // Where it is shown: given for every visual in unremoved (damage grounds are not).
+            public readonly GameArea Area = area!;
+            // The removal has one emitter: the queued removal that claims it as it is projected, or TakeFromArea. While
+            // the create is being sent, TakeFromArea leaves the emitting to its sender, after the create. All three
+            // under MoveGate.
+            public bool RemovalClaimed, Creating, RemoveAfterCreate;
             public ProjectileHeight Height = height;
             public bool Created, Ended, SecondFormStarted;
             public ProjectileArc? Arc;
@@ -183,11 +197,53 @@ public static partial class Game
             // queued to write it. A redirect replaces the pending move instead of being dropped as superseded.
             public byte[][]? PendingGlide;
             public bool GlideQueued;
+            // The latest move's duration, whether it is still to be written, and the game time it ends at once written.
+            public float GlideSeconds;
+            public bool GlideUnsent;
+            public long GlideEnds;
+            // A flight that has ended but whose object flies on: its pending move is still written.
+            public bool FliesOn;
+            // The simulation builds a flight's moves while the output task writes them: the two meet under this for a move's
+            // creation, sending and removal. Some reads, on the simulation side and in the output side's record
+            // snapshots, are unlocked. Never held across an await.
+            public readonly Lock MoveGate = new();
             // An ended flight whose stop keeps the object (an impact clip, a stuck arrow) is still created when its
             // creation snapshot runs late: the shot then appears at its impact rather than not at all.
             public bool StaysAfterEnd;
+            // A create on the output side and a teardown that asks whether there is an object to remove meet under
+            // MoveGate: the create sees the teardown and builds nothing, or the teardown sees the create and removes it.
+            // A flight commits with CreateCommitted, because its Created waits for the move its create carries.
+            public bool CreateCommitted;
+            public bool TryCreate()
+            {
+                lock (MoveGate)
+                {
+                    if (Ended) return false;
+                    return Created = true;
+                }
+            }
+            public bool ClaimRemoval()
+            {
+                lock (MoveGate)
+                {
+                    if (RemovalClaimed) return false;
+                    return RemovalClaimed = true;
+                }
+            }
+            public bool End()
+            {
+                lock (MoveGate)
+                {
+                    Ended = true;
+                    return Created || CreateCommitted;
+                }
+            }
         }
         readonly Dictionary<long, Visual> visuals = [];
+        // Objects whose removal has not gone out, by object id: flights, effects and their children, Bladestorms, Rage
+        // Vortex storms, Brine Torrent and Judgement visuals. Invalidate retires them from here, whatever list of their
+        // own they have left.
+        readonly System.Collections.Concurrent.ConcurrentDictionary<uint, Visual> unremoved = new();
         readonly Dictionary<long, ProjectileAimHeight.Ray> flightRays = [];
         readonly Dictionary<long, (int X, int Y)> breakSegmentOrigin = [];
         // Sleeping bodies can return with the same key. Detached bodies with no other owner can be collected.
@@ -196,6 +252,8 @@ public static partial class Game
         Func<ProjectileActorKey, long, int>? curseTargetSplit;
         int generation, seed;
         bool invalid;
+        readonly Lock yieldCtsGate = new();
+        CancellationTokenSource? outputYieldCts = new();
         readonly IDisposable? lifetime;
         public ProjectileRuntime Runtime { get; }
         public Task OutputCompleted { get; }
@@ -333,6 +391,34 @@ public static partial class Game
                 });
         }
 
+        // Coalesce multi-kill charge presentations & stat rebuilds across one projectile step while keeping
+        // ChargeSession.Step synchronous on every hit so chronological charge counts remain exact.
+        bool chargePresentationPending;
+        string? chargeStatsPendingWhy;
+        public void QueueChargePresentation()
+        {
+            if (stepping) { chargePresentationPending = true; return; }
+            PresentCharges();
+        }
+        public void QueueChargeStats(string why)
+        {
+            if (stepping) { chargeStatsPendingWhy ??= why; return; }
+            Enqueue(() => SendChargeStats(Player, why));
+        }
+        void FlushPendingCharges()
+        {
+            if (chargePresentationPending)
+            {
+                chargePresentationPending = false;
+                PresentCharges();
+            }
+            if (chargeStatsPendingWhy is { } why)
+            {
+                chargeStatsPendingWhy = null;
+                Enqueue(() => SendChargeStats(Player, why));
+            }
+        }
+
         public void Advance()
         {
             // Match the existing XP -> connection lock order. Kill reactions may gain XP synchronously.
@@ -342,6 +428,7 @@ public static partial class Game
                 if (!Player.Paused)
                 {
                     using var statScope = new PlayerStatScope(Player);
+                    BeginOutputBatch();
                     stepping = true;
                     try
                     {
@@ -350,7 +437,7 @@ public static partial class Game
                         DrainInfernalBlowDeaths();
                         DrainInfernalCryDeaths();
                         TickChannelTriggers(Player, this, AreaTime(Player));
-                        Runtime.AdvanceTo(Math.Max(Runtime.Now, ProjectileRuntime.Time(AreaTime(Player))));
+                        AdvanceFlights(Math.Max(Runtime.Now, ProjectileRuntime.Time(AreaTime(Player))));
                         TickVaalEarthquake(Runtime.Now / (double)ProjectileRuntime.QuantaPerSecond);
                         ReconcileBladestorms();
                         ReconcileTrarthus();
@@ -358,11 +445,20 @@ public static partial class Game
                     finally
                     {
                         stepping = false;
+                        FlushPendingCharges();
                         FlushPendingGemExperience();
                         FlushPendingFlaskBar();
+                        EndOutputBatch();
                     }
                 }
             }
+        }
+
+        void AdvanceFlights(long at)
+        {
+            // Even an empty flight list can have a scheduled impact. Keep drains, ground effects and
+            // publication in the enclosing step regardless of whether the runtime can just move its clock.
+            if (!Runtime.TryAdvanceIdleTo(at)) Runtime.AdvanceTo(at);
         }
 
         public void AdvanceTo(long at)
@@ -371,6 +467,7 @@ public static partial class Game
             {
                 if (!Active) { Invalidate(); return; }
                 using var statScope = new PlayerStatScope(Player);
+                BeginOutputBatch();
                 stepping = true;
                 try
                 {
@@ -378,7 +475,7 @@ public static partial class Game
                     DrainEarthshatterDetonations();
                     DrainInfernalBlowDeaths();
                     DrainInfernalCryDeaths();
-                    Runtime.AdvanceTo(at);
+                    AdvanceFlights(at);
                     TickVaalEarthquake(Runtime.Now / (double)ProjectileRuntime.QuantaPerSecond);
                     ReconcileBladestorms();
                     ReconcileTrarthus();
@@ -386,8 +483,10 @@ public static partial class Game
                 finally
                 {
                     stepping = false;
+                    FlushPendingCharges();
                     FlushPendingGemExperience();
                     FlushPendingFlaskBar();
+                    EndOutputBatch();
                 }
             }
         }
@@ -483,6 +582,7 @@ public static partial class Game
             using var mutation = LevelUpdatesFor(Player).Gate.EnterScope();
             if (invalid) return;
             invalid = true;
+            lock (yieldCtsGate) outputYieldCts?.Cancel();
             lifetime?.Dispose();
             ClearPods();
             ClearDamageGrounds();
@@ -539,12 +639,24 @@ public static partial class Game
             }
             // Clear publishes teardown events that remove the visuals. Once invalid, their queued
             // removals cannot run, so pass live objects to the replacement generation first.
-            foreach (var visual in visuals.Values)
-                if (visual.Created) RetireSkillEffectObject(visual.Id);
-                else Player.UntrackProjectileObject(visual.Id);
+            // invalid is already set and End marks the visual under MoveGate: a create not committed by then builds
+            // nothing.
+            foreach (var visual in unremoved.Values) RemoveInactive(visual, visual.End());
+            unremoved.Clear();
             Runtime.Clear();
+            foreach (var cached in actorOf.Values) cached.Motion.Detach();
+            actorOf.Clear();
+            sweepMonsters.Clear();
+            allMonsters.Clear();
+            Array.Clear(actorSlots);
             vaalCausticTrailStarts?.Clear();
-            visuals.Clear(); flightRays.Clear(); breakSegmentOrigin.Clear(); later.Clear(); output.Writer.TryComplete();
+            visuals.Clear(); flightRays.Clear(); breakSegmentOrigin.Clear();
+            lock (later)
+            {
+                later.Clear();
+                laterScheduled = false;
+            }
+            output.Writer.TryComplete();
         }
 
         void RetireSkillEffectObject(uint id)
@@ -555,8 +667,137 @@ public static partial class Game
                 Player.RetiredCombatObjects.Add(id);
         }
 
+        // A removal once the session is inactive (Invalidate, or a remove call around it). A closed session sends nothing
+        // more and a leaving one has its records dropped, so the area takes the object here; a staying session's object is
+        // retired to the replacement combat generation.
+        void RemoveInactive(Visual visual, bool made, string? log = null)
+        {
+            if (!made) { Player.UntrackProjectileObject(visual.Id); return; }
+            RetireSkillEffectObject(visual.Id);
+            if (Player.Closed || Player.LeavingArea) TakeFromArea(visual, log);
+        }
+
+        // A removal outside the output queue, once. A teardown does not take the send gate, so the create may still be
+        // being sent: its sender then removes the object, so that no record of the create follows the removal.
+        void TakeFromArea(Visual visual, string? log = null)
+        {
+            lock (visual.MoveGate)
+            {
+                if (!visual.ClaimRemoval()) return;
+                if (visual.Creating) { visual.RemoveAfterCreate = true; return; }
+            }
+            RemoveFromArea(visual, log);
+        }
+
+        // From the area's replay table and its other players' view.
+        void RemoveFromArea(Visual visual, string? log = null)
+        {
+            var area = visual.Area;
+            var remove = InstanceProtocol.RemoveObject(visual.Id);
+            area.Objects.RecordDirect(visual.Id, remove, AreaDelta.Kind.Remove, Player, log);
+            if (area.Owned) area.Delta.RemoveSharedObject(visual.Id, remove, log);
+            else if (area.Driven) area.Defer(a => a.Delta.RemoveSharedObject(visual.Id, remove, log));
+        }
+
+        async Task SendOwnCreate(uint id, Func<byte[]?> create, string? log, bool wake,
+            Func<IReadOnlyList<byte[]>?>? afterCreation = null)
+        {
+            if (unremoved.TryGetValue(id, out var visual))
+                lock (visual.MoveGate) visual.Creating = true;
+            bool built = false, refused = false;
+            byte[]? Build()
+            {
+                var bytes = create();
+                built |= bytes is not null;
+                return bytes;
+            }
+            try
+            {
+                bool admitted = await SendWorldCreate(Player, id, Build, log, wake: wake, awaitBirth: false,
+                    afterCreation: afterCreation);
+                refused = built && !admitted;
+            }
+            finally
+            {
+                if (visual is not null)
+                {
+                    bool remove;
+                    lock (visual.MoveGate)
+                    {
+                        visual.Creating = false;
+                        (remove, visual.RemoveAfterCreate) = (visual.RemoveAfterCreate, false);
+                        // A create built and then refused (the output closed) went nowhere: nothing is left to remove.
+                        if (refused) (remove, visual.RemovalClaimed) = (false, true);
+                    }
+                    if (remove) RemoveFromArea(visual);
+                }
+            }
+        }
+
         public void Enqueue(Func<Task> intent) =>
             Write(WrapCelestialAttackIntent(WrapMasterDistillerAsync(intent)), keepsWorldGroup: false);
+
+        void BeginOutputBatch()
+        {
+            lock (stepOutputGate)
+            {
+                stepOutputDepth++;
+                if (stepOutputDepth == 1) stepOutput = [];
+            }
+        }
+
+        void EndOutputBatch()
+        {
+            bool failed = false;
+            lock (stepOutputGate)
+            {
+                if (--stepOutputDepth != 0) return;
+                var batch = stepOutput;
+                stepOutput = null;
+                if (batch is not { Count: > 0 }) return;
+                if (!Active)
+                {
+                    Interlocked.Add(ref queuedOutputIntents, -batch.Count);
+                    return;
+                }
+                if (!output.Writer.TryWrite(() => RunOutputBatch(batch)))
+                {
+                    Interlocked.Add(ref queuedOutputIntents, -batch.Count);
+                    failed = true;
+                }
+            }
+            if (failed) OutputBacklogExceeded();
+        }
+
+        bool TryQueueOutput(Func<Task> intent)
+        {
+            lock (stepOutputGate)
+            {
+                if (!Active) return true;
+                if (Interlocked.Increment(ref queuedOutputIntents) > MaxQueuedOutputIntents)
+                {
+                    Interlocked.Decrement(ref queuedOutputIntents);
+                    return false;
+                }
+                if (stepOutput is { } batch)
+                {
+                    batch.Add(intent);
+                    return true;
+                }
+                if (output.Writer.TryWrite(intent)) return true;
+                Interlocked.Decrement(ref queuedOutputIntents);
+                return false;
+            }
+        }
+
+        async Task RunOutputBatch(List<Func<Task>> batch)
+        {
+            for (int i = 0; i < batch.Count && Active; i++)
+            {
+                if (i > 0) Interlocked.Decrement(ref queuedOutputIntents);
+                await batch[i]();
+            }
+        }
 
         // keepsWorldGroup: an intent that a world group may be sent ahead of (an immediate packet, a later item's marker);
         // anything else closes the open group, so no record goes out before an intent queued ahead of it.
@@ -565,14 +806,14 @@ public static partial class Game
             if (!Active) return;
             if (keepsWorldGroup)
             {
-                if (output.Writer.TryWrite(intent)) return;
+                if (TryQueueOutput(intent)) return;
             }
             else
             {
                 lock (worldGroupGate)
                 {
                     openWorld = null;
-                    if (output.Writer.TryWrite(intent)) return;
+                    if (TryQueueOutput(intent)) return;
                 }
             }
             OutputBacklogExceeded();
@@ -582,7 +823,7 @@ public static partial class Game
         {
             if (!Active) return; // Area retirement can complete the writer while an intent is being queued.
             // Never stall gameplay or silently lose ordered lifecycle/inventory packets on a slow socket.
-            Console.WriteLine($"[gateway] {Player.Connection.Remote} projectile output backlog exceeded 8192 intents; closing connection");
+            Console.WriteLine($"[gateway] {Player.Connection.Remote} projectile output backlog exceeded {MaxQueuedOutputIntents} intents; closing connection");
             Player.Closed = true; Invalidate(); Player.Connection.Disconnect();
         }
         // A kill's aftermath (its loot roll, its explosion, the remaining-monsters count) waits behind the presentation
@@ -591,32 +832,131 @@ public static partial class Game
         // explosion's kills). Such work goes back behind whatever was queued when its turn came, each item on its own turn,
         // for at most LaterYield, and the later work keeps its own order. A shorter bound (250 ms) let one pile's twelve
         // loot rolls run back to back and held the next Fireball's hits 300 ms.
-        readonly System.Collections.Concurrent.ConcurrentQueue<(Func<Task> Work, long Since)> later = new();
+        // One readiness marker represents the FIFO. Only the head can run, and it yields
+        // to the entire current output group until its own deadline.
+        readonly Queue<(Func<Task> Work, long Since)> later = new();
+        bool laterScheduled;
         static readonly TimeSpan LaterYield = TimeSpan.FromSeconds(2);
+        const double LaterSliceMs = 8.0;
+        const double OutputSliceMs = 12.0;
         public void EnqueueLater(Func<Task> work)
         {
-            later.Enqueue((work, System.Diagnostics.Stopwatch.GetTimestamp()));
-            Write(RunLater, keepsWorldGroup: true);
-        }
-        Task RunLater()
-        {
-            if (!later.TryPeek(out var next)) return Task.CompletedTask;
-            // Each later item has one marker in the queue (this one runs): the rest of the queue's count is presentation.
-            if (output.Reader.Count > later.Count - 1 && System.Diagnostics.Stopwatch.GetElapsedTime(next.Since) < LaterYield)
+            bool overflow;
+            lock (later)
             {
-                Write(RunLater, keepsWorldGroup: true);
-                return Task.CompletedTask;
+                if (!Active) return;
+                overflow = later.Count + Volatile.Read(ref queuedOutputIntents) - (laterScheduled ? 1 : 0) >= MaxQueuedOutputIntents;
+                if (!overflow)
+                {
+                    later.Enqueue((work, System.Diagnostics.Stopwatch.GetTimestamp()));
+                    if (laterScheduled) return;
+                    laterScheduled = true;
+                }
             }
-            return later.TryDequeue(out next) ? next.Work() : Task.CompletedTask;
+            if (overflow) OutputBacklogExceeded();
+            else Write(RunLater, keepsWorldGroup: true);
         }
 
-        public void PresentCharges() => Packet(() =>
+        async Task RunLater()
         {
-            _ = CharacterPlayerStats(Player);
-            var (packet, changed) = CurrentChargePresentationLocked(Player, Player.Connection.Remote);
-            if (changed) Player.Minions.StatRevision++;
-            return packet;
-        });
+            bool handedOff = false;
+            bool cleared = false;
+            try
+            {
+                long sliceStart = System.Diagnostics.Stopwatch.GetTimestamp();
+                int ran = 0;
+                while (Active)
+                {
+                    Func<Task> work;
+                    lock (later)
+                    {
+                        if (!later.TryPeek(out var next))
+                        {
+                            laterScheduled = false;
+                            cleared = true;
+                            return;
+                        }
+                        if (Volatile.Read(ref queuedOutputIntents) > 0
+                            && System.Diagnostics.Stopwatch.GetElapsedTime(next.Since) < LaterYield)
+                            break;
+                        if (ran > 0 && Player.Frames.Running
+                            && System.Diagnostics.Stopwatch.GetElapsedTime(sliceStart)
+                                .TotalMilliseconds >= LaterSliceMs)
+                            break;
+                        work = later.Dequeue().Work;
+                    }
+                    await work();
+                    ran++;
+                }
+                if (!Active || Player.Closed || Player.LeavingArea)
+                {
+                    if ((Player.Closed || Player.LeavingArea) && !invalid)
+                        Invalidate();
+                    else
+                        lock (later) { later.Clear(); laterScheduled = false; }
+                    cleared = true;
+                    return;
+                }
+                lock (later)
+                {
+                    if (later.Count == 0 || !Active)
+                    {
+                        laterScheduled = false;
+                        cleared = true;
+                        return;
+                    }
+                }
+                Write(RunLater, keepsWorldGroup: true);
+                handedOff = true;
+            }
+            finally
+            {
+                if (!handedOff && !cleared)
+                    lock (later) laterScheduled = false;
+            }
+        }
+
+        readonly Lock chargePresentationGate = new();
+        bool chargePresentationQueued;
+        // One pending presentation snapshot per drain: a dense projectile burst refreshes charges on many hits in one
+        // frame, and each refresh used to fill an output slot (and a frame send gate) of its own.
+        public void PresentCharges()
+        {
+            if (!Active) return;
+            lock (chargePresentationGate)
+            {
+                if (chargePresentationQueued) return;
+                chargePresentationQueued = true;
+            }
+            Write(PresentChargesNow, keepsWorldGroup: true);
+        }
+
+        async Task PresentChargesNow()
+        {
+            try
+            {
+                while (Active)
+                {
+                    bool completed = false;
+                    await Send(Player, [], null, atGate: () =>
+                    {
+                        if (!Active || Player.Paused) return null;
+                        lock (chargePresentationGate) chargePresentationQueued = false;
+                        _ = CharacterPlayerStats(Player);
+                        var (packet, changed) = CurrentChargePresentationLocked(Player, Player.Connection.Remote);
+                        if (changed) Player.Minions.StatRevision++;
+                        completed = true;
+                        return packet;
+                    });
+                    if (completed) return;
+                    await AreaDelay(Player, 0.016);
+                }
+            }
+            finally
+            {
+                lock (chargePresentationGate) chargePresentationQueued = false;
+            }
+        }
         public void Packet(byte[] bytes, string? log = null) => Packet(() => bytes, log);
         public void Packet(Func<byte[]?> snapshot, string? log = null) => Write(async () =>
         {
@@ -681,12 +1021,12 @@ public static partial class Game
             {
                 bool completed = false;
                 // The shared create path also retains predictive out-of-frame flights for joining viewers.
-                await SendWorldCreate(Player, id, () =>
+                await SendOwnCreate(id, () =>
                 {
                     if (!Active || Player.Paused) return null;
                     completed = true;
                     return create();
-                }, log, awaitBirth: false, afterCreation: glide);
+                }, log, wake: false, afterCreation: glide);
                 if (completed || Player.Connection.WorldOutput.Closed) return;
                 await AreaDelay(Player, 0.016);
             }
@@ -705,7 +1045,7 @@ public static partial class Game
                 if (create || remove)
                 {
                     if (openWorld is { } active) (active.Barred ??= []).Add(id);
-                    if (output.Writer.TryWrite(() => SendWorldRecordsNow(id, snapshot, log, create, remove, wake))) return;
+                    if (TryQueueOutput(() => SendWorldRecordsNow(id, snapshot, log, create, remove, wake))) return;
                 }
                 else if (openWorld is { } open && open.Barred?.Contains(id) != true)
                 {
@@ -715,7 +1055,7 @@ public static partial class Game
                 else
                 {
                     var group = new WorldGroup(new(id, snapshot, log));
-                    if (output.Writer.TryWrite(() => SendWorldGroup(group)))
+                    if (TryQueueOutput(() => SendWorldGroup(group)))
                     {
                         openWorld = group;
                         return;
@@ -788,12 +1128,19 @@ public static partial class Game
         {
             while (Active)
             {
-                bool completed = false;
+                bool completed = false, claimed = false;
+                Visual? removed = null;
+                if (remove) unremoved.TryGetValue(id, out removed);
                 byte[][]? Project()
                 {
                     if (!Active || Player.Paused) return null;
                     completed = true;
                     if (snapshot() is not { } records) return null;
+                    if (removed is not null)
+                    {
+                        if (!removed.ClaimRemoval()) return null;
+                        claimed = true;
+                    }
                     if (create || remove) return records;
                     List<byte[]>? kept = null;
                     for (int i = 0; i < records.Length; i++)
@@ -808,28 +1155,76 @@ public static partial class Game
                     return kept is null ? records : [.. kept];
                 }
                 if (create)
-                    await SendWorldCreate(Player, id, () => Project() is { } records ? records.Single() : null,
-                        log, wake: wake, awaitBirth: false);
+                    await SendOwnCreate(id, () => Project() is { } records ? records.Single() : null, log, wake);
                 else if (remove)
-                    await SendWorldRecordsEndingInRemoval(Player, id, Project, log);
+                {
+                    bool sent = false;
+                    try { sent = await SendWorldRecordsEndingInRemoval(Player, id, Project, log); }
+                    // Claimed but refused (the connection closed under it): the area still loses the object.
+                    finally { if (claimed && !sent) RemoveFromArea(removed!); }
+                }
                 else
                     await SendWorldRecords(Player, id, Project, log);
+                if (completed && remove) unremoved.TryRemove(id, out _);
                 if (completed || Player.Connection.WorldOutput.Closed) return;
                 await AreaDelay(Player, 0.016);
             }
+        }
+
+        Task<bool> YieldOutputFrameAsync()
+        {
+            if (!Active || Player.Closed || Player.LeavingArea) return Task.FromResult(false);
+            if (!Player.Frames.Running) return Task.FromResult(true);
+            CancellationToken token;
+            lock (yieldCtsGate)
+            {
+                if (outputYieldCts is not { } cts) return Task.FromResult(false);
+                token = cts.Token;
+            }
+            return Player.Frames.WaitNextFrameAsync(token);
         }
 
         async Task RunOutput()
         {
             try
             {
-                await foreach (var intent in output.Reader.ReadAllAsync())
-                    if (Active)
+                while (await output.Reader.WaitToReadAsync())
+                {
+                    long sliceStart = System.Diagnostics.Stopwatch.GetTimestamp();
+                    while (output.Reader.TryRead(out var intent))
                     {
+                        Interlocked.Decrement(ref queuedOutputIntents);
+                        if (!Active) continue;
+                        long frameBefore = Player.Frames.Frame;
                         ProjectileOutputGuard.Value = () => Active;
                         try { await intent(); }
                         finally { ProjectileOutputGuard.Value = null; }
+                        if (!Active || Player.Closed || Player.LeavingArea) continue;
+                        if (Player.Frames.Frame != frameBefore)
+                        {
+                            sliceStart = System.Diagnostics.Stopwatch.GetTimestamp();
+                        }
+                        else if (Player.Frames.Running && output.Reader.Count > 0
+                            && System.Diagnostics.Stopwatch.GetElapsedTime(sliceStart)
+                                .TotalMilliseconds >= OutputSliceMs)
+                        {
+                            if (!await YieldOutputFrameAsync())
+                            {
+                                if (!Active || Player.Closed || Player.LeavingArea) { Invalidate(); return; }
+                                sliceStart = System.Diagnostics.Stopwatch.GetTimestamp();
+                                break;
+                            }
+                            sliceStart = System.Diagnostics.Stopwatch.GetTimestamp();
+                        }
                     }
+                }
+            }
+            catch (OperationCanceledException) when (!Active || !CurrentGameWork)
+            { Invalidate(); }
+            catch (OperationCanceledException ex)
+            {
+                Console.WriteLine($"[gateway] {Player.Connection.Remote} projectile output canceled: {ex.Message}");
+                Invalidate();
             }
             catch (Exception ex) when (ex is IOException or ObjectDisposedException)
             { Player.Closed = true; Invalidate(); }
@@ -837,6 +1232,17 @@ public static partial class Game
             {
                 Console.WriteLine($"[gateway] {Player.Connection.Remote} projectile output failed: {ex}");
                 Player.Closed = true; Invalidate();
+            }
+            finally
+            {
+                CancellationTokenSource? yieldCts;
+                lock (yieldCtsGate)
+                {
+                    yieldCts = outputYieldCts;
+                    outputYieldCts = null;
+                }
+                yieldCts?.Cancel();
+                yieldCts?.Dispose();
             }
         }
 
@@ -854,7 +1260,7 @@ public static partial class Game
         // a new record and position function for each monster each time was a third of what a step cost. A monster keeps
         // its record for as long as what the record says stands: its id, its walk (the function reads that walk), its
         // side and its size. Each nested advance uses a separate list so a hit cannot overwrite the previous one.
-        readonly Dictionary<SpawnedMonster, (uint Id, object Walk, bool Hostile, int Size, ProjectileActor Actor)> actorOf =
+        readonly Dictionary<SpawnedMonster, (uint Id, MonsterMotion Motion, bool Hostile, int Size, ProjectileActor Actor)> actorOf =
             new(ReferenceEqualityComparer.Instance);
         readonly List<EntityId> nearActorIds = [];
         ProjectileActor? playerActor;
@@ -876,12 +1282,14 @@ public static partial class Game
                     && last.Actor.Size == size && (last.Actor.Team == 2) == monster.Hostile)
                     return last.Actor;
             }
-            if (!actorOf.TryGetValue(monster, out var kept) || kept.Id != id || !ReferenceEquals(kept.Walk, walk)
+            if (!actorOf.TryGetValue(monster, out var kept) || kept.Id != id || !ReferenceEquals(kept.Motion.Walk, walk)
                 || kept.Hostile != monster.Hostile || kept.Size != size)
             {
                 // An out-of-order lookup can also replace an actor, even in a nested advance.
                 actorRevision++;
-                actorOf[monster] = kept = (id, walk, monster.Hostile, size, MonsterActor(Key(id, monster), walk, monster.Hostile, size));
+                kept.Motion?.Detach();
+                var motion = new MonsterMotion(walk, Player.Area);
+                actorOf[monster] = kept = (id, motion, monster.Hostile, size, MonsterActor(Key(id, monster), motion, monster.Hostile, size));
             }
             if ((uint)slot < (uint)actorSlots.Length)
                 actorSlots[slot] = (monster, walk, kept.Actor, actorRevision);
@@ -916,7 +1324,7 @@ public static partial class Game
                 if (totems[i].Id == key.Id && key.Generation == epoch && totems[i].Alive(clock))
                     return TotemActor(totems[i]);
             if (Player.Area.Monsters.TryGetValue(key.Id, out var monster)
-                && !monster.Dead && monster.Life > 0 && !monster.WorldHidden
+                && !monster.Dead && monster.Life > 0 && !monster.WorldHidden && !monster.NonTargetable && !monster.ProjectileUntargetable
                 && !ArenaHazards.Untargetable(Player, monster)
                 && generations.TryGetValue(monster, out var gen) && gen.Value == key.Generation)
                 return CachedMonsterActor(key.Id, monster);
@@ -930,20 +1338,74 @@ public static partial class Game
             return result;
         }
 
+        // Keep the ordered candidate identities, not the result of the live eligibility tests. A hit can
+        // kill, hide or convert another actor without touching the monster table's structural version.
+        readonly List<(uint Id, SpawnedMonster Monster)> sweepMonsters = [];
+        readonly List<(uint Id, SpawnedMonster Monster)> allMonsters = [];
+        readonly List<EntityId> sweepIds = [];
+        int sweepVersion = -1, allVersion = -1;
+
+        bool IProjectileSweepWorld.CollectSweepActors(long from, long until, ProjectileVector centre,
+            double radius, double sizeFactor, List<ProjectileActor> result)
+        {
+            var area = Player.Area;
+            // The area grid covers the current frame only, never use it to replay older walks.
+            long now = ProjectileRuntime.Time(area.Time);
+            if (!area.Driven || area.Monsters.Count < 48
+                || !double.IsFinite(centre.X) || !double.IsFinite(centre.Y)
+                || Math.Abs(centre.X) > 1_000_000 || Math.Abs(centre.Y) > 1_000_000
+                || !double.IsFinite(radius) || radius > 256 || radius < 0
+                || !double.IsFinite(sizeFactor) || sizeFactor < 0
+                || from < now - ProjectileRuntime.TickQuanta || until > now + 1
+                || from / (double)ProjectileRuntime.QuantaPerSecond < area.Grid.HistoryStart) return false;
+            // Near adds the body's StopRange. Allow for rounding the centre and the corners of
+            // square contacts, and keep the grid's walker margin for movement since the last pass.
+            int reach = GameArea.WalkSlack + 1 + (int)Math.Ceiling(radius + (sizeFactor - 1) * area.Grid.MaxBody);
+            nearActorIds.Clear();
+            area.Grid.NearWalkers(((int)Math.Round(centre.X), (int)Math.Round(centre.Y)), reach, nearActorIds);
+            if (sweepVersion != area.MonstersVersion
+                || !CollectionsMarshal.AsSpan(nearActorIds).SequenceEqual(CollectionsMarshal.AsSpan(sweepIds)))
+            {
+                sweepVersion = area.MonstersVersion;
+                sweepIds.Clear();
+                sweepIds.AddRange(nearActorIds);
+                nearActorIds.Sort();
+                sweepMonsters.Clear();
+                foreach (var id in nearActorIds)
+                    if (area.Monsters.TryGetValue(id.Value, out var monster)) sweepMonsters.Add((id.Value, monster));
+            }
+            CollectMonsters(sweepMonsters, from, result);
+            return true;
+        }
+
         public void CollectActors(long from, long until, List<ProjectileActor> result)
         {
-            var living = Player.Area.SyncLivingMonsters();
+            // Chaining, splitting and repeat rules can need the entire roster. Retain the identities in
+            // table order, including corpses that could revive between contacts without a table edit.
+            var area = Player.Area;
+            if (allVersion != area.MonstersVersion || allMonsters.Count != area.Monsters.Count)
+            {
+                allVersion = area.MonstersVersion;
+                allMonsters.Clear();
+                foreach (var (id, monster) in area.Monsters) allMonsters.Add((id, monster));
+            }
+            CollectMonsters(allMonsters, from, result);
+        }
+
+        void CollectMonsters(List<(uint Id, SpawnedMonster Monster)> living, long from, List<ProjectileActor> result)
+        {
             if (living.Count >= 48 && living.Count > actorSlots.Length)
                 actorSlots = new (SpawnedMonster, object, ProjectileActor, long)[Math.Max(living.Count, actorSlots.Length * 2)];
             result.EnsureCapacity(living.Count + Player.Totems.All.Count + 1);
             for (int i = 0; i < living.Count; i++)
             {
                 var (id, monster) = living[i];
-                if (monster.Dead || monster.Life == 0 || monster.WorldHidden || ArenaHazards.Untargetable(Player, monster)) continue;
+                if (monster.Dead || monster.Life == 0 || monster.WorldHidden || monster.NonTargetable
+                    || monster.ProjectileUntargetable || ArenaHazards.Untargetable(Player, monster)) continue;
                 result.Add(CachedMonsterActor(id, monster, i));
             }
             // Bound cached actor records in long fights without scanning the whole area on each step.
-            if (actorOf.Count > 2 * result.Count + 64) PruneActors();
+            if (actorOf.Count > 2 * Player.Area.Monsters.Count + 64) PruneActors();
             // The monsters come in id order; the totems and the player go where that order puts them, so the runtime
             // finds the list already in its contact order (id, then generation) and does not sort it again at every step.
             // A totem's position callback follows its path or relocation without replacing the record.
@@ -998,13 +1460,19 @@ public static partial class Game
 
         public void CollectActorsNear(ProjectileVector centre, double radius, long at, List<ProjectileActor> result)
         {
-            if (!Player.Area.Driven || Player.Area.Monsters.Count < 48)
+            long now = ProjectileRuntime.Time(Player.Area.Time);
+            if (!Player.Area.Driven || Player.Area.Monsters.Count < 48
+                || !double.IsFinite(centre.X) || !double.IsFinite(centre.Y)
+                || Math.Abs(centre.X) > 1_000_000 || Math.Abs(centre.Y) > 1_000_000
+                || !double.IsFinite(radius) || radius > 256 || radius < 0
+                || at < now - ProjectileRuntime.TickQuanta || at > now + 1
+                || at / (double)ProjectileRuntime.QuantaPerSecond < Player.Area.Grid.HistoryStart)
             {
                 CollectActors(at, at, result);
                 return;
             }
             nearActorIds.Clear();
-            Player.Area.Grid.Near(((int)Math.Round(centre.X), (int)Math.Round(centre.Y)),
+            Player.Area.Grid.NearWalkers(((int)Math.Round(centre.X), (int)Math.Round(centre.Y)),
                 (int)Math.Ceiling(radius) + GameArea.WalkSlack + AreaMaxMonsterRadius(), nearActorIds);
             nearActorIds.Sort();
             result.EnsureCapacity(nearActorIds.Count + Player.Totems.All.Count + 1);
@@ -1013,7 +1481,8 @@ public static partial class Game
             {
                 uint id = nearActorIds[i].Value;
                 if (!monsters.TryGetValue(id, out var monster) || monster.Dead || monster.Life == 0
-                    || monster.WorldHidden || ArenaHazards.Untargetable(Player, monster)) continue;
+                    || monster.WorldHidden || monster.NonTargetable || monster.ProjectileUntargetable
+                    || ArenaHazards.Untargetable(Player, monster)) continue;
                 result.Add(CachedMonsterActor(id, monster));
             }
             // Near-only lookups also fill the cache. Use the area count, not the selected neighbourhood.
@@ -1023,11 +1492,45 @@ public static partial class Game
             AddTornadoActors(result, at);
         }
 
-        // Its own method: a lambda in the loop above made the loop keep its walk in a new closure at every monster of
-        // every call (24 bytes each), also when the kept record was used.
-        static ProjectileActor MonsterActor(ProjectileActorKey key, PlayerWalk walk, bool hostile, int size) =>
-            new(key, hostile ? 2 : 1, t => Vector(walk.Position(t / (double)ProjectileRuntime.QuantaPerSecond)), Math.Max(0, size))
-                { Size = size, InsideEndpoints = (from, until) => InsideEndpoints(walk, from, until) };
+        // A sweep repeatedly asks for the same horizon and often the same starting quantum. Keep the
+        // two most recent positions per walk. PlayerWalk.Changed covers in-place stops, paths, speed and
+        // teleports. Replacing the walk replaces this cache, and the frame bounds the lockstep time mapping.
+        sealed class MonsterMotion
+        {
+            public readonly PlayerWalk Walk;
+            GameArea? area;
+            long frame = -1, first = -1, second = -1;
+            ProjectileVector a, b;
+
+            public MonsterMotion(PlayerWalk walk, GameArea area)
+            {
+                (Walk, this.area) = (walk, area);
+                walk.Changed += Invalidate;
+            }
+
+            void Invalidate() => first = second = -1;
+            public void Detach()
+            {
+                Walk.Changed -= Invalidate;
+                area = null;
+            }
+
+            public ProjectileVector Position(long at)
+            {
+                // An outer advance can still hold an older actor after a nested step replaced its walk.
+                if (area is null) return Vector(Walk.Position(at / (double)ProjectileRuntime.QuantaPerSecond));
+                if (area.Frame != frame) { Invalidate(); frame = area.Frame; }
+                if (at == first) return a;
+                if (at == second) return b;
+                var value = Vector(Walk.Position(at / (double)ProjectileRuntime.QuantaPerSecond));
+                (second, b, first, a) = (first, a, at, value);
+                return value;
+            }
+        }
+
+        static ProjectileActor MonsterActor(ProjectileActorKey key, MonsterMotion motion, bool hostile, int size) =>
+            new(key, hostile ? 2 : 1, motion.Position, Math.Max(0, size))
+                { Size = size, InsideEndpoints = (from, until) => InsideEndpoints(motion.Walk, from, until) };
 
         static bool InsideEndpoints(PlayerWalk walk, long from, long until) =>
             walk.InsideEndpoints(from / (double)ProjectileRuntime.QuantaPerSecond, until / (double)ProjectileRuntime.QuantaPerSecond);
@@ -1066,7 +1569,7 @@ public static partial class Game
             Array.Clear(actorSlots);
             var listed = new HashSet<SpawnedMonster>(Player.Area.Monsters.Values, ReferenceEqualityComparer.Instance);
             foreach (var monster in actorOf.Keys.Where(m => m.Dead || m.Life == 0 || !listed.Contains(m)).ToArray())
-                actorOf.Remove(monster);
+                if (actorOf.Remove(monster, out var cached)) cached.Motion.Detach();
         }
 
         // A trace visits many cells. Share only the delegates, so each cell still checks the current
@@ -1161,7 +1664,10 @@ public static partial class Game
             {
                 var primary = hostile.LightningArrowTargets > 0 && contact.Stage == "direct"
                     ? Actor(contact.Target, contact.At)?.Position(contact.At) : null;
-                var hostileResult = HostileHit(this, contact, hostile);
+                if (hostile.Window?.Closed(contact.Target.Id, contact.At) == true) return ProjectileHitResult.Miss;
+                var hostileResult = HostileHit(this, contact, hostile, out bool rolled);
+                // A dodged or avoided contact uses the window too: the next weapon over the target rolls no sooner.
+                if (rolled) hostile.Window?.Take(contact.Target.Id, contact.At);
                 if (hostileResult == ProjectileHitResult.Hit && primary is { } primaryPosition)
                     QueueMercenaryLightningArrow(this, contact, hostile, primaryPosition);
                 return hostileResult;
@@ -1176,7 +1682,7 @@ public static partial class Game
                 return ContactTornado(orb, contact, shot);
             if (waterSphere is { } sphere && sphere.Actor!.Key == contact.Target)
                 return ContactHydrosphere(sphere, contact, shot);
-            if (!Player.Area.Monsters.TryGetValue(contact.Target.Id, out var target) || target.Dead || target.Life == 0 || target.WorldHidden || ArenaHazards.Untargetable(Player, target)
+            if (!Player.Area.Monsters.TryGetValue(contact.Target.Id, out var target) || target.Dead || target.Life == 0 || target.WorldHidden || target.ProjectileUntargetable || ArenaHazards.Untargetable(Player, target)
                 || Key(contact.Target.Id, target) != contact.Target) return ProjectileHitResult.Miss;
             if (contact.Stage == SoulrendPulseStage && shot.Soulrend is { } soulrend)
                 return ApplySoulrendDamage(Player, contact.Target.Id, target, soulrend,
@@ -1233,9 +1739,16 @@ public static partial class Game
                 }
                 var ownerStats = CharacterPlayerStats(Player);
                 var origin = RoundCell(contact.Projectile.Use.Origin);
+                var cull = shot.Spell ? Cull.Of(ownerStats, shot.SkillStats, crit, spell: true)
+                    : MinionCullLocked(Player, null, origin, contactTime);
+                // As in RampageOwnedHit: the tier's stun takes no roll, and StunCullsLocked gates the lift.
+                if (shot.Spell && RampageAlwaysStuns(shot.RampageSkill, target, contactTime))
+                {
+                    var won = new StunHit(ownedDamage) { PreRolledWon = true };
+                    cull = StunCullsLocked(ref won, cull, target, ownerStats, shot.RampageSkill!.Stats, contactTime, random);
+                }
                 var ownedHit = ApplyMonsterHitCoreLocked(Player, target, ownedDamage, rampageSource: true, playerStats: ownerStats,
-                    allyAt: shot.Spell ? null : origin, cull: shot.Spell ? Cull.Of(ownerStats, shot.SkillStats, crit, spell: true)
-                        : MinionCullLocked(Player, null, origin, contactTime), cullPlayer: null, chaosDamage: 0, partOrigin: origin);
+                    allyAt: shot.Spell ? null : origin, cull: cull, cullPlayer: null, chaosDamage: 0, partOrigin: origin);
                 if (ownedHit is null) return ProjectileHitResult.Miss;
                 ApplyFlameWallBurn(contact, target, Player.Area);
                 Player.RecentEvents.RecordCriticalOutcome(
@@ -1487,20 +2000,55 @@ public static partial class Game
             // release with chaos modifiers and prohibitions applied (DamagePacket.PendingChaosGain).
             baseHit = ProjectileChainChaos(baseHit, player, contact.Projectile.CompletedChains);
             var packet = new SkillDamageContext(shot.Spell ? SkillHitKind.Spell : SkillHitKind.Attack, player).Hit(baseHit).Scale(more * chainsMore);
-            var hitRolls = HitRollsFor(player);
-            var damageRoll = WithExertedAttackRollModifiers((hitRolls.WithoutDamageScaling())
-                .ForSkill(name => name is var k ? shot.SkillStats.GetValueOrDefault(k) : 0, shot.Spell,
-                    finalRepeat: contact.Projectile.Use.RepeatsLeft == 0,
-                    elementalSkill: IsElementalSkill(Player, shot.Effect),
-                    effectId: shotEffectId, area: contact.IsArea), shot.IntimidatingCryExerted,
-                shot.CriticalRoll?.MirageWarcryExerted == true ? Math.Max(1, shotExertWarcries) : shotExertWarcries,
-                player, shot.SkillStats).ForWeapon(shot.WeaponLocal).Against(target, at);
+            bool immutableCaster = shot.ActualCaster is not null;
+            long statsVersion = immutableCaster ? -1L : PlayerStatVersion(Player, player);
+            var contactCache = shot.GetContactCache(player, statsVersion, immutableCaster);
+            bool isFinalRepeat = contact.Projectile.Use.RepeatsLeft == 0;
+            int rollSlot = (isFinalRepeat ? 2 : 0) | (contact.IsArea ? 1 : 0);
+            byte rollBit = (byte)(1 << rollSlot);
+            HitRollModifiers cachedBaseRoll;
+            if ((contactCache.RollsMask & rollBit) != 0)
+            {
+                cachedBaseRoll = rollSlot switch
+                {
+                    0 => contactCache.BaseRolls,
+                    1 => contactCache.AreaRolls,
+                    2 => contactCache.FinalRepeatBaseRolls,
+                    _ => contactCache.FinalRepeatAreaRolls,
+                };
+            }
+            else
+            {
+                var hitRolls = HitRollsFor(player);
+                cachedBaseRoll = WithExertedAttackRollModifiers((hitRolls.WithoutDamageScaling())
+                    .ForSkill(name => name is var k ? shot.SkillStats.GetValueOrDefault(k) : 0, shot.Spell,
+                        finalRepeat: isFinalRepeat,
+                        elementalSkill: IsElementalSkill(Player, shot.Effect),
+                        effectId: shotEffectId, area: contact.IsArea), shot.IntimidatingCryExerted,
+                    shot.CriticalRoll?.MirageWarcryExerted == true ? Math.Max(1, shotExertWarcries) : shotExertWarcries,
+                    player, shot.SkillStats).ForWeapon(shot.WeaponLocal);
+                switch (rollSlot)
+                {
+                    case 0: contactCache.BaseRolls = cachedBaseRoll; break;
+                    case 1: contactCache.AreaRolls = cachedBaseRoll; break;
+                    case 2: contactCache.FinalRepeatBaseRolls = cachedBaseRoll; break;
+                    default: contactCache.FinalRepeatAreaRolls = cachedBaseRoll; break;
+                }
+                if (contactCache.RollsMask == 0)
+                {
+                    contactCache.CriticalDoubleDamage = HitRollModifiers.CriticalDoubleDamageOf(player, shot.SkillStats);
+                    contactCache.OverwhelmPhys = TargetStateModifiers.OverwhelmPhysicalPct(player, shot.SkillStats,
+                        shot.WeaponAttack ? shot.WeaponLocal : null, attack: !shot.Spell);
+                }
+                contactCache.RollsMask |= rollBit;
+            }
+            var damageRoll = cachedBaseRoll.Against(target, at);
             damageRoll = WithAilmentDoubleDamage(damageRoll, Player.Id, target, at, player);
             bool cannotSuppress = TargetStateModifiers.CannotSuppressSpell(target, at, Player.Id, player, shot.SkillStats);
             bool? suppressed = CaptureMonsterSuppressionRoll(target, shot.Spell, cannotSuppress, random, ref damageRoll);
-            long criticalDoubleDamage = HitRollModifiers.CriticalDoubleDamageOf(player, shot.SkillStats);
+            long criticalDoubleDamage = contactCache.CriticalDoubleDamage;
             var rolled = WithConditionalSupportDamageLocked(Player, shot.SkillStats, !shot.Spell, target,
-                GameEvents.WithOutgoingDamage(Player, player, target,
+                GameEvents.WithOutgoingDamageCached(ref contactCache.OutgoingDamage, Player, player, target,
                     damageRoll.RollBeforeCritical(packet, random, criticalDoubleDamage, out var lightningLuck)), at,
                 immolateResolved: immolateResolved, controlledBlaze: shot.Ignite.ControlledBlaze);
             var hallowingFlame = (ownHit || shot.MirageAttacker.HasValue) && !shot.Spell && (shot.WeaponAttack || SkillsFor(Player).IsAttack(shot.Effect))
@@ -1575,14 +2123,25 @@ public static partial class Game
             bool playerAilmentOwned = ownHit || !shot.Mirage && (shot.FromTrapOrMine || shot.FromTotem);
             int witheredElemental = ownHit ? WitheredElementalHitTaken(target, Player.Id, at, player)
                 : shot.MirageAttacker is uint warrior ? WitheredElementalHitTaken(target, warrior, at, player) : 0;
-            int overwhelmPhys = TargetStateModifiers.OverwhelmPhysicalPct(player, shot.SkillStats, weaponLocal, attack: !shot.Spell);
-            var (damage, _, mitigated, takenRules) = ResolveMonsterHit(target, rolled, critical, !shot.Spell, at, resonance.Mods,
+            int overwhelmPhys = contactCache.OverwhelmPhys;
+            var (damage, _, mitigated, takenRules) = ResolveMonsterHitWithTaken(target, rolled, critical, !shot.Spell, at, resonance.Mods,
                 PenetrationAgainst(Player, contact.Target.Id, at, resonance.Penetration),
                 damageRoll.InvertsResistance(random, shot.SkillResistanceInversionChance),
-                random, trapOrMine: shot.FromTrapOrMine, suppressed: suppressed,
-                additionalTakenPct: additionalTaken, additionalElementalTakenPct: witheredElemental,
-                overwhelmPhysicalReduction: overwhelmPhys, cannotSuppress: cannotSuppress);
+                random, trapOrMine: shot.FromTrapOrMine, additionalTakenPct: additionalTaken,
+                additionalElementalTakenPct: witheredElemental, spell: null,
+                overwhelmPhysicalReduction: overwhelmPhys, cannotSuppress: cannotSuppress,
+                weaponResistance: null, out var takenResolved, suppressed: suppressed);
             if (critical) damage = DamageModel.CriticalDamage(damage, BifurcatedCriticalMultiplier(multiplier, twiceCritical));
+            if (!contactCache.HasCull)
+            {
+                bool bowAttack = shot.WeaponAttack && shot.DirectAttackContact && shot.WeaponClass == "Bow";
+                AttackHand? cullHand = shot.WeaponAttack ? (shot.OffHandWeapon ? AttackHand.Off : AttackHand.Main) : null;
+                contactCache.CullNormal = Cull.Of(player, shot.SkillStats, false, shot.Spell, weaponHit: !shot.Spell, bowAttack: bowAttack)
+                    .WithWeapon(weaponLocal).WithHand(player, cullHand);
+                contactCache.CullCrit = Cull.Of(player, shot.SkillStats, true, shot.Spell, weaponHit: !shot.Spell, bowAttack: bowAttack)
+                    .WithWeapon(weaponLocal).WithHand(player, cullHand);
+                contactCache.HasCull = true;
+            }
             if (monsterBlocked)
             {
                 if (damage > 0)
@@ -1598,8 +2157,7 @@ public static partial class Game
                     ApplyMonsterBlockedDamageLocked(Player, target, blockedPct, damage,
                         MonsterHitChaosDamage(target, mitigated, shot.Spell, at, damage, takenRules), at,
                         allyAt: owned ? RoundCell(contact.Projectile.Use.Origin) : null, bypassesShell: shot.BypassesSomaticShell,
-                        cannotKill: Cull.Of(player, shot.SkillStats, critical, shot.Spell, weaponHit: !shot.Spell,
-                            bowAttack: shot.WeaponAttack && shot.DirectAttackContact && shot.WeaponClass == "Bow").WithWeapon(weaponLocal).PreventsKill(target, at),
+                        cannotKill: (critical ? contactCache.CullCrit : contactCache.CullNormal).PreventsKill(target, at),
                         byMinion: owned, byTotem: shot.FromTotem, skillStats: shot.SkillStats);
                 }
                 return ProjectileHitResult.Blocked;
@@ -1617,13 +2175,17 @@ public static partial class Game
                 LeechPlacedMineHitLocked(Player, target, mitigated, shot.Spell, MonsterArcticInt(damage, arctic), at, player, critical,
                     contact.Target.Id, takenRules);
             else if (canTotemLeech)
-                taken = MonsterTakenComponents(target, mitigated, shot.Spell, at, takenRules);
+                taken = takenResolved;
             else if (!shot.FromTrapOrMine && !shot.FromTotem)
             {
-                taken = MonsterTakenComponents(target, mitigated, shot.Spell, at, takenRules);
+                taken = takenResolved;
+                if (!contactCache.HasClawLeech)
+                {
+                    contactCache.ClawLeech = MasteryMechanics.WithClawHandGain(shot.Leech, player, shot.WeaponClass, shot.WeaponLocal, shot.OffHandWeapon);
+                    contactCache.HasClawLeech = true;
+                }
                 LeechOnHitTargetLocked(Player, target, MonsterArcticPacket(taken, arctic), MonsterArcticInt(damage, arctic),
-                    MasteryMechanics.WithClawHandGain(shot.Leech, player, shot.WeaponClass, shot.WeaponLocal, shot.OffHandWeapon),
-                    contact.Target.Id, critical);
+                    contactCache.ClawLeech, contact.Target.Id, critical);
             }
             ulong impaleToken = 0;
             bool impaledBeforeBowHit = shot.WeaponAttack && !shot.Spell && shot.WeaponClass == "Bow"
@@ -1649,10 +2211,11 @@ public static partial class Game
             // Before the hit is applied: its stun can give it Culling Strike, and it aggravates only the bleeding that was there.
             var projStun = OwnerStun(Player, shot.Effect, target, MonsterArcticInt(damage, arctic), mitigated, melee: false, shot.Spell, critical, player, shot.SkillStats,
                 localStunReduction: shot.LocalStunThresholdReduction, weaponClass: shot.WeaponClass);
-            var cull = Cull.Of(player, shot.SkillStats, critical, shot.Spell, weaponHit: !shot.Spell,
-                    bowAttack: shot.WeaponAttack && shot.DirectAttackContact && shot.WeaponClass == "Bow").WithWeapon(weaponLocal)
-                .WithHand(player, shot.WeaponAttack ? shot.OffHandWeapon ? AttackHand.Off : AttackHand.Main : null);
-            if (ownHit && !immune)
+            // Not the player's stun: none of their on-stun gains, bleed aggravation or chill.
+            if (shot.ActualCaster is not null || shot.FromTrapOrMine || shot.FromTotem || shot.Mirage)
+                projStun = projStun.NotThePlayers();
+            var cull = critical ? contactCache.CullCrit : contactCache.CullNormal;
+            if ((ownHit || shot.FromTotem || shot.FromTrapOrMine || shot.MirageAttacker.HasValue) && !immune)
                 cull = StunCullsLocked(ref projStun, cull, target, player, shot.SkillStats, at, contact.Projectile.ReactionRandomSource);
             var hit = ApplyMonsterHitCoreLocked(Player, target, damage, rampageSource: null, playerStats: player,
                 allyAt: shot.ActualCaster is null && !shot.FromTrapOrMine && !shot.Mirage ? null : ((int)contact.Projectile.Use.Origin.X, (int)contact.Projectile.Use.Origin.Y),
@@ -1771,14 +2334,66 @@ public static partial class Game
                 } : shot.Poison;
                 if (unholyMultiplier != 1 && (poison.Max > 0 || poison.CriticalMax > 0))
                     poison = poison.ScaleDamage(unholyMultiplier);
+                if (!contactCache.HasWeaponFlags)
+                {
+                    contactCache.CloseRangeBowKnockbackStat = !shot.Spell && shot.WeaponClass == "Bow"
+                        && (player.GetValueOrDefault(Stat.UniqueChinSolCloseRangeKnockback) != 0
+                            || weaponLocal?.GetValueOrDefault(Stat.UniqueChinSolCloseRangeKnockback) > 0);
+                    contactCache.WeaponAllDamageChills = MasteryMechanics.WeaponAllDamageCanChill(player, shot.SkillStats, shot.Spell, shot.WeaponClass, weaponLocal);
+                    contactCache.WeaponWitherChance = weaponLocal?.GetValueOrDefault(Stat.LocalWitheredOnHitFor2SecondsPctChance) ?? 0;
+                    contactCache.AilmentSkillStats = WithWeaponHandDebuffStats(shot.SkillStats, player, weaponLocal, offHand: shot.OffHandWeapon, weaponClass: shot.WeaponClass);
+                    contactCache.WeaponHandBlind = WithWeaponHandBlind(shot.Blind, player, shot.SkillStats, shot.OffHandWeapon);
+                    contactCache.AttackGains = AttackAilmentGains.Capture(player, shot.ActualCaster is null && !shot.Spell);
+                    contactCache.HasWeaponFlags = true;
+                }
+                HitAilmentContext? cachedAilmentCtx = null;
+                if (playerAilmentOwned && !shot.FromTotem && !shot.FromTrapOrMine && shot.ActualCaster is null && projectileFreezeChance == 0)
+                {
+                    var ailSkill = contactCache.AilmentSkillStats;
+                    double ailmentArea = AilmentArea(key => player.GetValueOrDefault(key),
+                        key => ailSkill?.GetValueOrDefault(key) ?? 0, shot.Spell);
+                    var galvanic = Player.ProjectileRuntime?.GalvanicShockBonus() ?? default;
+                    int fxRev = EffectRules.Revision;
+                    int fxConfigureVer = EffectRules.PlayerConfigureVersion(Player);
+                    long combatRev = GameEvents.Combat.Revision;
+                    int monstersVer = Player.Area.MonstersVersion;
+                    var inv = ItemsOf(Player);
+                    bool corruptingFeverActive = CorruptingFevers.TryGetValue(Player, out var cf) && cf.Active;
+                    if (contactCache.AilmentContext is null
+                        || contactCache.AilmentContextArea != ailmentArea
+                        || contactCache.AilmentGalvanicChance != galvanic.Chance
+                        || contactCache.AilmentGalvanicDuration != galvanic.Duration
+                        || contactCache.AilmentEffectRulesRev != fxRev
+                        || contactCache.AilmentEffectConfigureVer != fxConfigureVer
+                        || contactCache.AilmentCombatEventsRev != combatRev
+                        || contactCache.AilmentMonstersVersion != monstersVer
+                        || contactCache.AilmentGemContent != inv.GemContent
+                        || contactCache.AilmentItemChanges != inv.Changes
+                        || contactCache.AilmentCorruptingFever != corruptingFeverActive)
+                    {
+                        contactCache.AilmentContext = BuildHitAilmentContext(Player, player, shot.SkillStats, ailSkill,
+                            contactCache.WeaponHandBlind, contactCache.WeaponWitherChance, shot.Spell, shot.SourceSkill,
+                            ailmentArea, contactCache.WeaponAllDamageChills, extraShockChance: 0, effectId: shotEffectId);
+                        contactCache.AilmentContextArea = ailmentArea;
+                        contactCache.AilmentGalvanicChance = galvanic.Chance;
+                        contactCache.AilmentGalvanicDuration = galvanic.Duration;
+                        contactCache.AilmentEffectRulesRev = fxRev;
+                        contactCache.AilmentEffectConfigureVer = fxConfigureVer;
+                        contactCache.AilmentCombatEventsRev = combatRev;
+                        contactCache.AilmentMonstersVersion = monstersVer;
+                        contactCache.AilmentGemContent = inv.GemContent;
+                        contactCache.AilmentItemChanges = inv.Changes;
+                        contactCache.AilmentCorruptingFever = corruptingFeverActive;
+                    }
+                    cachedAilmentCtx = (HitAilmentContext?)contactCache.AilmentContext;
+                }
                 froze = AilmentsOnHitLocked(Player, contact.Target.Id, target, mitigated, shot.Spell, critical, multiplier, player,
-                    WithWeaponHandDebuffStats(shot.SkillStats, player, weaponLocal, offHand: shot.OffHandWeapon,
-                        weaponClass: shot.WeaponClass),
+                    contactCache.AilmentSkillStats,
                     at, contact.Projectile.ReactionRandomSource, poison: poison,
                     sourceSkill: shot.SourceSkill, poisonSkill: shot.PoisonSkill,
-                    blind: WithWeaponHandBlind(shot.Blind, player, shot.SkillStats, shot.OffHandWeapon),
+                    blind: contactCache.WeaponHandBlind,
                     playerHit: !shot.FromTotem,
-                    attackGains: AttackAilmentGains.Capture(player, shot.ActualCaster is null && !shot.Spell),
+                    attackGains: contactCache.AttackGains,
                     hitOrigin: emitterTotem?.At, sourceTotem: emitterTotem,
                     attackerSize: emitterTotem?.BodySize ?? LivingCollision.PlayerSize,
                     attackerHasReversedStat: emitterTotem is null, projectileDamage: true, projectileFreezeChance: projectileFreezeChance,
@@ -1787,13 +2402,11 @@ public static partial class Game
                     decay: shot.FromTotem ? new(DecayActor.Totem, contact.Projectile.Use.Emitter.Id)
                         : shot.FromTrapOrMine ? new(shot.FromMine ? DecayActor.Mine : DecayActor.Trap) : default,
                     witherAttacker: shot.MirageAttacker,
-                    weaponWitherChance: weaponLocal?.GetValueOrDefault(Stat.LocalWitheredOnHitFor2SecondsPctChance) ?? 0,
-                    closeRangeBowKnockback: !shot.Spell && ownHit && shot.WeaponClass == "Bow"
-                        && (player.GetValueOrDefault(Stat.UniqueChinSolCloseRangeKnockback) != 0
-                            || weaponLocal?.GetValueOrDefault(Stat.UniqueChinSolCloseRangeKnockback) > 0)
-                        && InCloseRange(Player, target, at),
-                    weaponAllDamageChills: MasteryMechanics.WeaponAllDamageCanChill(player, shot.SkillStats, shot.Spell, shot.WeaponClass, weaponLocal),
-                    who: who);
+                    weaponWitherChance: contactCache.WeaponWitherChance,
+                    closeRangeBowKnockback: ownHit && contactCache.CloseRangeBowKnockbackStat && InCloseRange(Player, target, at),
+                    weaponAllDamageChills: contactCache.WeaponAllDamageChills,
+                    who: who,
+                    context: cachedAilmentCtx);
                 if (!shot.FromTotem)
                     MasteryMechanics.OnHitChargeBuffsLocked(Player, player, shot.SkillStats, target, shot.Spell, !shot.Spell, at,
                         contact.Projectile.ReactionRandomSource, personalBuffs: ownHit);
@@ -1833,17 +2446,14 @@ public static partial class Game
             int maimChance = strongMaim ? 0 : kineticism ? 100 : shot.MaimChance;
             if (!immune && hit.Value.Life > 0 && !shot.Spell && maimChance > 0)
                 TryMaimOnHitLocked(target, maimChance, 0, at, contact.Projectile.ReactionRandomSource, MaimStat);
-            if (!immune && hit.Value.Life == 0 && ignite.CanIgnite(rolled))
-                KillIgnitedLocked(Player, target, ignite, critical, at, playerIgnite: shot.ActualCaster is null,
-                    playerStats: player, skillStats: shot.SkillStats, cursedBeforeHit: preCursed);
-            if (!immune && hit.Value.Life > 0 && ignite.CanIgnite(rolled))
+            if (!immune && ignite.CanIgnite(rolled))
                 IgniteOnHitLocked(this, contact.Target.Id, target, ignite, critical, at,
                     playerIgnite: shot.ActualCaster is null,
                     attackGains: AttackAilmentGains.Capture(player, shot.ActualCaster is null && !shot.Spell),
                     ownIgnite: ownHit, playerStats: player, skillStats: shot.SkillStats, cursedBeforeHit: preCursed,
                     ailmentOwned: playerAilmentOwned);
             bool physicalBleedHit = rolled[DamageType.Physical].Max > 0;
-            if (!immune && hit.Value.Life > 0 && (physicalBleedHit
+            if (!immune && !target.Ailments.Shattered && (physicalBleedHit
                     || !shot.Spell && (CanAggravateBleed(bleed, target, at, attackHit: shot.DirectAttackContact)
                         || shotExertWarcries > 0 && MasteryMechanics.ExertedAggravateChance(player, shot.SkillStats) > 0)))
                 BleedOnHitLocked(this, contact.Target.Id, target,
@@ -1880,12 +2490,18 @@ public static partial class Game
                     }
                 };
             }
-            CommitProjectileHit(this, contact, target, hit.Value, damage, shot, critical, projStun);
+            CommitProjectileHit(this, contact, target, hit.Value, damage, shot, critical, projStun,
+                shot.ActualCaster is null ? player : null);
             if (hit.Value.Life == 0 && target.Hostile && (shot.FromTrapOrMine || shot.FromTotem) && shot.SkillStats is not null)
                 ReleasePlacedAnnihilationLocked(Player, contact.Target.Id, target, shot.Effect, shot.SkillStats, player, at);
             if (froze && ownHit && target.Hostile && shot.FreezingBowTrigger is { } freezingBow)
                 ReleaseFreezingBowTriggerLocked(Player, this, freezingBow, target.Walk.Position(at), at);
-            if (ownHit && critical) Enqueue(() => MaybeCreateProfaneGround(Player, target.Walk.Position(at)));
+            if (ownHit && critical && player.GetValueOrDefault(FlaskGrounds.ProfaneChanceStat) > 0
+                && FlaskGrounds.ProfaneChance(key => player.GetValueOrDefault(key)) > 0)
+            {
+                var impact = target.Walk.Position(at);
+                Enqueue(() => MaybeCreateProfaneGround(Player, impact));
+            }
             return ProjectileHitResult.Hit;
         }
 
@@ -2113,28 +2729,37 @@ public static partial class Game
                     : IsTerrainFollowingProjectile(p)
                         ? ProjectileHeight.Terrain
                         : FlightHeightAt(Height(x, y), presentation);
-                var visual = new Visual(id, height) { SpawnedAt = value.Position };
-                visuals[p.Id] = visual; Player.TrackProjectileObject(id);
+                var visual = new Visual(id, height, Player.Area) { SpawnedAt = value.Position };
+                visuals[p.Id] = unremoved[id] = visual; Player.TrackProjectileObject(id);
                 if (p.Profile.Lobbed) BeginArc(p, visual);
                 CreateFlight(id, () =>
                 {
                     // A flight that ended before this snapshot is created only when its stop keeps the object (the impact
                     // clip or stuck arrow then shows where it hit); otherwise a create followed by its removal is a flash.
-                    if (visual.Ended && !visual.StaysAfterEnd) return null;
+                    // Nothing below refuses the create, so this is where it commits (see Visual.CreateCommitted).
+                    lock (visual.MoveGate)
+                    {
+                        if (!Active || visual.Ended && !visual.StaysAfterEnd) return null;
+                        visual.CreateCommitted = true;
+                    }
                     // Created where it was released, not where the simulation has it when this snapshot is taken: an arrow
                     // covers a cell every 3 ms, so the late snapshot put it one to ten cells past the bow (live 2026-10-29).
                     // The first glide starts here too; the visual trails the simulation by the output delay and catches
                     // up at its stop.
                     var at = visual.SpawnedAt;
                     float angle = (float)Math.Atan2(p.Direction.X, -p.Direction.Y);
-                    visual.Orientation = angle;
-                    visual.PendingOrientation = angle;
+                    ProjectileArc? arc;
+                    ProjectileHeight level;
+                    lock (visual.MoveGate)
+                    {
+                        visual.Orientation = visual.PendingOrientation = angle;
+                        (arc, level) = (visual.Arc, visual.Height);
+                    }
                     var obj = new ProjectileObject(p.Profile.Id, (int)Math.Round(at.X), (int)Math.Round(at.Y),
                         angle,
                         Team: p.Use.Team == 1 ? (ushort)0 : (ushort)1,
-                        Height: (visual.Arc is { } arc ? arc.Height(arc.Fraction(p.Distance)) : visual.Height).ObjectHeight)
+                        Height: (arc is { } curve ? curve.Height(curve.Fraction(p.Distance)) : level).ObjectHeight)
                         { AnimatedObject = flightVisual };
-                    visual.Created = true;
                     if (p.ParentId == 0 && ServerTrace.Projectiles && !Quiet(p.Use.Payload))
                         Console.WriteLine($"[gateway] {Player.Connection.Remote} projectile visual use={p.UseId} entity={p.Id} object={id}"
                             + $" metadata={p.Profile.Id} created={at} simulated={p.Position} direction={p.Direction}"
@@ -2145,7 +2770,14 @@ public static partial class Game
                     var anim = presentation.FlightClip is { } clip
                         ? InstanceProtocol.AnimationUpdate(id, 0, clip, presentation.FlightClipSpeed)
                         : null;
-                    var moves = Projected(visual);
+                    // Created only now, with the move this create carries: a move built before this rides along, a later
+                    // one is queued, and neither is sent twice.
+                    byte[][]? moves;
+                    lock (visual.MoveGate)
+                    {
+                        visual.Created = true;
+                        moves = Projected(visual);
+                    }
                     if (anim is null) return moves;
                     return moves is { Length: > 0 } ? [anim, .. moves] : [anim];
                 });
@@ -2164,7 +2796,21 @@ public static partial class Game
             }
             else if (value.Kind == ProjectileEventKind.End && visuals.TryGetValue(p.Id, out var end) && !end.Ended)
             {
-                end.Ended = true;
+                // The client draws nothing itself for a device's Vaal Power Siphon, and a near contact is simulated before
+                // the object is even written: stopped there, only the farthest beam shows. Like the client's own beams of
+                // a direct use, it flies on past its target and goes when its move is done. A contact that forks or
+                // splits the projectile ends it too, under that reason.
+                if (value.Reason is ProjectileEndReason.Enemy or ProjectileEndReason.Fork or ProjectileEndReason.Split
+                    && p.Use.Payload is ProjectileOffense device
+                    && (device.FromTotem || device.FromTrapOrMine)
+                    && SkillsFor(Player).EffectId(device.Effect) == VaalPowerSiphonEffect)
+                {
+                    // Together: a queued move that saw the flight ended but not flying on would be dropped.
+                    lock (end.MoveGate) end.Ended = end.StaysAfterEnd = end.FliesOn = true;
+                    // A move still unsent after its own length plus 10 s is given up: too early only cuts one beam short.
+                    RemoveAfterGlide(p.Id, end, Runtime.Now + ProjectileRuntime.Time(end.GlideSeconds + 10));
+                    return;
+                }
                 // A lobbed shot's landing is its impact too (the mortar's "end" clip plays where it comes down).
                 bool arrowTerrainAttached = false, arrowTerrainBlocked = false;
                 if (value.Reason == ProjectileEndReason.Terrain
@@ -2174,12 +2820,13 @@ public static partial class Game
                     arrowTerrainBlocked = !arrowTerrainAttached;
                 }
                 bool stayOnImpact = presentation.StayOnImpact && !arrowTerrainBlocked || arrowTerrainAttached;
-                end.StaysAfterEnd = (presentation.ImpactClip is not null || stayOnImpact)
+                bool stays = (presentation.ImpactClip is not null || stayOnImpact)
                         && (value.Reason is ProjectileEndReason.Enemy or ProjectileEndReason.Terrain or ProjectileEndReason.Landing
                             || value.Reason == ProjectileEndReason.Lifetime && p.Profile.EndArea is not null
                                 && p.Profile.EndAreaReasons?.Contains(ProjectileEndReason.Lifetime) == true)
                     || presentation.StayAtEndOfRange
                         && value.Reason is ProjectileEndReason.Distance or ProjectileEndReason.Terrain;
+                lock (end.MoveGate) (end.StaysAfterEnd, end.Ended) = (stays, true);
                 var height = end.Arc is { } arc ? arc.Height(arc.Fraction(p.Distance))
                     : endRay is { } ray ? ray.MarkerAt(value.Position)
                     : end.Height != ProjectileHeight.Terrain && TerrainHeightAt(value.Position) is int stopGround
@@ -2225,6 +2872,34 @@ public static partial class Game
             }
         }
 
+        // Removes an ended flight's object once its last move is over, counted from when that move was written.
+        void RemoveAfterGlide(long projectile, Visual visual, long deadline)
+        {
+            // A short move still unsent is looked at again after 33 ms at the soonest.
+            long at;
+            lock (visual.MoveGate)
+                at = visual.GlideUnsent ? Runtime.Now + ProjectileRuntime.Time(Math.Max(.033, visual.GlideSeconds))
+                    : Math.Max(Runtime.Now, visual.GlideEnds);
+            Runtime.Schedule(at, () =>
+            {
+                bool waits;
+                lock (visual.MoveGate)
+                    waits = Active && (visual.GlideUnsent ? Runtime.Now < deadline : visual.GlideEnds > Runtime.Now);
+                if (waits)
+                {
+                    RemoveAfterGlide(projectile, visual, deadline);
+                    return;
+                }
+                lock (visual.MoveGate) visual.FliesOn = false;
+                visuals.Remove(projectile);
+                WorldRecords(visual.Id, () =>
+                {
+                    Player.UntrackProjectileObject(visual.Id);
+                    return visual.Created ? [InstanceProtocol.RemoveObject(visual.Id)] : null;
+                }, remove: true);
+            });
+        }
+
         internal void Effect(int x, int y, string ao, long? lifetime, double? radius = null, (string Ao, string Bone)? attach = null,
             uint attachParent = 0, byte animatedFlags = 0, byte positionedFlags0 = 0, uint animationWord = 0,
             float animationValue = 0, uint animatedId = 0, int? artRadius = null, (uint Clip, long Length)? endClip = null,
@@ -2247,13 +2922,12 @@ public static partial class Game
             if (radius is not null && ServerTrace.Projectiles)
                 Console.WriteLine($"[gateway] {Player.Connection.Remote} projectile area object={id} position=({x}, {y})"
                     + $" radius={radius:0.###} art={ao} scale={scale:0.###}");
-            var effectArea = Player.Area;
-            var visual = new Visual(id, default);
+            var visual = unremoved[id] = new Visual(id, default, Player.Area);
+            bool removed = false;
             Player.TrackProjectileObject(id);
             Create(id, () =>
             {
-                if (visual.Ended) return null;
-                visual.Created = true;
+                if (!visual.TryCreate()) return null;
                 return InstanceEntities.CreateObject(id, InstanceEntities.ObjectTypeHash(EffectObject.TypePath), effect.Blob());
             }, wake: true);
             if (thenClip is { } next && (lifetime is null || next.After < lifetime))
@@ -2274,21 +2948,14 @@ public static partial class Game
                 ? InstanceProtocol.MoveTo(id, toX, toY, seconds, InstanceProtocol.FollowTerrain) : null));
             void Remove()
             {
-                if (visual.Ended) return;
-                visual.Ended = true;
+                // Not visual.Ended: Invalidate ends the object, and on a closed session this call, made after it by the
+                // connection's closing, still has to take the object from the area and its other players.
+                if (removed) return;
+                removed = true;
+                bool made = visual.End();
                 if (!Active)
                 {
-                    RetireSkillEffectObject(id);
-                    if ((Player.Closed || Player.LeavingArea) && visual.Created)
-                    {
-                        var remove = InstanceProtocol.RemoveObject(id);
-                        effectArea.Objects.RecordDirect(id, remove, AreaDelta.Kind.Remove, Player);
-                        if (effectArea.Driven)
-                        {
-                            if (effectArea.Owned) effectArea.Delta.RemoveSharedObject(id, remove);
-                            else effectArea.Defer(a => a.Delta.RemoveSharedObject(id, remove));
-                        }
-                    }
+                    RemoveInactive(visual, made);
                     return;
                 }
                 WorldRecords(id, () =>
@@ -2304,18 +2971,17 @@ public static partial class Game
             // keeps the parent bone's rotation: the arrow then follows aux_projectile_attach instead of lying flat.
             var childEffect = new EffectObject(x, y, child.Ao)
                 { Parent = attachParent != 0 ? attachParent : id, Bone = child.Bone, AttachKind = 0, AttachFlags = 3 };
-            var childVisual = new Visual(childId, default);
+            var childVisual = unremoved[childId] = new Visual(childId, default, Player.Area);
             Player.TrackProjectileObject(childId);
             Create(childId, () =>
             {
-                if (childVisual.Ended) return null;
-                childVisual.Created = true;
+                if (!childVisual.TryCreate()) return null;
                 return InstanceEntities.CreateObject(childId, InstanceEntities.ObjectTypeHash(EffectObject.TypePath), childEffect.Blob());
             });
             World(childId, () => childVisual.Created ? InstanceProtocol.EnterWakeZone(childId) : null);
             Runtime.Schedule(Runtime.Now + childLifetime, () =>
             {
-                childVisual.Ended = true;
+                childVisual.End();
                 WorldRecords(childId, () =>
                 {
                     Player.UntrackProjectileObject(childId);
@@ -2329,7 +2995,9 @@ public static partial class Game
             if (PresentationFor(p).SecondFormClip is not { } clip) return;
             World(visual.Id, () =>
             {
-                if (visual.Ended || !visual.Created || p.Form == 0 || visual.SecondFormStarted) return null;
+                lock (visual.MoveGate)
+                    if (visual.Ended || !visual.Created) return null;
+                if (p.Form == 0 || visual.SecondFormStarted) return null;
                 // Continuation children may already be in their second form at birth.
                 visual.SecondFormStarted = true;
                 return InstanceProtocol.AnimationUpdate(visual.Id, 0, clip, 1);
@@ -2343,15 +3011,14 @@ public static partial class Game
             {
                 // A guessed absolute parabola can run entirely underground. Let the client sample the ground
                 // until both endpoints are known; XY landing/damage and bounce chronology remain authoritative.
-                visual.Arc = null;
-                visual.Height = ProjectileHeight.Terrain;
+                lock (visual.MoveGate) (visual.Arc, visual.Height) = (null, ProjectileHeight.Terrain);
                 return;
             }
             int start = p.GroundBounces == 0
                 ? FlightHeightAt(startGround, PresentationFor(p)).Marker
                 : startGround;
             var arc = new ProjectileArc(p.Distance, p.Remaining, start, endGround, p.Profile.ArcHeight);
-            visual.Arc = arc;
+            lock (visual.MoveGate) visual.Arc = arc;
             for (int segment = 1; segment < ProjectileArc.Segments; segment++)
             {
                 double at = Runtime.Now + Math.Ceiling(arc.Distance * segment / ProjectileArc.Segments / p.Speed * ProjectileRuntime.QuantaPerSecond);
@@ -2370,35 +3037,54 @@ public static partial class Game
             // record built when the queue reached it described a flight that was already over, and a record dropped
             // for being superseded was never replaced (live 2026-11-17: every Kinetic Blast projectile stood at its
             // release point until its removal, and a fast one was never created at all).
-            visual.PendingGlide = GlideRecords(p, visual);
-            // Before the create is projected the create carries this move (CreateFlight); after it, one intent at a
-            // time carries the latest move.
-            if (!visual.Created || visual.GlideQueued) return;
-            visual.GlideQueued = true;
+            lock (visual.MoveGate)
+            {
+                visual.PendingGlide = GlideRecords(p, visual);
+                // Before the create is projected the create carries this move (CreateFlight); after it, one intent at
+                // a time carries the latest move.
+                if (!visual.Created || visual.GlideQueued) return;
+                visual.GlideQueued = true;
+            }
             WorldRecords(visual.Id, () =>
             {
-                visual.GlideQueued = false;
-                if (visual.Ended || !visual.Created || visual.PendingGlide is not { } glide)
+                bool dropped, ended, created;
+                byte[][]? moves;
+                lock (visual.MoveGate)
+                {
+                    visual.GlideQueued = false;
+                    (ended, created) = (visual.Ended, visual.Created);
+                    dropped = visual.Ended && !visual.FliesOn || !visual.Created || visual.PendingGlide is null;
+                    moves = dropped ? null : Projected(visual);
+                }
+                if (dropped)
                 {
                     Player.Connection.Performance.Count("projectile move dropped");
                     if (ServerTrace.Projectiles && !Quiet(p.Use.Payload))
                         Console.WriteLine($"[gateway] {Player.Connection.Remote} projectile glide dropped object={visual.Id} entity={p.Id}"
-                            + $" ended={visual.Ended} created={visual.Created} position={p.Position} remaining={p.Remaining}");
-                    return null;
+                            + $" ended={ended} created={created} position={p.Position} remaining={p.Remaining}");
                 }
-                return Projected(visual);
+                return moves;
             });
         }
 
         // The pending move as it is projected: the next one built stops at the simulated position first.
-        static byte[][]? Projected(Visual visual)
+        byte[][]? Projected(Visual visual)
         {
-            if (visual.PendingGlide is not null)
+            lock (visual.MoveGate)
             {
-                visual.Glided = true;
-                visual.Orientation = visual.PendingOrientation;
+                if (visual.PendingGlide is not null)
+                {
+                    if (visual.GlideUnsent)
+                    {
+                        visual.GlideEnds = Math.Max(Runtime.Now, ProjectileRuntime.Time(AreaTime(Player)))
+                            + ProjectileRuntime.Time(visual.GlideSeconds);
+                        visual.GlideUnsent = false;
+                    }
+                    visual.Glided = true;
+                    visual.Orientation = visual.PendingOrientation;
+                }
+                return visual.PendingGlide;
             }
-            return visual.PendingGlide;
         }
 
         byte[][]? GlideRecords(ProjectileEntity p, Visual visual)
@@ -2441,6 +3127,8 @@ public static partial class Game
                 }
             }
             float duration = (float)Math.Max(.001, (end - start).Length / p.Speed);
+            visual.GlideSeconds = duration;
+            visual.GlideUnsent = true;
             byte[] move = endHeight.MoveTo(visual.Id, (int)Math.Round(end.X), (int)Math.Round(end.Y), duration);
             if (ServerTrace.Projectiles && !Quiet(p.Use.Payload))
                 Console.WriteLine($"[gateway] {Player.Connection.Remote} projectile glide object={visual.Id} entity={p.Id}"

@@ -197,6 +197,10 @@ public sealed class RitualEncounter
         public uint DirectionBeam;
         public double DirectionBeamUntil;
         public double ScanAt;
+        internal int AnchorVersion = -1;
+        internal GameArea? AnchorArea;
+        internal readonly List<(uint Id, SpawnedMonster Monster)> Candidates = [];
+        internal readonly List<uint> PendingDeaths = [];
         public double RevealAt;
         public Run? Run;
         public List<Revived> Revived = [];
@@ -330,13 +334,7 @@ public sealed class RitualEncounter
 
     // ---- Roll & Placement (Maps + Retail Campaign Act 2) ---------------------------------------------------------------
 
-    public static int? ForcedChance(string? setting)
-    {
-        foreach (var entry in (setting ?? "").Split(',', StringSplitOptions.TrimEntries))
-            if (entry.Split('=') is [var id, var value] && id.Equals("Ritual", StringComparison.OrdinalIgnoreCase) && int.TryParse(value, out int c))
-                return c;
-        return null;
-    }
+    public static int? ForcedChance(string? setting) => LeagueChances.Forced(setting, "Ritual");
 
     static (int Count, int ForcedAltars, string Roll) Roll(AreaPopulated area, IReadOnlyDictionary<uint, int> stats, bool isMap)
     {
@@ -697,6 +695,7 @@ public sealed class RitualEncounter
         foreach (var (id, (k, _, _)) in state.Tie.Where(t => !MonsterShown(player, t.Key)).ToList())
         {
             state.Tie.Remove(id);
+            state.PendingDeaths.Remove(id);
             state.Altars[k].Tied.Remove(id);
             state.Altars[k].Dead.Remove(id);
         }
@@ -905,6 +904,7 @@ public sealed class RitualEncounter
                 if (id == 0) continue;
                 state.Tie[id] = (k, Monsters.All[row].Id, rarity);
                 altar.Tied.Add(id);
+                state.PendingDeaths.Add(id);
             }
         }
         for (int i = 0; i < altar.CorpseRewards.Count; i++)
@@ -922,9 +922,23 @@ public sealed class RitualEncounter
                 });
             if (id == 0) continue;
             state.Tie[id] = (k, variety.Id, MonsterRarity.Rare);
+            state.PendingDeaths.Add(id);
             altar.Tied.Add(id);
         }
     }
+
+    static bool ExcludedVariety(string? id) =>
+        string.IsNullOrEmpty(id)
+        || HarbingerCatalog.IsManagedVariety(id)
+        || id.StartsWith("Metadata/Monsters/LeagueBetrayal/", StringComparison.Ordinal)
+        || id.Equals("Metadata/Monsters/Totems/BetrayalHealingTotem", StringComparison.Ordinal);
+
+    static bool ExcludedMonster(SpawnedMonster m) =>
+        m.Variety is null
+        || m.NoRewards
+        || m.ExcludedFromRemaining
+        || m.ScriptHeld
+        || ExcludedVariety(m.Variety.Id);
 
     async Task Deaths(Player player, State state)
     {
@@ -932,12 +946,27 @@ public sealed class RitualEncounter
         if (state.Now >= state.ScanAt && HasShownInactiveAltar(state.Altars))
         {
             state.ScanAt = state.Now + ScanSeconds;
-            // Bind by spawn anchor even if the monster has already walked outside the altar.
-            foreach (var (id, m) in player.Area.SyncLivingMonsters())
+            // Movement is irrelevant: only the original anchor can bind a monster. Include
+            // unrevealed altars and recheck hostility, revival and forgotten anchors on each scan.
+            var area = player.Area;
+            if (state.AnchorArea != area || state.AnchorVersion != area.MonstersVersion)
             {
-                if (state.Tie.ContainsKey(id) || state.Mine.Contains(id) || m.Life == 0) continue;
-                if (!m.Hostile || m.OwnerId is not null || m.SummonerId is not null || m.Variety is null) continue;
-                if (HarbingerCatalog.IsManagedVariety(m.Variety.Id)) continue;
+                state.Candidates.Clear();
+                foreach (var (id, monster) in area.Monsters)
+                    foreach (var altar in state.Altars)
+                    {
+                        if (Math.Abs(monster.SpawnAnchor.X - altar.Cell.X) > radius
+                            || Math.Abs(monster.SpawnAnchor.Y - altar.Cell.Y) > radius) continue;
+                        state.Candidates.Add((id, monster));
+                        break;
+                    }
+                state.AnchorArea = area;
+                state.AnchorVersion = area.MonstersVersion;
+            }
+            foreach (var (id, m) in state.Candidates)
+            {
+                if (state.Tie.ContainsKey(id) || state.Mine.Contains(id) || m.Dead || m.Life == 0) continue;
+                if (!m.Hostile || m.OwnerId is not null || m.SummonerId is not null || ExcludedMonster(m)) continue;
                 int best = -1;
                 double bestDistance = double.MaxValue;
                 for (int k = 0; k < state.Altars.Count; k++)
@@ -948,22 +977,29 @@ public sealed class RitualEncounter
                     double d = Distance(m.SpawnAnchor, cell);
                     if (d <= radius && d < bestDistance) (best, bestDistance) = (k, d);
                 }
-                if (best < 0) continue;
-                state.Tie[id] = (best, m.Variety.Id, m.Rarity);
+                if (best < 0 || m.Variety is not { } variety) continue;
+                state.Tie[id] = (best, variety.Id, m.Rarity);
                 state.Altars[best].Tied.Add(id);
+                state.PendingDeaths.Add(id);
             }
         }
         List<(int Altar, string Path, MonsterRarity Rarity)>? died = null;
-        foreach (var (id, (k, path, rarity)) in state.Tie)
+        var pending = state.PendingDeaths;
+        int remaining = 0;
+        for (int i = 0; i < pending.Count; i++)
         {
+            uint id = pending[i];
+            if (Alive(player, id)) { pending[remaining++] = id; continue; }
+            var (k, path, rarity) = state.Tie[id];
             var altar = state.Altars[k];
-            if (altar.Dead.Contains(id) || Alive(player, id)) continue;
             altar.Dead.Add(id);
+            if (ExcludedVariety(path)) continue;
             if (player.Area.Monsters.TryGetValue(id, out var monster)
-                && Distance(monster.Walk.Position(AreaTime(player)), altar.Cell) > radius)
+                && (ExcludedMonster(monster) || Distance(monster.Walk.Position(AreaTime(player)), altar.Cell) > radius))
                 continue;
             (died ??= []).Add((k, path, rarity));
         }
+        if (remaining < pending.Count) pending.RemoveRange(remaining, pending.Count - remaining);
         if (died is not null)
             foreach (var (k, path, rarity) in died) await Credit(player, state, k, path, rarity);
 
@@ -987,7 +1023,7 @@ public sealed class RitualEncounter
     async Task Credit(Player player, State state, int k, string path, MonsterRarity rarity)
     {
         var altar = state.Altars[k];
-        if (path.Length > 0) altar.Credit.Add((path, rarity));
+        if (!ExcludedVariety(path)) altar.Credit.Add((path, rarity));
         if (!altar.Shown || altar.Interactable == 0) return;
         var rng = new Random(HashCode.Combine(state.Seed, altar.Cell.X, altar.Cell.Y, altar.Dead.Count));
         int radius = RitualTables.RadiusCells;
@@ -1177,15 +1213,18 @@ public sealed class RitualEncounter
     // Consuming the last vessel frees its cell. Check space after consumption, in the same save as the
     // replacement. A null placement retains the ground-drop fallback for a full inventory.
     static (PlayerInventories.Consumption Consumed, PlayerInventories.Stacking? Placed)? ExchangeVessel(
-        PlayerInventories items, byte row, InventoryItem stack, byte depositRow, Item vessel) =>
-        Saves.Atomically<(PlayerInventories.Consumption, PlayerInventories.Stacking?)?>(() =>
+        PlayerInventories items, byte row, InventoryItem stack, byte depositRow, Item vessel)
+    {
+        var vesselLimits = PlayerInventories.ResolveStackLimits(vessel, ShapeOf);
+        return Saves.Atomically<(PlayerInventories.Consumption, PlayerInventories.Stacking?)?>(() =>
         {
             if (!items.Items(row).Contains(stack) || items.ConsumeOne(row, stack.Id) is not { } consumed) return null;
-            if (!items.Fits(depositRow, vessel, ShapeOf)) return (consumed, null);
-            var placed = items.AddStacked(depositRow, vessel, ShapeOf);
+            if (!items.Fits(depositRow, vessel, ShapeOf, vesselLimits)) return (consumed, null);
+            var placed = items.AddStacked(depositRow, vessel, ShapeOf, vesselLimits);
             if (placed.Left != 0) throw new InvalidOperationException("Blood-filled Vessel no longer fits");
             return (consumed, placed);
         });
+    }
 
     static Item? BuildBloodFilledVessel(Player player, State state, Altar altar)
     {
@@ -1194,6 +1233,7 @@ public sealed class RitualEncounter
         var counts = new Dictionary<(ushort Hash, MonsterRarity Rarity), int>();
         foreach (var (path, rarity) in altar.Credit)
         {
+            if (ExcludedVariety(path)) continue;
             if (Monsters.Find(path) is not { } variety || variety.Row < 0 || variety.Row >= mvRows.Count) continue;
             if (mvRows[variety.Row].IntOrNull("HASH16") is not int hash16) continue;
             var key = ((ushort)hash16, rarity);
@@ -1231,8 +1271,9 @@ public sealed class RitualEncounter
         var monsters = altar.Credit.Select(c => new Revived { Path = c.Path, Rarity = c.Rarity, N = 1 })
             .Concat(state.Revived.Select(m => new Revived { Path = m.Path, Rarity = m.Rarity, N = m.N + 1 }))
             .Concat(state.VesselMonsters.Select(v => new Revived { Path = v.Path, Rarity = v.Rarity, N = 1 }))
-            // A Blood-filled Vessel saved before the capture filter can still contain a Harbinger.
-            .Where(m => !HarbingerCatalog.IsManagedVariety(m.Path))
+            // A Blood-filled Vessel or altar snapshot saved before the capture filter can still contain a Harbinger or
+            // Betrayal actor.
+            .Where(m => !ExcludedVariety(m.Path))
             .ToList();
         Shuffle(monsters, rng);
         var locators = RitualTables.LocatorsOf(altar.Rune.Ao);
@@ -1385,7 +1426,8 @@ public sealed class RitualEncounter
                 (int X, int Y)? cell = null;
                 for (int i = 0; i < run.Order.Count && cell is null; i++)
                     cell = Snap(layout, RitualTables.LocatorCell(altar.Cell, altar.Rotation, run.Order[(run.Next + i) % run.Order.Count]), run.Arena);
-                if (cell is not { } at || Monsters.Find(m.Path) is not { Supported: true } variety
+                if (cell is not { } at || ExcludedVariety(m.Path)
+                    || Monsters.Find(m.Path) is not { Supported: true } variety
                     || !variety.Id.Equals(m.Path, StringComparison.Ordinal)) continue;
                 uint id = await Spawn(player, state, variety.Row, m.Rarity, at, mine: true, rune: altar.Rune, altar: run.Altar);
                 if (id == 0) continue;
@@ -1446,7 +1488,7 @@ public sealed class RitualEncounter
         {
             List<uint>? stranded = null;
             foreach (uint id in run.Alive.Keys)
-                if ((player.Area.Monsters.TryGetValue(id, out var m) || player.Area.DormantMonsters.TryGetValue(id, out m))
+                if ((player.Area.Monsters.TryGetValue(id, out var m) || player.Area.DormantRoster.TryGetValue(id, out m))
                     && run.Arena.Stranded(id, m.Walk.Position(areaNow)))
                     (stranded ??= []).Add(id);
             if (stranded is not null) await Retire(player, run, stranded);
@@ -1614,7 +1656,7 @@ public sealed class RitualEncounter
             run.AliveEntities.Remove(id, out var tracked);
             using (ProjectileMutation(player, advance: false))
             {
-                if (!player.Area.Monsters.TryGetValue(id, out var m) && !player.Area.DormantMonsters.TryGetValue(id, out m)) continue;
+                if (!player.Area.Monsters.TryGetValue(id, out var m) && !player.Area.DormantRoster.TryGetValue(id, out m)) continue;
                 if (tracked is not null && !ReferenceEquals(m, tracked)) continue;
                 m.NoRewards = true;
                 m.Dead = true;
@@ -1624,7 +1666,7 @@ public sealed class RitualEncounter
                 ClearMonsterAuraCarrier(player.Area, m);
                 if (player.Area.Owned) player.Area.Delta.DiscardActions(id);
                 removed |= player.Area.Monsters.Remove(id);
-                removed |= player.Area.DormantMonsters.Remove(id);
+                removed |= player.Area.DormantRoster.Remove(id);
                 player.Instance.World.MonsterOrigins.TryRemove(id, out _);
             }
             await SendWorldRemoval(player, id, $"Ritual survivor 0x{id:x} retired");
@@ -2015,7 +2057,7 @@ public sealed class RitualEncounter
     }
 
     static bool Alive(Player player, uint id) =>
-        player.Area.Monsters.TryGetValue(id, out var m) && !m.Dead && m.Life > 0 || player.Area.DormantMonsters.ContainsKey(id);
+        player.Area.Monsters.TryGetValue(id, out var m) && !m.Dead && m.Life > 0 || player.Area.DormantRoster.ContainsKey(id);
 
     // ---- Helpers -------------------------------------------------------------------------------------------------------
 

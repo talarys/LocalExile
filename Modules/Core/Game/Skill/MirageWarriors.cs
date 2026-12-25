@@ -223,17 +223,26 @@ public static partial class Game
             if (!CurrentGameRules || player.Closed || player.LeavingArea || !player.ProjectileActive(epoch) || player.PlayerLife == 0)
                 return 0;
             double now = ProjectileWorldTime(player);
-            var nearbyCorpses = player.Area.Monsters
-                .Where(e => IsCorpse(e.Value) && Dist(e.Value.Walk.Position(now), at) <= radius)
-                .Select(e => (e.Key, Monster: e.Value, At: e.Value.Walk.Position(now)))
-                .OrderBy(e => Dist(e.At, at))
-                .ThenBy(e => e.Key)
-                .ToList();
+            var corpsePool = new List<(uint Id, SpawnedMonster Corpse)>();
+            MonsterSkills.CollectCorpsesNear(player.Area, at, radius, now, corpsePool);
+            var nearbyCorpses = new List<(uint Key, SpawnedMonster Monster, (int X, int Y) At)>();
+            for (int ci = 0; ci < corpsePool.Count; ci++)
+            {
+                var (cid, corpse) = corpsePool[ci];
+                if (!IsCorpse(corpse)) continue;
+                var cat = corpse.Walk.Position(now);
+                if (Dist(cat, at) <= radius) nearbyCorpses.Add((cid, corpse, cat));
+            }
             if (nearbyCorpses.Count == 0)
             {
                 Console.WriteLine($"[gateway] {player.Connection.Remote} General's Cry: no usable corpses within {radius} cells");
                 return 0;
             }
+            nearbyCorpses.Sort((a, b) =>
+            {
+                int cmp = Dist(a.At, at).CompareTo(Dist(b.At, at));
+                return cmp != 0 ? cmp : a.Key.CompareTo(b.Key);
+            });
             power = WarcryPowerAt(player, at, radius, now, "GeneralsCry", playerStats, nearbyAllies: 0, own: cryGem.Stats);
             // At least 1 Mirage Warrior when a corpse is available; +perFive per 5 Power, capped by maxWarriors and corpses.
             int wanted = Math.Clamp(Math.Max(1, power / 5 * perFive), 1, maxWarriors);
@@ -894,7 +903,7 @@ public static partial class Game
 
         (uint Id, SpawnedMonster Monster, (int X, int Y) At)? best = null;
         double bestDistance = double.MaxValue;
-        foreach (var (id, m) in player.Area.Monsters)
+        foreach (var (id, m) in player.Area.MonstersNear(from, MirageWarriorAggroRange, now))
         {
             if (!Eligible(m)) continue;
             var at = m.Walk.Position(now);
@@ -971,7 +980,7 @@ public static partial class Game
                     landing = warriorPos;
                 }
                 using (ProjectileMutation(player, advance: false))
-                    CreateConsecratedPathGroundLocked(player, holyPath.Value.Impact, skillStats, now);
+                    CreateConsecratedPathGroundLocked(player, holyPath.Value.Impact, skillStats, admittedGem.Effect, now);
             }
             var slash = w.Lacerate;
             var shieldCrush = w.ShieldCrush;
@@ -1266,10 +1275,14 @@ public static partial class Game
                 }
                 else if (isArea)
                 {
-                    victims = [.. player.Area.Monsters
-                        .Where(e => MirageMeleeVictim(e.Value))
-                        .Select(e => (e.Key, e.Value, At: e.Value.Walk.Position(now)))
-                        .Where(e => Dist(e.At, centre) <= radius + Math.Max(0, LivingCollision.Size(e.Value)))];
+                    victims = [];
+                    foreach (var (id, m) in player.Area.MonstersNear(centre, radius + 8, now))
+                    {
+                        if (!MirageMeleeVictim(m)) continue;
+                        var mAt = m.Walk.Position(now);
+                        if (Dist(mAt, centre) <= radius + Math.Max(0, LivingCollision.Size(m)))
+                            victims.Add((id, m, mAt));
+                    }
                 }
                 else
                 {
@@ -1279,12 +1292,20 @@ public static partial class Game
                         victims.Add((targetId, targetMonster, aim));
                     else if (!followUp)
                     {
-                        var fallback = player.Area.Monsters
-                            .Where(e => MirageMeleeVictim(e.Value))
-                            .Select(e => (e.Key, e.Value, At: e.Value.Walk.Position(now)))
-                            .Where(e => Dist(warriorPos, e.At) <= radius + Math.Max(0, LivingCollision.Size(e.Value)) + 2)
-                            .OrderBy(e => Dist(warriorPos, e.At)).FirstOrDefault();
-                        if (fallback.Value is not null) victims.Add(fallback);
+                        (uint Id, SpawnedMonster Monster, (int X, int Y) At) fallback = default;
+                        double bestDist = double.MaxValue;
+                        foreach (var (id, m) in player.Area.MonstersNear(warriorPos, radius + 10, now))
+                        {
+                            if (!MirageMeleeVictim(m)) continue;
+                            var mAt = m.Walk.Position(now);
+                            double d = Dist(warriorPos, mAt);
+                            if (d <= radius + Math.Max(0, LivingCollision.Size(m)) + 2 && d < bestDist)
+                            {
+                                bestDist = d;
+                                fallback = (id, m, mAt);
+                            }
+                        }
+                        if (fallback.Monster is not null) victims.Add(fallback);
                     }
                     if (!followUp && victims.Count > 0) w.FirstStrikeTarget = victims[0].Id;
                 }
@@ -1471,10 +1492,12 @@ public static partial class Game
                         sourceMultiplier + ImpaleCriticalBonus(m, playerStats, skillStats, now, player), critical ? critImpale : impale, splashScale);
                     damage = impaleResult.Damage;
                     ulong impaleToken = impaleResult.Applied ? m.Impale.LastStoredToken : 0;
-                    var stun = OwnerStun(player, gem.Effect, m, damage, mitigated, melee: true, spell: false, critical, playerStats, skillStats);
+                    var stun = OwnerStun(player, gem.Effect, m, StunDamage(player, m, damage), mitigated, melee: true, spell: false, critical, playerStats, skillStats)
+                        .NotThePlayers();
                     var cull = Cull.Of(playerStats, skillStats, critical, spell: false).WithWeapon(local);
                     if (i == 0 && skillStats.GetValueOrDefault(Stat.GlacialHammerShatterFrozenEnemiesAt33PctLife) != 0)
                         cull = cull with { ShatterFrozen = true };
+                    cull = StunCullsLocked(ref stun, cull, m, playerStats, skillStats, now, AreaRng(player));
                     if (ApplyMonsterHitCoreLocked(player, m, damage, rampageSource: null, playerStats: null, allyAt: warriorPos,
                         cull: cull, cullPlayer: playerStats, chaosDamage: chaosDamage,
                         critical: critical, onAccepted: flame is null ? null : () => ConsumeHallowingFlameLocked(player, m, flame, now),
@@ -1519,11 +1542,11 @@ public static partial class Game
                         var hitIgnite = splitDualStrike ? hitIgniteSettings
                             : ReferenceEquals(hitInputs, capturedInputs) && ReferenceEquals(offHitInputs, offInputs)
                                 ? ignite : Ignite(hitInputs, offHitInputs);
-                        if (applied.Life > 0 && hitIgnite.CanIgnite(rolled)
+                        if (hitIgnite.CanIgnite(rolled)
                             && IgniteOnHitLocked(player, id, m, ailmentMore == 1 ? hitIgnite : RepeatAilment(hitIgnite, ailmentMore),
                                 critical, now, default, out _, playerIgnite: false, ailmentOwned: false) is { } ign)
                             dotPackets.AddRange(ign);
-                        if (applied.Life > 0 && rolled[DamageType.Physical].Max > 0
+                        if (!m.Ailments.Shattered && rolled[DamageType.Physical].Max > 0
                             && BleedOnHitLocked(player, id, m, ailmentMore == 1 ? hitBleedSettings : RepeatAilment(hitBleedSettings, ailmentMore),
                                 critical, now, reflect: false, playerOwned: false, playerStats: playerStats,
                                 attackHit: true, impaleToken: impaleToken) is { } bld)

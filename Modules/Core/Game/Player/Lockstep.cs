@@ -464,6 +464,7 @@ public static partial class Game
                 player.LockstepActionStartedAt = 0;
                 player.LockstepActionScheduledAt = 0;
                 player.LockstepActionBackswingUntil = 0;
+                player.LockstepActionBackswingSnapped = false;
                 player.LockstepUse = null;
                 ClipCombos.Remove(player);
                 return;
@@ -488,18 +489,26 @@ public static partial class Game
             var channelAimAtRelease = player.LockstepSkill.Aim;
             if (player.LockstepSkill.ChannelReleased() is { } channel)
             {
-                endedMovingChannel = player.ChannelMovement.Skill != 0 && player.ChannelMovement.Skill == player.ChannelSkill;
-                if (player.LockstepChannelAimPending)
-                {
-                    AimChargedDash(player, channelAimAtRelease, at);
-                    AimBladeFlurry(player, channelAimAtRelease);
-                    AimDivineIre(player, channelAimAtRelease);
-                    AimStormbind(player, channelAimAtRelease);
-                    AimPulseChannel(player, channelAimAtRelease);
-                }
                 ended = channel;
-                player.LockstepChannelAimPending = false;
-                channelLanding = EndChannel(player, at);
+                // A delayed release must not end a replacement channel or hold its owner.
+                if (player.ChannelSkill == 0 || player.ChannelSkillSequence == channel)
+                {
+                    endedMovingChannel = player.ChannelMovement.Skill != 0 && player.ChannelMovement.Skill == player.ChannelSkill;
+                    bool releaseBlocked = PlayerActionBlocked(player, at, at);
+                    // The client's last tick before the 0x1ae may have laid a path, which the stop's own tick still walks.
+                    if (endedMovingChannel && !releaseBlocked) RepathLockstepCyclone(player, frameStart);
+                    if (player.LockstepChannelAimPending)
+                    {
+                        AimChargedDash(player, channelAimAtRelease, at);
+                        AimBladeFlurry(player, channelAimAtRelease);
+                        AimDivineIre(player, channelAimAtRelease);
+                        AimStormbind(player, channelAimAtRelease);
+                        AimPulseChannel(player, channelAimAtRelease);
+                    }
+                    player.LockstepChannelAimPending = false;
+                    channelLanding = EndChannel(player, at);
+                    if (endedMovingChannel && !releaseBlocked) HoldForChannelEndClip(player, frameStart);
+                }
             }
             else if (HeldLockstepAimedChannel(player) && !PlayerActionBlocked(player, at, at))
             {
@@ -508,31 +517,15 @@ public static partial class Game
                     && player.ChannelMovement.Skill == player.ChannelSkill;
                 if (movingWalk)
                 {
-                    // CycloneChannelled::Tick repaths every 100 ms even when the cursor cell stays fixed, so speed
-                    // tiers (16/12/8/4 cells) and the deadzone re-evaluate as the player approaches the aim point.
-                    bool repathDue = player.LastLockstepChannelAim is not { } previous
-                        || at - previous.At >= CycloneRepathInterval - 1e-9;
+                    // The path due now is the one the client's last tick laid, so it goes before this frame's 0x01ad.
+                    RepathLockstepCyclone(player, frameStart);
                     if (player.LockstepChannelAimPending && player.LastLockstepChannelSentAim != aim)
                     {
-                        // 0x01ad target updates and CwC trigger aim stay responsive; walk repath waits for the 100 ms cadence.
                         AimChannelTriggers(player, aim);
                         channelAim = (player.ChannelSkillSequence, aim);
                         player.LastLockstepChannelSentAim = aim;
                     }
-                    if (repathDue && (player.LockstepChannelAimPending || player.Walk.Moving(at)
-                        || player.LastLockstepChannelAim is not { } last || aim != last.Aim))
-                    {
-                        ChannelAimedAt(player, aim.X, aim.Y, at);
-                        double repathAt = player.LastLockstepChannelAim is { } prev
-                            ? prev.At + Math.Floor((at - prev.At + 1e-9) / CycloneRepathInterval) * CycloneRepathInterval
-                            : at;
-                        player.LastLockstepChannelAim = (aim, repathAt);
-                        player.LockstepChannelAimPending = false;
-                    }
-                    else if (!player.Walk.Moving(at) && player.LastLockstepChannelAim is { } settled && aim == settled.Aim)
-                    {
-                        player.LockstepChannelAimPending = false;
-                    }
+                    player.LockstepChannelAimPending = false;
                 }
                 else if (player.LockstepChannelAimPending)
                 {
@@ -665,7 +658,22 @@ public static partial class Game
                     // Late Move-cancel after a spell's contact sets Actor +0x2a0 to the remaining cast duration
                     // (0x141e947d0 -> 0x141942f00), gating subsequent non-Move actions while allowing Move.
                     if (player.LockstepCastWindow is { } cast && frameStart >= cast.Start + cast.LateFrom)
-                        player.LockstepActionBackswingUntil = Math.Max(player.LockstepActionBackswingUntil, cast.Start + cast.Duration);
+                    {
+                        double castEnd = cast.Start + cast.Duration;
+                        if (castEnd > player.LockstepActionBackswingUntil)
+                        {
+                            player.LockstepActionBackswingUntil = castEnd;
+                            player.LockstepActionBackswingSnapped = false;
+                        }
+                    }
+                    // Actor's gate reads +0x2a0 before its tick runs it down, so what waits for it starts with the first
+                    // frame that begins after it, where an action queued behind a whole clip starts inside the clip's last.
+                    if (!player.LockstepActionBackswingSnapped && player.LockstepActionBackswingUntil > frameStart)
+                    {
+                        player.LockstepActionBackswingUntil = frameStart + frameLen
+                            * Math.Ceiling((player.LockstepActionBackswingUntil - frameStart) / frameLen - 1e-6);
+                        player.LockstepActionBackswingSnapped = true;
+                    }
                     player.LockstepCastWindow = null;
                     // A Move taken inside a totem placement's hold does not end that hold: the next cast still
                     // waits for the client's own cadence, so the held key cannot repeat on the next frame and stop
@@ -725,6 +733,43 @@ public static partial class Game
                 still: () => PlayerActionCurrent(player, action));
             if (moved) await CloseInteractionsIfMovingAway(player, target, AreaTime(player));
         }
+    }
+
+    // A finished Cyclone goes on as the rig's ChannelEnd clip at its natural pace (0.208 s for the Witch, Duelist and
+    // Templar, 0.166 s for the rest; attack speed does not scale it). Actor's gate (0x141e941a0) lets a Move cut it, and
+    // queues any other action to its end. Live 2026-12-22: the next Cyclone's 0x01ab came a frame after the 0x01ae, the
+    // client started it five frames later, and its walk trailed the server's by up to 18 cells.
+    static void HoldForChannelEndClip(Player player, double frameStart)
+    {
+        string fallbackAo = Environment.GetEnvironmentVariable("Game_PLAYER_AO") ?? SkillsFor(player).ClassFor(player.Character.ClassRow).AnimatedObject;
+        string ao = WornMorph(player)?.Model ?? fallbackAo;
+        var weapon = AnimationWeaponProfileFor(player);
+        var clip = Animations.ActionClip(ao, weapon, "ChannelEnd", 0)
+            ?? (ao != fallbackAo ? Animations.ActionClip(fallbackAo, weapon, "ChannelEnd", 0) : null);
+        if (clip is { } found)
+        {
+            double end = frameStart + found.LengthMs / 1000.0;
+            if (end > player.LockstepActionBackswingUntil)
+            {
+                player.LockstepActionBackswingUntil = end;
+                player.LockstepActionBackswingSnapped = false;
+            }
+        }
+    }
+
+    // CycloneChannelled::Tick (0x141d47910) counts 0.1 s down from zero, so it paths (0x141d47c60) in the action's first
+    // tick and every 100 ms after, a fixed cursor cell included: speed tiers and the deadzone change on the way. The Actor
+    // ticks after Positioned has walked the frame, so a path laid in frame N takes its first step in N + 1. The server
+    // lays it at the start of N + 1, toward the target the client had in N (the 0x01ab's, then each 0x01ad's).
+    // Live 2026-12-22: laid at the start of N, the server led by a frame through the whole channel, and the first Move
+    // after it put the client 1-2 cells forward.
+    static void RepathLockstepCyclone(Player player, double frameStart)
+    {
+        if (player.LastLockstepChannelAim is not { } last || frameStart - last.At < CycloneRepathInterval - 1e-9) return;
+        var aim = player.LastLockstepChannelSentAim ?? last.Aim;
+        ChannelAimedAt(player, aim.X, aim.Y, frameStart);
+        player.LastLockstepChannelAim = (aim, last.At
+            + Math.Floor((frameStart - last.At + 1e-9) / CycloneRepathInterval) * CycloneRepathInterval);
     }
 
     // The estimate runs ahead of the client -- a round trip and the client's two frames (LockstepClientCell) -- and an
@@ -1163,8 +1208,10 @@ public static partial class Game
         try
         {
             await EndGracePeriod(player, action: true);
+            bool predicted = up.Charge && PredictsMovementAction(player, null, sequence, shieldCharge: true);
             await SendWalkUp(player,
-                $"0x01ab ground spell {gem.Name} 0x{skill:x4} at ({aim.X}, {aim.Y}), walks up to range {reach}", () =>
+                $"{(predicted && !player.Connection.LockstepClient ? "0x01ac predicted" : "0x01ab")} "
+                + $"ground spell {gem.Name} 0x{skill:x4} at ({aim.X}, {aim.Y}), walks up to range {reach}", () =>
                 {
                     using (ProjectileMutation(player, phase: "send"))
                     {
@@ -1180,7 +1227,7 @@ public static partial class Game
                         return InstanceProtocol.ActionStarted(player.Id, placed.Here.X, placed.Here.Y, aim.X, aim.Y,
                             skill, sequence, flags);
                     }
-                });
+                }, predictedCharge: predicted);
             if (!await WalkUpSucceeded(player, attack)) return;
             if (player.Closed || player.LeavingArea || !PlayerActionCurrent(player, action)) return;
             // The cast as the ground handler runs a use in place (flag 0x0001), from the cell the walk-up stopped at.
@@ -1227,12 +1274,15 @@ public static partial class Game
         try
         {
             await EndGracePeriod(player, action: true);
+            bool predicted = PredictsMovementAction(player, null, use.Sequence, shieldCharge: true);
             await SendWalkUp(player,
-                $"0x01ab Shield Charge 0x{use.SkillId:x4} on 0x{use.TargetId:x}, walks up to range {up.Reach} + {up.Tolerance}",
+                $"{(predicted && !player.Connection.LockstepClient ? "0x01ac predicted" : "0x01ab")} "
+                + $"Shield Charge 0x{use.SkillId:x4} on 0x{use.TargetId:x}, "
+                + $"walks up to range {up.Reach} + {up.Tolerance}",
                 () =>
                 {
                     using (ProjectileMutation(player, phase: "send")) return LockstepAttackAtGate(player, attack, use, requestedAt);
-                });
+                }, predictedCharge: predicted);
             if (!await WalkUpSucceeded(player, attack)) return;
             if (player.Closed || player.LeavingArea || !PlayerActionCurrent(player, action) || m.Dead) return;
             await CastOn(player, use with { Flags = (ushort)(use.Flags | 1) }, m,
@@ -1244,12 +1294,20 @@ public static partial class Game
 
     // A predicted action needs one acknowledgement even if the path ends short. Publish it
     // with the start so a rejected or superseded start cannot end a different action.
-    static Task SendWalkUp(Player player, string log, Func<byte[]?> start) =>
-        SendWorldRecords(player, player.Id, () =>
+    static Task SendWalkUp(Player player, string log, Func<byte[]?> start, bool predictedCharge = false)
+    {
+        if (predictedCharge && !player.Connection.LockstepClient)
+            return Send(player, [], log, atGate: () =>
+            {
+                if (start() is not { } record) return null;
+                return LeapSlamAcknowledgement(player, [.. record, .. InstanceProtocol.ActionEnded(player.Id)]);
+            });
+        return SendWorldRecords(player, player.Id, () =>
         {
             if (start() is not { } record) return null;
             return player.Connection.LockstepClient ? [record] : [record, InstanceProtocol.ActionEnded(player.Id)];
         }, log);
+    }
 
     // Lockstep decides during StepWalkUp. Predictive advances the ordinary walk on the area clock.
     // Recheck the actual cell and target before releasing, including after a block or a replacement order.
@@ -1448,7 +1506,8 @@ public static partial class Game
             }
             if (SkillsFor(player).IsChannelled(gem.Effect)) return 0;
             if (IsDashEffect(SkillsFor(player).EffectId(gem.Effect)))
-                return SkillsFor(player).CastTimeMs(gem.Effect) / 1000d / PlayerActionFactor(player);
+                return SkillsFor(player).CastTimeMs(gem.Effect) / 1000d / PlayerActionFactor(player)
+                    * (1d + DashRepeatCount(player, skill, gem.Effect, supported.Stats, CharacterPlayerStats(player)));
             // The native spell duration divides the virtual base by cast speed (0x1419f1960).
             // The repeat counter restarts the same action (0x1419e6370); hold through every cast, not just its first.
             // Reuse the cast path's skill-specific speed and action speed; a refused cast holds no action.

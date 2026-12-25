@@ -339,7 +339,7 @@ public static partial class Game
         var at = monster.Walk.Position(now);
         QueueDeathBurst(player, victimId, monster, at);
         if (!state.Rewarded.Add(monster) || HardcoreProgressBlocked(player) || monster.Variety is not { } variety || !monster.Hostile) return;
-        bool corpseDestroyed = destroyCorpse && DestroyHitKillCorpseLocked(player, victimId, monster);
+        bool corpseDestroyed = destroyCorpse && !monster.Ailments.Shattered && DestroyHitKillCorpseLocked(player, victimId, monster);
         if (corpseDestroyed)
             ProjectilesFor(player).EnqueueLater(async () =>
             {
@@ -360,6 +360,12 @@ public static partial class Game
         }
         var partyShares = PartyExperienceShares(player, at);
         ShareKill(player, victimId, monster, variety, at, partyShares, now, gravebindRecipient);
+        // A shattered kill leaves no corpse: it goes with its burst (Shatter.cs). After ShareKill, which looks it up.
+        if (ShatterCorpseLocked(player, victimId, monster))
+        {
+            var (area, instance, epoch) = (player.Area, player.Instance, player.ProjectileEpoch);
+            ProjectilesFor(player).EnqueueLater(() => SendShatter(player, victimId, monster, at, area, instance, epoch));
+        }
         SoulEaterSoul(player, victimId, at);
         MinionSoulEaterSoulLocked(player, monster, at, now);
         MonsterKits.GrantKinDeathChargesLocked(player.Area, victimId, monster, now, player);
@@ -378,8 +384,9 @@ public static partial class Game
             {
                 Monster = monster,
                 Ignited = monster.Ignites.Burning || monster.Ignites.DiedBurning,
-                Chilled = monster.Ailments.Magnitude(MonsterElementalAilments.Kind.Chill, now) > 0,
-                Shocked = monster.Ailments.ShockedAtDeath(now),
+                Chilled = monster.ChilledAtDeath
+                    ?? monster.Ailments.Magnitude(MonsterElementalAilments.Kind.Chill, now) > 0,
+                Shocked = monster.ShockedAtDeath ?? monster.Ailments.ShockedAtDeath(now),
                 Cursed = monster.CursedAtDeath,
                 WitherStacks = monster.WitherStacksAtDeath,
                 Taunted = monster.TauntedAtDeath || monster.TauntedUntil > now,
@@ -505,17 +512,269 @@ public static partial class Game
     public static Task PublishMinionOutcomes(Player player) =>
         PublishMinionOutcomesFor(player, CombatLifetime);
 
+    // Most map kills leave the overlay at "more than 50". Prove that with a prefix of the live table.
+    // A party member may still need the count, and Thorough Exploration needs the exact total.
+    static bool RemainingAlreadyCapped(Player player, ref List<SpawnedMonster>? witnesses)
+    {
+        const int cap = InstanceProtocol.MonstersRemainingMoreThan50;
+        if (player.SentMonstersRemaining != cap || player.Area.Monsters.Count < cap
+            || player.Instance?.Presence.PlayersExcept(player.Id).Length > 0
+            || MapModsOf(player)?.Get(Stat.MapBossesHaveAzmeriDustIfFewerThanXMonstersRemain) > 0) return false;
+        // A kill hook can change the population without replacing the table. Recheck the actual
+        // survivors before skipping a count, including their binding in case the hook removed them.
+        if (witnesses is { Count: cap })
+        {
+            int i = 0;
+            while (i < cap && ReferenceEquals(witnesses[i].ActiveArea, player.Area) && MonsterLiving(witnesses[i])) i++;
+            if (i == cap) return true;
+        }
+        (witnesses ??= new(cap)).Clear();
+        foreach (var monster in player.Area.Monsters.Values)
+        {
+            if (!MonsterLiving(monster)) continue;
+            witnesses.Add(monster);
+            if (witnesses.Count == cap) return true;
+        }
+        return false;
+    }
+
+    static void DrainOutputPrefix(List<PlayerMinions.Output> queue, int consumed)
+    {
+        if (consumed <= 0) return;
+        if (consumed >= queue.Count) queue.Clear();
+        else queue.RemoveRange(0, consumed);
+    }
+
+    static bool IsBatchableWorldOutput(PlayerMinions.Output output, out uint worldId)
+    {
+        worldId = 0;
+        if (output.CreatesObject || output.RemovesObject || output.Private) return false;
+        switch (output.Kind)
+        {
+            case PlayerMinions.OutputKind.Packet:
+            case PlayerMinions.OutputKind.Life:
+            case PlayerMinions.OutputKind.Flinch:
+            case PlayerMinions.OutputKind.GolemAction:
+            case PlayerMinions.OutputKind.GolemIncoming:
+            case PlayerMinions.OutputKind.EnergyShield:
+                break;
+            default:
+                return false;
+        }
+        uint? id = output.WorldId ?? (output.Kind switch
+        {
+            PlayerMinions.OutputKind.Life or PlayerMinions.OutputKind.Flinch
+                or PlayerMinions.OutputKind.GolemIncoming or PlayerMinions.OutputKind.GolemAction
+                or PlayerMinions.OutputKind.EnergyShield => output.TargetId,
+            _ => null,
+        });
+        if (id is not uint resolved) return false;
+        worldId = resolved;
+        return true;
+    }
+
+    static bool IsQueuedMoveOrder(PlayerMinions.Output output) =>
+        output.Kind == PlayerMinions.OutputKind.Packet && output.Packet.Length == 0
+        && output.At is not null && output.TeleportGroundZ is null
+        && output.Target is not null && output.TargetId is not null;
+
+    static byte[]? ProjectMinionOutput(Player player, PlayerMinions.Output output, out byte[][]? actionRecords,
+        List<(GolemState.Golem Golem, PublishedMinionSkillSignature? Signature)>? pendingSkillSignatures = null)
+    {
+        actionRecords = null;
+        if (output.RemovesObject)
+            return InstanceProtocol.RemoveObject(output.WorldId!.Value);
+        if (output.Kind == PlayerMinions.OutputKind.Remove)
+            return output.TargetId is uint gone && !player.Area.Monsters.ContainsKey(gone) ? output.Packet : null;
+        if (output.Kind == PlayerMinions.OutputKind.MonsterType)
+        {
+            var type = output.MonsterType!.Value;
+            bool added;
+            lock (player.Area.MonsterTypes) added = player.Area.MonsterTypes.Add((type.Row, type.Level));
+            if (added) player.Connection.SentMonsterTypes.TryAdd(type, 0);
+            return added ? InstanceEntities.MonsterTypes([type], preload: 0) : null;
+        }
+        if (output.Kind == PlayerMinions.OutputKind.QuestFlags) return QuestFlagPresentation(player);
+        if (output.Kind == PlayerMinions.OutputKind.QuestTransition)
+            return []; // The declared transition records are built in the same admission below.
+        if (output.Kind == PlayerMinions.OutputKind.QuestRoomRemove)
+            return player.QuestRoomObjects.ContainsKey(output.TargetId!.Value) ? null
+                : InstanceProtocol.RemoveObject(output.TargetId.Value);
+        if (output.Kind == PlayerMinions.OutputKind.Passives) return PassivesMessage(player).Bytes;
+        if (output.Kind == PlayerMinions.OutputKind.GemInventory)
+        {
+            // The kill's S→C 0x00c3, the same as a direct kill's; or the earning hosts as they are now (0x00bf).
+            if (output.Packet.Length > 0
+                && CommittedGemExperienceStillLands(player, output.GemLayout)) return output.Packet;
+            var items = ItemsOf(player);
+            items.GemRowsResent();
+            return [.. output.GemRows!.SelectMany(gems =>
+                InstanceItems.InventoryChange(PlayerInventories.InventoryId(gems.Row),
+                items.NextRevision(gems.Row), gems.Items,
+                [.. items.Items(gems.Row).Where(item => gems.Items.Contains(item.Id)).Select(item =>
+                    EnergyBladeItem(player, gems.Row, item))]))];
+        }
+        if (output.Kind == PlayerMinions.OutputKind.Charges) return AcceptedChargePresentationLocked(player,
+            player.Connection.Remote);
+        if (output.Kind == PlayerMinions.OutputKind.RighteousFireRing)
+            return RighteousFireRingCurrentLocked(player, output.RighteousFireRing!) ? output.Packet : null;
+        if (output.Target is not null && output.TargetId is uint id
+            && !ReferenceEquals(player.Area.Monsters.GetValueOrDefault(id), output.Target)) return null;
+        if (output.Kind == PlayerMinions.OutputKind.GolemAction)
+        {
+            actionRecords = GolemActionRecords(player, output, pendingSkillSignatures);
+            return actionRecords is null ? null : [.. actionRecords.SelectMany(p => p)];
+        }
+        if (output.Kind == PlayerMinions.OutputKind.GolemIncoming) return GolemIncomingPresentation(player, output);
+        if (output.Kind == PlayerMinions.OutputKind.EnergyShield)
+        {
+            actionRecords = GolemEnergyShieldRecords(player, output);
+            return actionRecords is null ? null : [.. actionRecords.SelectMany(p => p)];
+        }
+        if (output.Action != 0 && output.Target?.ActionGeneration != output.Action) return null;
+        return output.Kind switch
+        {
+            PlayerMinions.OutputKind.Life => output.Target!.Life == 0
+                && output.DeathKind != InstanceProtocol.DeathKindNormal
+                ? InstanceProtocol.LifeUpdate(output.TargetId!.Value, 0, u2c: output.DeathKind) : [],
+            PlayerMinions.OutputKind.Vaal => VaalSoulPresentation(player),
+            PlayerMinions.OutputKind.Experience =>
+                InstanceEntities.PlayerExperienceUpdate(player.Id, CurrentExperience(player)),
+            PlayerMinions.OutputKind.Flinch => output.Target is { Dead: false } m && m.ActionGeneration == output.Action
+                && output.Until > AreaTime(player) ? TakeHitPacket(player, output.TargetId!.Value, m, output.Until,
+                    AreaTime(player)) : null,
+            PlayerMinions.OutputKind.Packet when output.TargetId is uint teleportId
+                && output.Target is { } teleportMonster
+                && output.At is { } teleportAt && output.TeleportGroundZ is float groundZ
+                => MonsterPositionCorrection(teleportId, teleportMonster, teleportAt, groundZ: groundZ),
+            PlayerMinions.OutputKind.Packet when output.Packet.Length == 0 && output.At is { } moveTo
+                && output.Target is { } mover && output.TargetId is uint moverId
+                => GolemMoveAtGate(player, moverId, mover, moveTo, output.Action),
+            _ => output.Packet,
+        };
+    }
+
     static async Task PublishMinionOutcomesFor(Player player,
         IModuleLifetime? rules)
     {
         bool Current() => CurrentGameWork && ReferenceEquals(CombatLifetime, rules);
         if (Current()) await RunMinionDeathHits(player);
         var state = player.Minions;
+        List<SpawnedMonster>? survivors = null;
+        List<(PlayerMinions.Output Output, uint WorldId)>? batch = null;
+        Dictionary<uint, WorldObject>? targetMap = null;
+        List<WorldObject>? requires = null;
+        List<OutputRecord>? records = null;
+        List<(GolemState.Golem Golem, PublishedMinionSkillSignature? Signature)>? pendingSkillSignatures = null;
         while (true)
         {
             PlayerMinions.Output output;
             if (!Current() || player.Closed || player.LeavingArea || state.OutputQueue.Count == 0) break;
             output = state.OutputQueue[0];
+            if ((player.Connection.LockstepClient || InAreaFrame(player))
+                && state.OutputQueue.Count > 1
+                && IsBatchableWorldOutput(output, out uint firstWorldId))
+            {
+                (batch ??= []).Clear();
+                batch.Add((output, firstWorldId));
+                int maxBatch = Math.Min(state.OutputQueue.Count, 64);
+                for (int i = 1; i < maxBatch; i++)
+                {
+                    var candidate = state.OutputQueue[i];
+                    if (!IsBatchableWorldOutput(candidate, out uint nextWorldId)) break;
+                    batch.Add((candidate, nextWorldId));
+                }
+                if (batch.Count > 1)
+                {
+                    var worldOutput = player.Connection.WorldOutput;
+                    (targetMap ??= new(batch.Count)).Clear();
+                    (requires ??= new(batch.Count)).Clear();
+                    for (int i = 0; i < batch.Count; i++)
+                    {
+                        uint wid = batch[i].WorldId;
+                        if (!targetMap.ContainsKey(wid))
+                        {
+                            var obj = worldOutput.PublishedObject(wid);
+                            targetMap[wid] = obj;
+                            requires.Add(obj);
+                        }
+                    }
+                    bool admitted = await SendWorldBatch(player, requires, _ =>
+                    {
+                        if (!Current() || player.Closed || player.LeavingArea || state.OutputQueue.Count == 0
+                            || !ReferenceEquals(state.OutputQueue[0], batch[0].Output)) return null;
+                        bool walkersSteppedForMoves = false;
+                        IDisposable? planning = null;
+                        (records ??= new(batch.Count)).Clear();
+                        (pendingSkillSignatures ??= []).Clear();
+                        int head = 0;
+                        bool projecting = false;
+                        try
+                        {
+                            while (head < batch.Count && head < state.OutputQueue.Count
+                                && ReferenceEquals(state.OutputQueue[head], batch[head].Output))
+                            {
+                                var (item, wid) = batch[head];
+                                if (!walkersSteppedForMoves && IsQueuedMoveOrder(item))
+                                {
+                                    walkersSteppedForMoves = true;
+                                    double planningNow = AreaTime(player);
+                                    if (player.Connection.LockstepClient
+                                        && player.Connection.LockstepFrame is { } moveFrame)
+                                    {
+                                        StepWalkers(player, moveFrame.Start);
+                                        planningNow = moveFrame.Start;
+                                    }
+                                    planning = player.BeginPlanningBlockers(planningNow);
+                                }
+                                var targetObj = targetMap[wid];
+                                projecting = true;
+                                byte[]? bytes = ProjectMinionOutput(player, item, out var multi,
+                                    pendingSkillSignatures);
+                                head++;
+                                projecting = false;
+                                int recordsBefore = records.Count;
+                                if (multi is not null)
+                                {
+                                    for (int ri = 0; ri < multi.Length; ri++)
+                                        if (multi[ri].Length > 0)
+                                            records.Add(PresentedRecord(targetObj, multi[ri], item.Log));
+                                }
+                                else if (bytes is { Length: > 0 })
+                                {
+                                    records.Add(PresentedRecord(targetObj, bytes, item.Log));
+                                }
+                                if (item.InvalidatesSkillSignature is GolemState.Golem invalidated
+                                    && records.Count > recordsBefore)
+                                {
+                                    pendingSkillSignatures.Add((invalidated, null));
+                                }
+                            }
+                        }
+                        catch
+                        {
+                            // Drain items already mutated before the throw plus the throwing projection (never
+                            // unexecuted head+1).
+                            int failedHead = projecting && head < batch.Count && head < state.OutputQueue.Count
+                                && ReferenceEquals(state.OutputQueue[head], batch[head].Output) ? head + 1 : head;
+                            DrainOutputPrefix(state.OutputQueue, failedHead);
+                            pendingSkillSignatures?.Clear();
+                            throw;
+                        }
+                        finally { planning?.Dispose(); }
+                        DrainOutputPrefix(state.OutputQueue, head);
+                        return new([.. records]);
+                    });
+                    if (admitted)
+                    {
+                        CommitMinionSkillSignatures(pendingSkillSignatures);
+                        continue;
+                    }
+                    pendingSkillSignatures?.Clear();
+                    if (state.OutputQueue.Count == 0 || !ReferenceEquals(state.OutputQueue[0], batch[0].Output))
+                        continue;
+                }
+            }
             if (output.Kind == PlayerMinions.OutputKind.QuestKill)
             {
                 if (player.Connection.LockstepClient)
@@ -525,7 +784,7 @@ public static partial class Game
                         if (!Current() || player.Closed || player.LeavingArea || state.OutputQueue.Count == 0
                             || !ReferenceEquals(state.OutputQueue[0], output)) return null;
                         var packets = CommitQuestKillOperation(player, output, admission);
-                        state.OutputQueue.RemoveAt(0);
+                        DrainOutputPrefix(state.OutputQueue, 1);
                         return packets;
                     }, quest: true);
                 else
@@ -541,7 +800,7 @@ public static partial class Game
                             var admission = new WorldAdmission(player.Connection.WorldOutput, []);
                             var packets = CommitQuestKillOperation(player, output, admission);
                             admission.Finish(true);
-                            state.OutputQueue.RemoveAt(0);
+                            DrainOutputPrefix(state.OutputQueue, 1);
                             return [.. packets.Records.SelectMany(r => r.CopyBytes())];
                         });
                     }
@@ -554,13 +813,13 @@ public static partial class Game
                 Task notification;
                 if (!Current() || player.Closed || player.LeavingArea || state.OutputQueue.Count == 0
                     || !ReferenceEquals(state.OutputQueue[0], output)) return;
-                state.OutputQueue.RemoveAt(0);
+                DrainOutputPrefix(state.OutputQueue, 1);
                 // Start exactly once while claimed by the current owner. No Game callback is stored in the receipt.
                 notification = GameEvents.RunMonsterKilled(new(player, output.Kill!));
                 await notification;
                 // A minion's kill is committed here, not through Game.MonsterKilled: the overlay's count (S→C 0x1a0) is one
                 // monster smaller too.
-                await SendRemainingMonsters(player);
+                if (!RemainingAlreadyCapped(player, ref survivors)) await SendRemainingMonsters(player);
                 continue;
             }
             if (output.Kind == PlayerMinions.OutputKind.GroundItem)
@@ -570,7 +829,7 @@ public static partial class Game
                 {
                     if (!Current() || player.Closed || player.LeavingArea || state.OutputQueue.Count == 0
                         || !ReferenceEquals(state.OutputQueue[0], output)) return null;
-                    state.OutputQueue.RemoveAt(0);
+                    DrainOutputPrefix(state.OutputQueue, 1);
                     return GroundItemPresentation(player, groundId, player.Instance.Ground.IsNewFor(player, groundId), includeWake: false);
                 }, output.Log, wake: true);
                 continue;
@@ -580,68 +839,9 @@ public static partial class Game
             {
                 if (!Current() || player.Closed || player.LeavingArea || state.OutputQueue.Count == 0
                     || !ReferenceEquals(state.OutputQueue[0], output)) return null;
-                state.OutputQueue.RemoveAt(0);
-                if (output.RemovesObject)
-                    return InstanceProtocol.RemoveObject(output.WorldId!.Value);
-                if (output.Kind == PlayerMinions.OutputKind.Remove)
-                    return output.TargetId is uint gone && !player.Area.Monsters.ContainsKey(gone) ? output.Packet : null;
-                if (output.Kind == PlayerMinions.OutputKind.MonsterType)
-                {
-                    var type = output.MonsterType!.Value;
-                    bool added;
-                    lock (player.Area.MonsterTypes) added = player.Area.MonsterTypes.Add((type.Row, type.Level));
-                    if (added) player.Connection.SentMonsterTypes.TryAdd(type, 0);
-                    return added ? InstanceEntities.MonsterTypes([type], preload: 0) : null;
-                }
-                if (output.Kind == PlayerMinions.OutputKind.QuestFlags) return QuestFlagPresentation(player);
-                if (output.Kind == PlayerMinions.OutputKind.QuestTransition)
-                    return []; // The declared transition records are built in the same admission below.
-                if (output.Kind == PlayerMinions.OutputKind.QuestRoomRemove)
-                    return player.QuestRoomObjects.ContainsKey(output.TargetId!.Value) ? null : InstanceProtocol.RemoveObject(output.TargetId.Value);
-                if (output.Kind == PlayerMinions.OutputKind.Passives) return PassivesMessage(player).Bytes;
-                if (output.Kind == PlayerMinions.OutputKind.GemInventory)
-                {
-                    // The kill's S→C 0x00c3, the same as a direct kill's; or the earning hosts as they are now (0x00bf).
-                    if (output.Packet.Length > 0 && CommittedGemExperienceStillLands(player, output.GemLayout)) return output.Packet;
-                    var items = ItemsOf(player);
-                    items.GemRowsResent();
-                    return [.. output.GemRows!.SelectMany(gems => InstanceItems.InventoryChange(PlayerInventories.InventoryId(gems.Row),
-                        items.NextRevision(gems.Row), gems.Items,
-                        [.. items.Items(gems.Row).Where(item => gems.Items.Contains(item.Id)).Select(item => EnergyBladeItem(player, gems.Row, item))]))];
-                }
-                if (output.Kind == PlayerMinions.OutputKind.Charges) return AcceptedChargePresentationLocked(player, player.Connection.Remote);
-                if (output.Kind == PlayerMinions.OutputKind.RighteousFireRing)
-                    return RighteousFireRingCurrentLocked(player, output.RighteousFireRing!) ? output.Packet : null;
-                if (output.Target is not null && output.TargetId is uint id && !ReferenceEquals(player.Area.Monsters.GetValueOrDefault(id), output.Target)) return null;
-                if (output.Kind == PlayerMinions.OutputKind.GolemAction)
-                {
-                    actionRecords = GolemActionRecords(player, output);
-                    return actionRecords is null ? null : [.. actionRecords.SelectMany(p => p)];
-                }
-                if (output.Kind == PlayerMinions.OutputKind.GolemIncoming) return GolemIncomingPresentation(player, output);
-                if (output.Kind == PlayerMinions.OutputKind.EnergyShield)
-                {
-                    actionRecords = GolemEnergyShieldRecords(player, output);
-                    return actionRecords is null ? null : [.. actionRecords.SelectMany(p => p)];
-                }
-                if (output.Action != 0 && output.Target?.ActionGeneration != output.Action) return null;
-                return output.Kind switch
-                {
-                    PlayerMinions.OutputKind.Life => output.Target!.Life == 0 && output.DeathKind != InstanceProtocol.DeathKindNormal
-                        ? InstanceProtocol.LifeUpdate(output.TargetId!.Value, 0, u2c: output.DeathKind) : [],
-                    PlayerMinions.OutputKind.Vaal => VaalSoulPresentation(player),
-                    PlayerMinions.OutputKind.Experience => InstanceEntities.PlayerExperienceUpdate(player.Id, CurrentExperience(player)),
-                    PlayerMinions.OutputKind.Flinch => output.Target is { Dead: false } m && m.ActionGeneration == output.Action
-                        && output.Until > AreaTime(player) ? TakeHitPacket(player, output.TargetId!.Value, m, output.Until,
-                            AreaTime(player)) : null,
-                    PlayerMinions.OutputKind.Packet when output.TargetId is uint teleportId && output.Target is { } teleportMonster
-                        && output.At is { } teleportAt && output.TeleportGroundZ is float groundZ
-                        => MonsterPositionCorrection(teleportId, teleportMonster, teleportAt, groundZ: groundZ),
-                    PlayerMinions.OutputKind.Packet when output.Packet.Length == 0 && output.At is { } moveTo
-                        && output.Target is { } mover && output.TargetId is uint moverId
-                        => GolemMoveAtGate(player, moverId, mover, moveTo),
-                    _ => output.Packet,
-                };
+                DrainOutputPrefix(state.OutputQueue, 1);
+                (pendingSkillSignatures ??= []).Clear();
+                return ProjectMinionOutput(player, output, out actionRecords, pendingSkillSignatures);
             }
             uint? worldId = output.WorldId ?? (output.Kind switch
             {
@@ -672,8 +872,24 @@ public static partial class Game
                 else await Remove();
             }
             else if (output.Kind is PlayerMinions.OutputKind.GolemAction or PlayerMinions.OutputKind.EnergyShield)
-                await SendWorldRecords(player, output.TargetId!.Value,
+            {
+                bool admitted = await SendWorldRecordsResult(player, output.TargetId!.Value,
                     () => Project() is null ? null : actionRecords, output.Log);
+                if (admitted) CommitMinionSkillSignatures(pendingSkillSignatures);
+                else pendingSkillSignatures?.Clear();
+            }
+            else if (output.InvalidatesSkillSignature is GolemState.Golem invalidated && worldId is uint invTargetId)
+            {
+                bool admitted = false;
+                async Task SendInvalidating()
+                {
+                    admitted = await SendWorldRecordsResult(player, invTargetId,
+                        () => Project() is { Length: > 0 } single ? [single] : null, output.Log);
+                }
+                if (output.Private) await Private(player, SendInvalidating);
+                else await SendInvalidating();
+                if (admitted) PublishedMinionSkillSignatures.Remove(invalidated);
+            }
             else if (worldId is uint targetId)
             {
                 if (output.Private) await Private(player, () => SendWorldRecord(player, targetId, [], output.Log, atGate: Project));
@@ -727,7 +943,10 @@ public static partial class Game
             await SendPlayerMana(player); await SendPlayerEnergyShield(player);
             if (Current() && !player.Closed && !player.LeavingArea) state.PresentedStatRevision = Math.Max(state.PresentedStatRevision, revision);
         }
-        await SendSentinelOwnership(player, Current);
+        // Links already shown still need a removal when the last summon dies.
+        if (player.Summons.PresentedOwnership.Count != 0 || player.Summons.Fighters.Count != 0
+            || player.Golems.All.Count != 0 || player.Reservations.Fighters.Count != 0 || state.All.Count != 0)
+            await SendSentinelOwnership(player, Current);
         if (!Current() || account == state.PresentedAccountRevision) return;
         if (!HardcoreProgressBlocked(player))
         {

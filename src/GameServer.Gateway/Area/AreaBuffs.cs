@@ -15,6 +15,9 @@ public sealed record Buff(ushort Row, uint Source = 0, ushort SourceSkill = 0, I
 {
     /// <summary>A KeepInstance buff whose duration is refreshed (Static Strike) rebuilds the same instance in place.</summary>
     public bool ReplaceOnRefresh { get; init; }
+    /// <summary>The server's alone: how fast the entity's own debuff expiry rate (Temporal Chains) makes the client count
+    /// U68 down, so the buff lasts here as long as it shows there.</summary>
+    public double ExpiryRate { get; init; } = 1;
     /// <summary>Aura source radius in grid cells (wire byte, clamped to >= 1 when <see cref="AuraSource"/> is set).</summary>
     public byte AuraRadius { get; init; } = 1;
     /// <summary>Aura source target filter mask (e.g. <c>0x203</c> ally/self, <c>0x4004</c> enemy, <c>0x20202</c> banner).</summary>
@@ -28,7 +31,7 @@ public sealed record Buff(ushort Row, uint Source = 0, ushort SourceSkill = 0, I
 
     /// <summary>The same buff, its countdown aside (a re-statement that computed its remaining time again).</summary>
     public bool SameBesidesDuration(Buff other) => Row == other.Row && Source == other.Source && SourceSkill == other.SourceSkill
-        && F6c == other.F6c && Visual == other.Visual && ActiveSkill == other.ActiveSkill
+        && F6c == other.F6c && ExpiryRate == other.ExpiryRate && Visual == other.Visual && ActiveSkill == other.ActiveSkill
         && AuraSource == other.AuraSource && DisplayState == other.DisplayState && Stacks == other.Stacks && U82 == other.U82
         && Tag == other.Tag && AuraRadius == other.AuraRadius && AuraFilter == other.AuraFilter
         && AuraExtra8 == other.AuraExtra8 && AuraExtra16 == other.AuraExtra16
@@ -86,16 +89,23 @@ public sealed class AreaBuffs(GameArea area)
     public sealed class RowChanges
     {
         internal long Revision;
+        internal long ClearRevision;
         public long Version => Volatile.Read(ref Revision);
+        /// <summary>Monotonically increases whenever <see cref="ClearAll"/> or <see cref="Removed"/> runs for this
+        /// entity.</summary>
+        public long ClearVersion => Volatile.Read(ref ClearRevision);
     }
 
-    public RowChanges ObserveRows(uint entity)
+    public RowChanges ObserveRows(uint entity) => ObserveRows(entity, out _);
+
+    public RowChanges ObserveRows(uint entity, out long clearVersion)
     {
         lock (gate)
         {
             rowObservers ??= [];
             if (!rowObservers.TryGetValue(entity, out var changes))
                 rowObservers[entity] = changes = new();
+            clearVersion = Volatile.Read(ref changes.ClearRevision);
             return changes;
         }
     }
@@ -190,8 +200,8 @@ public sealed class AreaBuffs(GameArea area)
             writtenByEntity.Remove(key.Entity);
     }
 
-    /// <summary>The next buff instance of the area, for every entity in it. It wraps back to 1 below the monster ailments'
-    /// fixed instances (MonsterElementalAilments.FirstInstance) and never hands out 0.</summary>
+    /// <summary>The next buff instance of the area, for every entity in it. It wraps back to 1 below the range
+    /// kept free since MonsterElementalAilments.FirstInstance and never hands out 0.</summary>
     public ushort Next
     {
         get { lock (gate) return next; }
@@ -431,9 +441,9 @@ public sealed class AreaBuffs(GameArea area)
 
     /// <summary>Every buff the entity has ends (a player's combat retired: its death, a reload); the systems state theirs
     /// again.</summary>
-    public void ClearAll(uint entity) => ClearEntityWhere(entity, static _ => true);
+    public void ClearAll(uint entity) => ClearEntityWhere(entity, static _ => true, bumpClearRevision: true);
 
-    void ClearEntityWhere(uint entity, Func<Key, bool> which)
+    void ClearEntityWhere(uint entity, Func<Key, bool> which, bool bumpClearRevision = false)
     {
         lock (gate)
         {
@@ -443,6 +453,8 @@ public sealed class AreaBuffs(GameArea area)
             if (pendingByEntity.TryGetValue(entity, out var pKeys))
                 foreach (var key in pKeys)
                     if (which(key)) Stage(key, null);
+            if (bumpClearRevision && rowObservers?.TryGetValue(entity, out var changes) == true)
+                Interlocked.Increment(ref changes.ClearRevision);
         }
     }
 
@@ -451,7 +463,11 @@ public sealed class AreaBuffs(GameArea area)
     {
         lock (gate)
         {
-            if (rowObservers?.Remove(entity, out var changes) == true) Interlocked.Increment(ref changes.Revision);
+            if (rowObservers?.Remove(entity, out var changes) == true)
+            {
+                Interlocked.Increment(ref changes.Revision);
+                Interlocked.Increment(ref changes.ClearRevision);
+            }
             if (writtenByEntity.Remove(entity, out var wKeys))
             {
                 foreach (var key in wKeys) RemoveWrittenLocked(key);
@@ -470,7 +486,8 @@ public sealed class AreaBuffs(GameArea area)
             if (double.IsFinite(entry.Ends)) expiries.Enqueue((key, entry.Instance), entry.Ends);
     }
 
-    static double CountdownRate(Buff buff) => buff.F6c is > 0 and var rate ? rate : 1;
+    static double CountdownRate(Buff buff) => (buff.F6c is > 0 and var rate ? rate : 1)
+        * (buff.ExpiryRate is > 0 and < double.PositiveInfinity and var expiry ? expiry : 1);
 
     public void Publish()
     {

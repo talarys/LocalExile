@@ -391,6 +391,13 @@ public static partial class Game
         return false;
     }
 
+    sealed class AlliedAuraCoverage
+    {
+        public readonly Dictionary<uint, MonsterAuraFlags> Received = [];
+        public readonly List<EntityId> Near = [];
+    }
+    static readonly Store<GameArea, AlliedAuraCoverage> AuraCoverage = new();
+
     /// <summary>Steps allied monster auras and player-affecting monster aura debuffs/siphon once per recovery tick.</summary>
     public static void StepMonsterAurasLocked(GameArea area, AreaFrames frames, IReadOnlyList<(uint Id, SpawnedMonster Monster)> living, double seconds, double now) =>
         StepMonsterAurasForPlayersLocked(area, frames.Players(), living, seconds, now);
@@ -472,35 +479,21 @@ public static partial class Game
             | MonsterAuraFlags.EnergyShield40 | MonsterAuraFlags.EnergyShield35
             | MonsterAuraFlags.TotemSpeed | MonsterAuraFlags.TotemDamage | MonsterAuraFlags.TotemRegen
             | MonsterAuraFlags.TotemUndying | MonsterAuraFlags.HatredBanner | MonsterAuraFlags.EmpireBanner;
-        for (int i = 0; i < living.Count; i++)
-        {
-            var (id, m) = living[i];
-            if (!m.Hostile || m.Dead || m.Life == 0 || m.EntranceGrace || m.OnNonLethalZero is not null)
+        var coverage = AuraCoverage.GetOrCreateValue(area);
+        coverage.Received.Clear();
+        if (carriers is not null)
+            foreach (var carrier in carriers)
             {
-                if (MonsterAuraStates.TryGetValue(m, out var inactive) && inactive.BannerArea is not null)
-                    ClearEmpireBanner(area, m, inactive);
-                continue;
-            }
-            var received = MonsterAuraFlags.None;
-            int consecratedRegen = 0;
-            bool consecrationCurseImmunity = false;
-            if (carriers is not null || grounds is { Count: > 0 })
-            {
-                var at = m.Walk.Position(now);
-                if (grounds is { Count: > 0 })
-                    foreach (var ground in grounds)
-                    {
-                        if (!ground.Covers(at)) continue;
-                        received |= MonsterAuraFlags.Consecrated;
-                        consecratedRegen = Math.Max(consecratedRegen, ground.RegenPerMinute);
-                        if (ground.GrantsCurseImmunity) consecrationCurseImmunity = true;
-                    }
-                for (int c = 0; carriers is not null && c < carriers.Count; c++)
+                var cf = carrier.Flags & alliedMask;
+                if (cf == MonsterAuraFlags.None) continue;
+                coverage.Near.Clear();
+                area.Grid.NearWalkers(carrier.At, (int)Math.Ceiling(Math.Max(60, HatredBannerRadius)) + GameArea.WalkSlack, coverage.Near);
+                foreach (var key in coverage.Near)
                 {
-                    var carrier = carriers[c];
-                    var cf = carrier.Flags & alliedMask;
-                    // Self already owns Speed/Damage/AccuracyCrit/ES stats from its own mod.
-                    if (cf == MonsterAuraFlags.None || ReferenceEquals(carrier.Monster, m)) continue;
+                    if (!area.Monsters.TryGetValue(key.Value, out var m) || ReferenceEquals(carrier.Monster, m)
+                        || !m.Hostile || m.Dead || m.Life == 0 || m.EntranceGrace || m.OnNonLethalZero is not null) continue;
+                    var at = m.Walk.Position(now);
+                    var received = MonsterAuraFlags.None;
                     double dx = at.X - carrier.At.X, dy = at.Y - carrier.At.Y;
                     double d2 = dx * dx + dy * dy;
                     if (d2 <= AlliedAuraRadius * AlliedAuraRadius)
@@ -517,6 +510,32 @@ public static partial class Game
                         && m.Variety is { } recipient
                         && ImperialAllies.Value.Contains(recipient.Row))
                         received |= MonsterAuraFlags.EmpireBanner;
+                    if (received != MonsterAuraFlags.None)
+                        coverage.Received[key.Value] = coverage.Received.GetValueOrDefault(key.Value) | received;
+                }
+            }
+        // Apply in the original living order, including everyone who lost their last carrier.
+        for (int i = 0; i < living.Count; i++)
+        {
+            var (id, m) = living[i];
+            if (!m.Hostile || m.Dead || m.Life == 0 || m.EntranceGrace || m.OnNonLethalZero is not null)
+            {
+                if (MonsterAuraStates.TryGetValue(m, out var inactive) && inactive.BannerArea is not null)
+                    ClearEmpireBanner(area, m, inactive);
+                continue;
+            }
+            var received = coverage.Received.GetValueOrDefault(id);
+            int consecratedRegen = 0;
+            bool consecrationCurseImmunity = false;
+            if (grounds is { Count: > 0 })
+            {
+                var at = m.Walk.Position(now);
+                foreach (var ground in grounds)
+                {
+                    if (!ground.Covers(at)) continue;
+                    received |= MonsterAuraFlags.Consecrated;
+                    consecratedRegen = Math.Max(consecratedRegen, ground.RegenPerMinute);
+                    if (ground.GrantsCurseImmunity) consecrationCurseImmunity = true;
                 }
             }
 
@@ -856,7 +875,7 @@ public static partial class Game
         public bool Active(GameArea area, double now) => now < Ends && (Source is not { } source
             || source is { Hostile: true, Dead: false, Life: > 0 } && now < source.ExpiresAt
                 && (ReferenceEquals(area.Monsters.GetValueOrDefault(source.ObjectId), source)
-                    || ReferenceEquals(area.DormantMonsters.GetValueOrDefault(source.ObjectId), source)));
+                    || ReferenceEquals(area.DormantRoster.GetValueOrDefault(source.ObjectId), source)));
         public bool Covers((int X, int Y) at) => Dist(At, at) <= Radius;
     }
     static readonly RuleTable<GameArea, List<MonsterConsecration>> MonsterConsecratedGrounds = new();

@@ -129,16 +129,22 @@ public sealed partial class DeepwaterModule
     /// Bathysphere portal, Crafting Vats, Valerie/Vesper/CorpseBattery, deck &amp; below-deck Stashes, and bench props.</summary>
     internal async Task EnterPseudoHubDeck(IModuleContext module, Player player)
     {
-        var modPlayer = PlayerOf(player);
-        if (!IsOnDeck(player) || !DeepwaterGrid.IsEncounter(modPlayer.AreaId)) return;
-        var state = _states.GetOrCreateValue(modPlayer);
-        if (state.DeckSpawned) return;
-        if (HubOwner(player) && !player.Character.HasQuestFlag(DeepwaterConstants.MapOwner))
-            await SetQuestFlags(player, [DeepwaterConstants.MapOwner]);
-        await FourCharts(module, player, live: true);
-        await DeepwaterCursedDucats.SyncFlags(player);
-        await DeepwaterUpgrades.TryGrantHubPieces(module, player);
-        await PopulateDeck(module, player, state);
+        var previousView = Program.ViewOf.Value;
+        Program.ViewOf.Value = player;
+        try
+        {
+            var modPlayer = PlayerOf(player);
+            if (!IsOnDeck(player) || !DeepwaterGrid.IsEncounter(modPlayer.AreaId)) return;
+            var state = _states.GetOrCreateValue(modPlayer);
+            if (state.DeckSpawned) return;
+            if (HubOwner(player) && !player.Character.HasQuestFlag(DeepwaterConstants.MapOwner))
+                await SetQuestFlags(player, [DeepwaterConstants.MapOwner]);
+            await FourCharts(module, player, live: true);
+            await DeepwaterCursedDucats.SyncFlags(player);
+            await DeepwaterUpgrades.TryGrantHubPieces(module, player);
+            await PopulateDeck(module, player, state);
+        }
+        finally { Program.ViewOf.Value = previousView; }
     }
 
     async Task PopulateDeck(IModuleContext module, Player player, State state)
@@ -190,7 +196,8 @@ public sealed partial class DeepwaterModule
         if (!await global::Game.SendWorldCreate(modPlayer, id, InstanceEntities.CreateObject(id, InstanceEntities.ObjectTypeHash(at.Type), blob),
             $"0x02bb {at.Type.Split('/')[^1]} 0x{id:x} at ({at.X}, {at.Y}), {name} {value}")) return null;
         await global::Game.SendWorldRecord(modPlayer, id, InstanceProtocol.EnterWakeZone(id));
-        if (info.Blocking) player.SetObjectBlocker(id, at.X, at.Y, Math.Max(1, info.Size), info.ActorOrChest);
+        if (info.Blocking) player.SetObjectBlocker(id, at.X, at.Y, Math.Max(1, info.Size), info.ActorOrChest,
+            collisionRadius: null, blocks: null, phased: !StationaryCollision.StopsPhasing(at.Type));
         return (id, info.Size + 2);
     }
 
@@ -320,7 +327,10 @@ public sealed partial class DeepwaterModule
         clearing.Remove(DeepwaterConstants.MapOwner);
         if (!owner && player.Character.HasQuestFlag(DeepwaterConstants.MapOwner)) clearing.Add(DeepwaterConstants.MapOwner);
         if (owner && !player.Character.HasQuestFlag(DeepwaterConstants.MapOwner)) await SetQuestFlags(player, [DeepwaterConstants.MapOwner]);
-        if (!player.Character.LeagueQuestFlags.Contains(DeepwaterConstants.BoatUnlockedLeagueFlag))
+        bool boatUnlocked;
+        lock (player.Character.LeagueQuestFlags)
+            boatUnlocked = player.Character.LeagueQuestFlags.Contains(DeepwaterConstants.BoatUnlockedLeagueFlag);
+        if (!boatUnlocked)
             await SetLeagueQuestFlags(player, [DeepwaterConstants.BoatUnlockedLeagueFlag]);
         // QF 3547 is a session flag (the save drops it): the CollectionChest is targetable while 114 holds items.
         bool stored = ItemsOf(player).Items(DeepwaterExtraction.CollectionRow).Count > 0;

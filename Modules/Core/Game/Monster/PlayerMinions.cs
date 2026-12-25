@@ -355,9 +355,9 @@ public static partial class Game
             var packet = DamagePacket.Of(blast.Type, scaled, scaled);
             int cursedPenetration = ownerStats.GetValueOrDefault(Stat.MinionsPenetrateElementalResistancesPctVsCursedEnemies);
             var rng = AreaRng(player);
-            foreach (var (id, m) in player.Area.Monsters.ToArray())
+            foreach (var (id, m) in SnapshotMonstersNear(player.Area, at, blast.Radius, now))
             {
-                if (!m.Hostile || m.Dead || m.Life == 0 || Dist(m.Walk.Position(now), at) > blast.Radius) continue;
+                if (!m.Hostile || m.Dead || m.Life == 0 || m.NonTargetable || Dist(m.Walk.Position(now), at) > blast.Radius) continue;
                 int physical = PoachersAddedPhysical(m, now).Roll(rng);
                 var contact = packet.Add(DamageType.Physical, new(physical, physical));
                 if (coldOnly) contact = ColdOnlyMinionHit(contact);

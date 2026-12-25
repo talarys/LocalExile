@@ -51,7 +51,8 @@ public static partial class Game
         if (SourceRevisionClock.Value != snapshot.Clock) return null;
         var items = ItemsOfUnread(player);
         return ReferenceEquals(items, snapshot.Items) && items.Changes == snapshot.ItemChanges
-            && items.GemContent == snapshot.GemContent ? snapshot.Sources : null;
+            && items.GemContent == snapshot.GemContent && Volatile.Read(ref outputs.FlaskUses) == snapshot.FlaskUses
+            ? snapshot.Sources : null;
     }
 
     // Stat rules and off-frame reads always build from current inputs.
@@ -85,6 +86,22 @@ public static partial class Game
             ? building
             : FrameStatsOf.TryGetValue(player, out var frame) && frame.ByFrame && frame.Graph is { } graph
                 ? graph.Values : CharacterPlayerStatsSnapshot(player, out _, out _);
+
+    /// <summary>Monotonic revision of the active frame's <see cref="StatGraph"/> when <paramref name="stats"/> is that
+    /// graph's <see cref="StatGraph.Values"/>, or <c>-1</c> for off-frame / standalone snapshots.</summary>
+    public static long PlayerStatVersion(Player player, IReadOnlyDictionary<uint, int>? stats = null) =>
+        FrameStatsOf.TryGetValue(player, out var frame) && frame.ByFrame && frame.Graph is { } graph
+        && (stats is null || ReferenceEquals(graph.Values, stats))
+            ? graph.Version : -1L;
+
+    // True only when stats is still the active frame graph's clean, un-invalidated snapshot for this area.
+    static bool PlayerStatSnapshotCurrent(Player player, IReadOnlyDictionary<uint, int> stats, long version) =>
+        version >= 0
+        && FrameStatsOf.TryGetValue(player, out var frame) && frame.ByFrame && frame.Graph is { } graph
+        && ReferenceEquals(graph.Values, stats) && graph.Version == version
+        && ReferenceEquals(frame.Area, player.Frames.Area)
+        && !graph.MarksPending
+        && CurrentFrameStatSources(player) is not null;
 
     public static Dictionary<uint, int> CachedPlayerStats(Player player, out double baselineLifePerSecond) =>
         CachedPlayerStats(player, out baselineLifePerSecond, out _);
@@ -151,6 +168,7 @@ public static partial class Game
         // Now: the clock the time is on (StatsChangeAt); null for the connection's.
         // A step may read effects on several clocks: one time per clock (the connection's, then each other by identity).
         public readonly Dictionary<PlayerStatStep, List<(double At, Func<double>? Now)>> Timed = [];
+        public readonly List<PlayerStatStep> DueTimedSteps = [];
         // The conditions of life, mana and moving the steps read, as last marked; when moving next changes by itself.
         public long Conditions = -1;
         public double MovingCheckAt = double.PositiveInfinity;
@@ -431,7 +449,10 @@ public static partial class Game
     static readonly System.Collections.Concurrent.ConcurrentDictionary<string, int> FrameStatsMisses = new();
 
     /// <summary>The player's part of the Stats phase.</summary>
-    internal static void StepPlayerStats(Player player)
+    internal static void StepPlayerStats(Player player) => StepPlayerStats(player, null);
+
+    /// <summary>The player's part of the Stats phase, using <paramref name="currentArea"/> for unframed peers.</summary>
+    internal static void StepPlayerStats(Player player, GameArea? currentArea)
     {
         if (!CurrentGameWork || player.Closed || player.LeavingArea || !player.Connection.PlayerSent
             || player.PlayerUpdatesState is not PlayerUpdatesState updates || !PlayerUpdatesCurrent(player, updates)) return;
@@ -442,14 +463,33 @@ public static partial class Game
         var graph = frame.Graph ??= PlayerStatGraph(player, frame);
         CheckMomentumPresentation(player, clock);
         RefreshDoubleStrikeMomentum(player, clock);
-        if (!ReferenceEquals(frame.Area, player.Frames.Area))
+        var area = currentArea ?? player.Frames.Area;
+        if (!ReferenceEquals(frame.Area, area))
         {
             if (frame.Area is not null) PlayerStatBuffsChanged(player);
-            frame.Area = player.Frames.Area;
+            frame.Area = area;
         }
         lock (frame.Timed)
-            foreach (var (step, times) in frame.Timed.ToList())
-                if (times.Any(t => (t.Now?.Invoke() ?? clock) >= t.At)) { frame.Timed.Remove(step); graph.MarkRule((int)step); }
+        {
+            if (frame.Timed.Count > 0)
+            {
+                frame.DueTimedSteps.Clear();
+                foreach (var (step, times) in frame.Timed)
+                {
+                    for (int i = 0; i < times.Count; i++)
+                    {
+                        var (at, nowFn) = times[i];
+                        if ((nowFn is null ? clock : nowFn()) >= at) { frame.DueTimedSteps.Add(step); break; }
+                    }
+                }
+                for (int i = 0; i < frame.DueTimedSteps.Count; i++)
+                {
+                    var step = frame.DueTimedSteps[i];
+                    frame.Timed.Remove(step);
+                    graph.MarkRule((int)step);
+                }
+            }
+        }
         if (clock >= frame.MovingCheckAt) PlayerStatInputChanged(player, StatInput.Walk);
         var items = ItemsOfUnread(player);
         // A world reload, mod fx overlay, or quantity formula change can affect granted skills, panel derivations, and kill rolls on identical equipment.
@@ -474,6 +514,7 @@ public static partial class Game
             else if (effectsChanged || fxChanged)
             {
                 graph.MarkRule((int)PlayerStatStep.Sources);
+                graph.MarkRule((int)PlayerStatStep.ActiveEffectRules);
                 if (frame.FxOverlayRevision != fxOverlayRev) graph.MarkRule((int)PlayerStatStep.Auras);
             }
             // Reconfigure cached effects even when a world rule, overlay, or quantity override changed while source stats stayed the same.
@@ -509,6 +550,8 @@ public static partial class Game
         long skillHooksRev = GameHooks.SkillHooksRevision;
         bool skillHooksChanged = frame.SkillHooksRevision >= 0 && frame.SkillHooksRevision != skillHooksRev;
         frame.SkillHooksRevision = skillHooksRev;
+        // The effect rules keep a granted skill's cooldown, which is no stat.
+        if (skillHooksChanged) frame.Updated = true;
         int bowArrows = NextBowArrows(player, graph.Values);
         bool bowArrowsChanged = frame.BowArrows != bowArrows;
         frame.BowArrows = bowArrows;
@@ -524,6 +567,7 @@ public static partial class Game
         }
         if (frame.BuffRows is { } buffRows && buffRows.Version != frame.BuffRowVersion)
             graph.MarkRule((int)PlayerStatStep.Recovery);
+        frame.Outputs.PassTailHands = null;
         runningFrame = frame;
         bool built;
         long statProbe = ConnectionPerformance.ProbeStart();
@@ -532,6 +576,7 @@ public static partial class Game
         finally
         {
             runningFrame = null;
+            frame.Outputs.PassTailHands = null;
             // Step's result only reports published changes. A recomputation can produce the same values.
             if (statProbe != 0 && graph.RuleRuns != previousRuns)
                 player.Connection.Performance.StatBuild(statProbe);
@@ -543,8 +588,9 @@ public static partial class Game
         if (frame.Conditions < 0 || built) CheckConditions(player, frame, graph);
         if (built || frame.Updated)
         {
+            bool forced = frame.Updated;
             frame.Updated = false;
-            PlayerStatsUpdated(player, graph.Values);
+            PlayerStatsUpdated(player, graph.Values, forced ? null : graph.Changed);
         }
         // The skills follow the stats in the same phase (ActiveSkills): a use in the next frame reads them. Dynamic
         // inputs that are not stats (charges, buff state, timed windows) are checked too, so a dynamic-only change or
@@ -577,7 +623,7 @@ public static partial class Game
             || skillsRevisionDirty || skillsDynamicChanged || skillsExpired)
         {
             // Maxima and reservations follow the stats: the Life component compares the pools at the frame's end.
-            if (built) player.Frames.Area?.Life.Changed(player);
+            if (built) area?.Life.Changed(player);
             PlayerSkills(player);
             ReadyActiveSkills(player);
         }
@@ -653,7 +699,8 @@ public static partial class Game
         void On(PlayerStatStep[] steps, Action<Action> wire) => wire(() => { foreach (var s in steps) MarkPlayerStats(player, s); });
         const ulong RecentDynamicKeys =
             (1UL << (int)SkillDynamicKey.RecentShatteredEnemy) | (1UL << (int)SkillDynamicKey.RecentConsumedCorpse)
-            | (1UL << (int)SkillDynamicKey.RecentDetonatedMine) | (1UL << (int)SkillDynamicKey.RecentChangedStance)
+            | (1UL << (int)SkillDynamicKey.RecentDetonatedMine) | (1UL << (int)SkillDynamicKey.RecentTriggeredTrap)
+            | (1UL << (int)SkillDynamicKey.RecentChangedStance)
             | (1UL << (int)SkillDynamicKey.ElementalOverloadWindows);
         // Replace the player's catch-all notification with the keyed ones. Skill windows are independent
         // of the item and passive conditions, including when no stat source reads the event.
@@ -802,6 +849,24 @@ public static partial class Game
         frame.Graph?.MarkRule((int)PlayerStatStep.Sources);
         frame.ByFrame = false;
     }
+
+    /// <summary>A flask was used by the player or a minion of theirs. Reads before the next Stats phase see its effect and
+    /// the use itself (the "during flask effect" and "used a flask recently" conditions): the raw sources and the
+    /// after-kill rules are worked out again. The skills stay; spent charges are not in
+    /// <see cref="PlayerInventories.Changes"/>.</summary>
+    internal static void FlaskUsed(Player player)
+    {
+        if (FrameStatsOf.TryGetValue(player, out var frame))
+        {
+            Interlocked.Increment(ref frame.Outputs.FlaskUses);
+            frame.Graph?.MarkRule((int)PlayerStatStep.Sources);
+        }
+    }
+
+    /// <summary>For the key of an answer kept from the raw sources and the after-kill rules: moves with each
+    /// <see cref="FlaskUsed"/>.</summary>
+    internal static long FlaskUsesOf(Player player) =>
+        FrameStatsOf.TryGetValue(player, out var frame) ? Volatile.Read(ref frame.Outputs.FlaskUses) : 0;
 
     static void ReservedLifeLimitsChanged(Player player)
     {

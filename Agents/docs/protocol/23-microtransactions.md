@@ -89,10 +89,13 @@ Cosmetics tab slot dresses: the item slots (Weapon1 0, Offhand1 1, BodyArmour1 2
 8, Ring2 9, Belt1 10, Amulet1 11) and slots only cosmetics use (armour attachment 3, character effect 12, footprints
 13, helmet attachments 14 and 15, hip 16); 17 is none. The Gateway puts a skin in the first reference of the item's
 entry, a weapon effect in the second, and sends the cosmetic-only slots as entries of their own (empty when nothing is
-worn there). A skin needs an item in its slot, of a class its ItemisedVisualEffect `ItemClasses` lists (empty: any):
-a sword skin is not drawn on a bow. A bow character's record has the bow in slot 1 and the quiver on the back in
-slot 7 ([13](13-items.md) "What the model wears"), so with a bow the main hand's cosmetics (MicrotransactionSlot 1 to 3)
-dress slot 1 and the off hand's (4 to 6) the worn quiver in slot 7: a quiver skin is an off-hand Weapon Skin with
+worn there). An armour or jewellery skin with nothing equipped in its slot goes out as an entry of its own in the same
+way, so it still shows; a weapon, off-hand or quiver skin needs an item in its slot. Either way its
+ItemisedVisualEffect `ItemClasses` must list the item's class, or the class an empty slot takes (empty list: any): a
+sword skin is not drawn on a bow.
+A bow character's record has the bow in slot 1 and the quiver on the back in slot 7 ([13](13-items.md) "What the
+model wears"), so with a bow the main hand's cosmetics (MicrotransactionSlot 1 to 3) dress slot 1 and the off hand's
+(4 to 6) the worn quiver in slot 7: a quiver skin is an off-hand Weapon Skin with
 `ItemClasses` Quiver (seen live 2026-11-12, Dragon Hunter Quiver).
 
 **Stats.** The worn cosmetics' stats join the player's (0x1b3 and the player object).
@@ -265,6 +268,14 @@ values (Fireball accepts 0 through 27 and Spark 0 through 19 even when names are
 Even without names, negative indices require both a known signed cosmetic and a matching gem link.
 Shipped limits and reserved slots still apply. Vaal Ground Slam slot 8 and Sunder slots 2–4 are unused and fall back
 to safe art from either source.
+Poisonous Concoction reaches its own art family through `skill_behaviour_variation` (stat key 6433).
+`ActionProjectile`'s candidate builder reads it through virtual +0x310: with 0 it returns the Explosive Concoction
+family `igniting_flask`, whose only shipped variant is Default. Sending the Alchemist effect's 2 then logged
+`GetArtVariationItemInternal failed ... (igniting_flask:2, )` and
+`ActionProjectile::GetProjectileNameRow failed ... skill type id: 7410` (live 2026-12-20; 7410 is the
+`ActionTypes` `ThrowFlaskPoison` HASH16). The server sends `GrantedEffects.SkillID` (PoisonousConcoction 1,
+of Bouncing 2) as `skill_behaviour_variation`; with 1 the client selects the `poisonous_concoction` family and the
+worn effect's `skill_art_variation` 2 finds its Alchemist rows.
 The range is shared by named rows that use `skill_art_variation` or omit the stat (Firestorm and its lite art).
 Valid `GrantedEffect` and `ActiveSkill` links still constrain the range when another member of the array is invalid.
 Positional lists such as `ProjectileArt` are rejected as a whole to preserve slot numbering.

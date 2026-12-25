@@ -13,6 +13,7 @@ public static partial class Game
     {
         int interval = Math.Max(1, (int)Math.Round(ms / (double)Program.FrameMs));
         Task pass = Task.CompletedTask;
+        Func<Task> run = () => work(player);
         InArea(player, a => a.Timers.Add(new AreaTimer
         {
             Interval = interval,
@@ -26,7 +27,7 @@ public static partial class Game
                 if (!pass.IsCompleted || !CurrentGameWork || player.LeavingArea || player.Paused
                     || player.PlayerUpdatesState is not PlayerUpdatesState updates || !PlayerUpdatesCurrent(player, updates)
                     || needsWork?.Invoke() == false) return;
-                pass = AsPlayer(player, updates, () => work(player));
+                pass = AsPlayer(player, updates, run);
             },
             OnCancel = stopped,
             Owner = new EntityId(player.Id),
@@ -84,7 +85,7 @@ public static partial class Game
         AreaTimer? scheduled = null;
         CancellationTokenRegistration reg = default;
         if (stopping.CanBeCanceled)
-            reg = stopping.Register(() => { Volatile.Read(ref scheduled)?.Cancel(); done.TrySetCanceled(stopping); });
+            reg = stopping.Register(() => { done.TrySetCanceled(stopping); Volatile.Read(ref scheduled)?.Cancel(); });
         InArea(player, a =>
         {
             if (stopping.IsCancellationRequested || (playerOwned && player.Closed)) { reg.Dispose(); return; }
