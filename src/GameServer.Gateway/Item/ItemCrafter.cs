@@ -32,6 +32,8 @@ public static class ItemCrafter
         ("enchantment", "Enchantments"),
         ("map", "Map fragments"),
         ("special", "Special modifiers"),
+        ("area", "Map, Heist and league modifiers"),
+        ("necropolis", "Necropolis (Haunted)"),
         ("legacy", "Legacy / unreferenced"),
     ];
 
@@ -511,6 +513,19 @@ public static class ItemCrafter
                 Tag(mod, "corrupted");
             else if (mod.GenerationType is 28 or 29)
                 Tag(mod, "eldritch");
+        }
+
+        // What no base's pool and no system above reaches, but the game has: the modifiers of maps, Heist contracts and
+        // trinkets, watchstones, Expedition and map relics, Sentinels, Crucible maps and Deepwater charts (what a base does
+        // not roll; a tool lists them by source), Graft modifiers, and the Necropolis crafting modifiers.
+        foreach (var mod in items.Mods.All)
+        {
+            if (IsRoyale(mod) || mods.ContainsKey(mod.Id) || mod.GenerationType is not (1 or 2 or CorruptedImplicit)) continue;
+            string? source = mod.Id.StartsWith("NecropolisCrafting", StringComparison.Ordinal) ? "necropolis"
+                : mod.Domain is 5 or 22 or 24 or 25 or 27 or 30 or 33 or 37 or 39 ? "area"
+                : mod.Domain == 38 || itemDomains.Contains(mod.Domain) ? "special"
+                : null;
+            if (source is not null) Tag(mod, source);
         }
 
         foreach (var mod in mods.Values.ToList())
