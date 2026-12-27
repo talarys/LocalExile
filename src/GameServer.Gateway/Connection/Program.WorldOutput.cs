@@ -61,11 +61,13 @@ public partial class Program
                     for (int i = 0; i < dependencies.Length; i++)
                         if (!output.IsReady(dependencies[i])) return false;
                     if (rules is not null && (!ReferenceEquals(GameLogicOrNull, rules) || !rules.WorldAdmissionActive)) return false;
+                    Action<Player, byte[]>? observer;
                     OutputBatch? batch;
                     using (new SendCallback(wire.Ciphers))
                     {
                         if (ProjectileOutputGuard.Value is { } guard && !guard()) return false;
                         if (still is not null && !still()) return false;
+                        observer = player.HasClient ? null : Outgoing;
                         batch = atGate(admission);
                     }
                     if (batch is null || player.Closed || player.LeavingArea || output.Closed
@@ -116,7 +118,7 @@ public partial class Program
                                 started[i] = BeginWrite(packet);
                                 packets[i] = (packet.Bytes, packet.Log, packet);
                             }
-                            await WritePackets(wire.Remote, wire.Stream, wire.Ciphers, packets).ConfigureAwait(false);
+                            await WritePackets(wire.Remote, wire.Stream, wire.Ciphers, packets, trailingPong: null, observer: observer).ConfigureAwait(false);
                             for (int i = 0; i < packets.Length; i++) Record(i, started[i]);
                         }
                         finally
@@ -134,7 +136,7 @@ public partial class Program
                             try
                             {
                                 await WritePacketDirect(wire.Remote, wire.Stream, wire.Ciphers, packet.Bytes, packet.Log, packet,
-                                    ownedBytes: false).ConfigureAwait(false);
+                                    ownedBytes: false, observer).ConfigureAwait(false);
                                 if (!framed) Record(i, started);
                             }
                             finally
@@ -159,7 +161,7 @@ public partial class Program
                                 && birth.AreaSequence == original && removed?.Contains(birth) != true)
                             {
                                 await WritePacketDirect(wire.Remote, wire.Stream, wire.Ciphers, removal, null, null,
-                                    ownedBytes: false).ConfigureAwait(false);
+                                    ownedBytes: false, observer).ConfigureAwait(false);
                                 player.Connection.ForgetAreaCreate(birth.Id, original, exact: true);
                                 (removed ??= []).Add(birth);
                             }
