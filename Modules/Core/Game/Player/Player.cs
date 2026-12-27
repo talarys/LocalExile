@@ -3272,6 +3272,7 @@ public static partial class Game
         RestoreFortification(player);
         PrepareHideoutWaypoint(player);
         PrepareKaruiBridgeGates(player);
+        OlmecsSanctum.ConfigureRoutes(player);
         PrepareMapTrialReturn(player);
         PrepareCampaignTransitions(player);
         DepravedTrinity.ConfigureRoutes(player);
