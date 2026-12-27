@@ -250,7 +250,7 @@ public partial class Program
 
     public static async Task<bool> SendSingleWorldRecord(Player player, WorldObject target, byte[] bytes, string? log, bool owned)
     {
-        if (player.Connection.Offline && !player.Frames.Running) return Task.FromResult(true); // no frames to end (SendRecordsAsync)
+        if (player.Connection.Offline && !player.Frames.Running) return true; // no frames to end (SendRecordsAsync)
         var output = player.Connection.WorldOutput;
         output.CheckOwner(target);
         var wire = player.Connection.Session;
