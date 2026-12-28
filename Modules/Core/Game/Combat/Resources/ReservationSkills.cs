@@ -761,9 +761,10 @@ public static partial class Game
             * HeraldLifeReservationDamageMore(player, aura, playerStats);
         double radius = capturedRadius ?? ReservationRadius(player, aura, 10, skill, playerStats);
         double burnSeconds = ReservationDuration(player, aura, Stat.BaseSkillEffectDuration, 4000, skill);
+        var loot = KillLootSupport.Read(skill.Stats);
         foreach (var (id, m) in player.Area.MonstersNear(at, radius))
             if (m is { Hostile: true, Dead: false, Life: > 0, Invulnerable: false, NonTargetable: false } && Dist(m.Walk.Position(now), at) <= radius
-                && m.HeraldBurns.Add(now, dps, burnSeconds))
+                && m.HeraldBurns.Add(now, dps, burnSeconds, loot, player))
             {
                 player.Area.ActiveHeraldBurnMonsters.Add(id);
                 m.LastHitBy = player;
@@ -868,7 +869,8 @@ public static partial class Game
             foreach (var aura in summons) await SummonReservationFighter(player, aura, "Purity");
         await ReservationFightersTick(player, now);
         await TickStrongestDots(player, player.Area.ActiveHeraldBurnMonsters, m => m.HeraldBurns,
-            (m, t) => MonsterDotTaken(m, DamageType.Fire, t), "burnt to death by Herald of Ash", DamageType.Fire);
+            (m, t) => MonsterDotTaken(m, DamageType.Fire, t), "burnt to death by Herald of Ash", DamageType.Fire,
+                skill: "Herald of Ash");
         await PublishMinionOutcomes(player);
     }
 
@@ -933,7 +935,9 @@ public static partial class Game
                 }
             if (reached)
                 InflictedLocked(player, m, m.Ailments.WithoutDamage(MonsterElementalAilments.Kind.Chill, .3, now,
-                    _ => 0, n => m.Effects[n], stated: 10), countAsInflicted: false, ownAilment: own);
+                    _ => 0, n => m.Effects[n], 1, stated: 10, default(MonsterElementalAilments.ShockRules),
+                    attachment: null, ownAilment: own),
+                    countAsInflicted: false, ownAilment: own);
         }
     }
 

@@ -38,7 +38,8 @@ public static partial class Game
 
     internal static Task TickSearingBondDamage(Player player) => SearingBondTargets.TryGetValue(player.Area, out var targets)
         ? TickStrongestDots(player, targets, SearingBondBurns.GetOrCreateValue,
-            (monster, now) => MonsterDotTaken(monster, DamageType.Fire, now), "dies from Searing Bond", DamageType.Fire)
+            (monster, now) => MonsterDotTaken(monster, DamageType.Fire, now), "dies from Searing Bond", DamageType.Fire,
+                skill: "Searing Bond")
         : Task.CompletedTask;
 
     static double SearingBondDps(Player player, TotemState.Totem totem, SearingBondSource source,
@@ -167,7 +168,7 @@ public static partial class Game
         var burns = SearingBondBurns.GetOrCreateValue(monster);
         if (burns.ExpiryRate != monster.RecipientDebuffRate)
             burns.SetExpiryRate(now, monster.RecipientDebuffRate);
-        burns.Renew(now, dps, duration, source, loot);
+        burns.Renew(now, dps, duration, source, loot, player);
         SearingBondTargets.GetOrCreateValue(player.Area).Add(id);
     }
 

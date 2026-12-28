@@ -179,14 +179,15 @@ public static partial class Game
 
     static Task TickTrarthusBurn(Player player) => TrarthusBurnTargets.TryGetValue(player.Area, out var targets)
         ? TickStrongestDots(player, targets, TrarthusBurns.GetOrCreateValue,
-            (monster, now) => MonsterDotTaken(monster, DamageType.Fire, now), "burnt by Blast Rain of Trarthus", DamageType.Fire)
+            (monster, now) => MonsterDotTaken(monster, DamageType.Fire, now), "burnt by Blast Rain of Trarthus",
+                DamageType.Fire, skill: "Blast Rain of Trarthus")
         : Task.CompletedTask;
 
     public static void ApplyTrarthusBurn(Player player, uint id, SpawnedMonster monster, DamageOverTime burn, double now)
     {
         var burns = TrarthusBurns.GetOrCreateValue(monster);
         burns.SetExpiryRate(now, monster.RecipientDebuffRate);
-        if (!burns.Add(now, burn.DamagePerSecond, burn.RemainingSeconds)) return;
+        if (!burns.Add(now, burn.DamagePerSecond, burn.RemainingSeconds, default, spreadOwner: player)) return;
         TrarthusBurnTargets.GetOrCreateValue(player.Area).Add(id);
         ShowDotBuffLocked(player, id, burns, TrarthusBurnBuff, now);
         if (ServerTrace.Projectiles)

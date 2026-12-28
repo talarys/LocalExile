@@ -171,12 +171,18 @@ Part of [Status](../Status.md); what to build next in this area is in
   reward piles stay on catalogue sizes. Subscribers run before inventory/stash locks are taken, so they may read
   another store without deadlocking.
   `InstancePacks` lets them change an instance's packs before the draw.
+  `DropRoll.AddTransform` can use the kill or preview's random stream in registration order with existing transforms.
   Changes to `DerivedStats`, pool, source and skill subscriptions refresh the affected player stats on the next frame.
   A mod runs in every league unless it requires listing. On unload the host releases its subscriptions and switches
   (`ChatRoutes.Use`, `ExchangeRateStore.Use`). `GameServer.Modding` is only
   the loader contract and host services (`IMod`, `IModule`, `League`, the context) and depends on nothing of the server;
   `IPlayer`, `IPlayerWorld` (`Program.WorldOf`) and build imports (`CharacterBuildApi.For(mod)`)
   are the Gateway's. A subscriber that throws is logged and skipped.
+  Combat events for mods: `MonsterHitDealt` and `MonsterDamageOverTime` carry a `DamageSource` (kind and skill),
+  `PlayerHitAvoided` reports evaded, dodged, suppressed and blocked hits, and `PlayerRecovered` reports life, mana and
+  energy shield recovery by source, raised once the work's pool writes are done (a handler's change is kept; on-kill
+  reports may still run under the kill's combat lock); with no subscriber their scopes record nothing and cost nothing.
+  Not tried in the client yet.
   League reward chests (Incursion, Heist, Betrayal, Expedition) run `ChestDrops` as other containers do.
   The dev chat commands are the `gm-commands` mod in LocalExile-Mods; `/reload` and `/lastpackets` are the Gateway's.
   Not tried in the client yet.

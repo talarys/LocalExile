@@ -175,6 +175,33 @@ public static partial class Game
         using var recoverySource = RecoverySourceScope.Enter("onKill");
         var session = LeechOf(player);
         if (player.PlayerLife == 0) return null;
+        uint life = player.PlayerLife, mana = player.PlayerMana;
+        // Raised once every pool is written, so a listener's spend (of any pool) is kept; what is sent and whether the
+        // player
+        // died follow what the listeners left.
+        var reports = RecoveryReport.Defer();
+        int? deathEpoch;
+        try { deathEpoch = ApplyKillRecovery(player, m, tincture, session); }
+        finally { reports.Detach().Publish(); }
+        // Sent with the next vitals update, as instant leech is.
+        session.InstantLifeChanged |= life != player.PlayerLife;
+        session.InstantManaChanged |= mana != player.PlayerMana;
+        if (deathEpoch is not null || player.PlayerLife != 0) return deathEpoch;
+        // A listener left no Life. One that also processed the death (PlayerDied) already notified it at the current
+        // epoch: a new epoch would let the caller process the same death again.
+        return player.DeathNotificationEpoch == player.IncomingHitEpoch ? null : KillRecoveryDeath(player);
+    }
+
+    static int KillRecoveryDeath(Player player)
+    {
+        player.InvalidateIncomingHits();
+        ClearWardBreakOnDeath(player);
+        RecordHardcoreDeath(player);
+        return player.IncomingHitEpoch;
+    }
+
+    static int? ApplyKillRecovery(Player player, SpawnedMonster m, TinctureKillBonus? tincture, LeechSession session)
+    {
         double now = ProjectileWorldTime(player);
         var k = ResolveKillRecovery(session.OnKill, m, now, session.RecoversLife && !session.LifeGainOnHitBlocked,
             tincture, AreaRng(player), out int poisonStacks);
@@ -193,25 +220,18 @@ public static partial class Game
             double carry = 0;
             player.EnergyShield.Lose(player.EnergyShield.Maximum * (long)k.EnergyShieldLossPct / 100, ref carry);
         }
-        // Sent with the next vitals update, as instant leech is.
-        session.InstantLifeChanged |= life != player.PlayerLife;
-        if (player.PlayerLife == 0)
-        {
-            player.InvalidateIncomingHits();
-            ClearWardBreakOnDeath(player);
-            RecordHardcoreDeath(player);
-            return player.IncomingHitEpoch;
-        }
+        if (player.PlayerLife == 0) return KillRecoveryDeath(player);
         if (!ManaRecoveryBlocked(player, ProjectileWorldTime(player)))
         {
             double manaGain = Math.Max(0, Amount(k.Mana, k.ManaPct, player.Pools.Mana));
-            player.PlayerMana = RecoveryPool.Advance(mana, (uint)UnreservedMana(player), manaGain, ref session.ManaInstantCarry);
-            RecoveryReport.Pool(player, "mana", RecoverySourceScope.Current, mana, player.PlayerMana, manaGain);
+            player.PlayerMana = RecoveryPool.Advance(mana, (uint)UnreservedMana(player), manaGain,
+                ref session.ManaInstantCarry);
+            RecoveryReport.Pool(player, "mana", RecoverySourceScope.Current, mana, player.PlayerMana, manaGain,
+                (uint)UnreservedMana(player));
         }
         double shieldGain = Amount(k.EnergyShield, k.EnergyShieldPct, player.EnergyShield.Maximum);
         if (shieldGain > 0) player.EnergyShield.Gain(shieldGain, EnergyShieldGainCeiling(player));
         if (life != player.PlayerLife || mana != player.PlayerMana || shieldGain > 0 || k.EnergyShieldLossPct > 0) TrimLeechLocked(player);
-        session.InstantManaChanged |= mana != player.PlayerMana;
         return null;
     }
 
@@ -280,8 +300,10 @@ public static partial class Game
                 else if (!ManaRecoveryBlocked(player, now))
                 {
                     double manaGain = Amount(player.Pools.Mana);
-                    player.PlayerMana = RecoveryPool.Advance(mana, (uint)UnreservedMana(player), manaGain, ref session.ManaInstantCarry);
-                    RecoveryReport.Pool(player, "mana", RecoverySourceScope.Current, mana, player.PlayerMana, manaGain);
+                    player.PlayerMana = RecoveryPool.Advance(mana, (uint)UnreservedMana(player), manaGain,
+                        ref session.ManaInstantCarry);
+                    RecoveryReport.Pool(player, "mana", RecoverySourceScope.Current, mana, player.PlayerMana, manaGain,
+                        (uint)UnreservedMana(player));
                 }
                 if (lose && mana != player.PlayerMana)
                 {

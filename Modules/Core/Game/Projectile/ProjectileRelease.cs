@@ -186,8 +186,8 @@ public static partial class Game
         // Vaal Lightning Arrow uses the native barrage stat for its own redirecting volley.
         // A Barrage fits its whole volley in the attack time, so its count is settled here: arrows gained later wait.
         int minionArrows = attack ? MinionArrowsFor(player, gem.Effect) : 0;
-        int barrageArrows = attack ? BowArrowsFor(player, gem.Effect) + minionArrows : 0;
-        int arrowGains = ChargesOf(player).BowArrowsGains;
+        var (bowArrows, arrowGains) = attack ? BowVolleyFor(player, gem.Effect) : default;
+        int barrageArrows = bowArrows + minionArrows;
         int barrageCount = attack && !nativeBarrage && effect != VaalLightningArrowEffect
             ? BarrageSupportCount(player, skillId, gem.Effect, barrageArrows) : 0;
         // On a lockstep client every action the server starts is one the client runs: a Move started before the release
@@ -909,7 +909,8 @@ public static partial class Game
         {
             DistanceCritical = distanceCritical,
             // A totem's, trap's or mine's shot keeps its device as the source of its hits (the damage report's kind).
-            Source = SkillDamageSource(player, skillId, totem is not null ? "totem" : placedMine == true ? "mine" : placedMine == false ? "trap" : "hit"),
+            Source = SkillDamageSource(player, skillId,
+                totem is not null ? "totem" : placedMine == true ? "mine" : placedMine == false ? "trap" : "hit"),
             WeaponAttack = weaponAttack,
             CloseArrowHitMorePct = projectileAttack && firesArrows
                 && hitInputs is { WieldingBow: true, Secondary: false }

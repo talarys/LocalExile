@@ -75,6 +75,10 @@ public static partial class Game
         string remote = player.Connection.Remote;
         await player.FlaskBarGate.WaitAsync();
         bool changed = false;
+        // The activation's recovery is reported once the gate is released: a listener may change the flask bar. The
+        // body
+        // below runs without an await, so the scope stays on this thread.
+        var reports = RecoveryReport.Defer();
         try
         {
             if (!CurrentGameWork || HardcoreProgressBlocked(player) || player.Closed || player.LeavingArea || player.RageRetired
@@ -157,7 +161,8 @@ public static partial class Game
                 double manaCarry = 0;
                 player.PlayerMana = RecoveryPool.Advance(manaBefore, (uint)UnreservedMana(player),
                     Math.Floor(player.Pools.Mana * recoverManaPct / 100.0), ref manaCarry);
-                RecoveryReport.Pool(player, "mana", "flask", manaBefore, player.PlayerMana, Math.Floor(player.Pools.Mana * recoverManaPct / 100.0));
+                RecoveryReport.Pool(player, "mana", "flask", manaBefore, player.PlayerMana,
+                    Math.Floor(player.Pools.Mana * recoverManaPct / 100.0));
                 if (player.PlayerMana != manaBefore)
                     state.QueuePacket(new([], $"0x01b1 player mana {player.PlayerMana} (tincture activation recovery)",
                         Pool: FlaskOutputPool.Mana));
@@ -194,7 +199,9 @@ public static partial class Game
         }
         finally
         {
+            var recovered = reports.Detach();
             player.FlaskBarGate.Release();
+            recovered.Publish();
             if (changed) await PublishFlaskChanges(player);
         }
     }
@@ -690,7 +697,7 @@ public static partial class Game
             {
                 int ash = playerStats.GetValueOrDefault(Stat.TincturedWeaponCoverInAshOnHitForXSecondsVsFullLifeEnemies);
                 int frost = playerStats.GetValueOrDefault(Stat.TincturedWeaponCoverInFrostOnHitForXSecondsVsFullLifeEnemies);
-                if (ash > 0) target.CoveredInAshUntil = Math.Max(target.CoveredInAshUntil, now + ash / target.RecipientDebuffRate);
+                if (ash > 0) CoverInAshLocked(target, now, now + ash / target.RecipientDebuffRate);
                 if (frost > 0) target.CoveredInFrostUntil = Math.Max(target.CoveredInFrostUntil, now + frost / target.RecipientDebuffRate);
                 if (ash > 0 || frost > 0) target.PresentationChanged?.Invoke();
             }

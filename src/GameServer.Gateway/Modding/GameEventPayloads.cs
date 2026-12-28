@@ -17,20 +17,26 @@ public sealed record MonsterInfo(string VarietyId, string Name, int Level, GameS
 public sealed record MonsterHitTaken(Player Player, uint AttackerId, SpawnedMonster Attacker, GameServer.Core.World.DamagePacket Incoming,
     GameServer.Core.World.DamagePacket Taken, int Damage, bool Blocked, double Now);
 
-/// <summary>A monster attack the player avoided or partly prevented (<see cref="GameEvents.PlayerHitAvoided"/>). <paramref name="How"/>
-/// is "evaded", "dodged", "suppressed" or "blocked"; <paramref name="Incoming"/> is per type as described there.</summary>
+/// <summary>A monster attack the player avoided or partly prevented (<see cref="GameEvents.PlayerHitAvoided"/>).
+/// <paramref name="How"/>
+/// is "evaded", "dodged", "suppressed" or "blocked"; <paramref name="Incoming"/> is per type as described
+/// there.</summary>
 public sealed record PlayerHitAvoided(Player Player, uint AttackerId, SpawnedMonster Attacker, string How,
     GameServer.Core.World.DamagePacket Incoming, double Now);
 
-/// <summary>A player's recovery of Life, Mana or Energy Shield (<see cref="GameEvents.PlayerRecovered"/>). <paramref name="Pool"/> is
-/// "life", "mana" or "energyShield"; <paramref name="Source"/> is the <see cref="RecoverySourceScope"/> in effect ("other" when none);
-/// <paramref name="Amount"/> is what the pool gained and <paramref name="Wasted"/> the part of the attempted recovery clamped off at the maximum.</summary>
+/// <summary>A player's recovery of Life, Mana or Energy Shield (<see cref="GameEvents.PlayerRecovered"/>). <paramref
+/// name="Pool"/> is
+/// "life", "mana" or "energyShield"; <paramref name="Source"/> is the <see cref="RecoverySourceScope"/> in effect
+/// ("other" when none);
+/// <paramref name="Amount"/> is what the pool gained and <paramref name="Wasted"/> the part of the attempted recovery
+/// clamped off at the maximum.</summary>
 public sealed record PlayerRecovered(Player Player, string Pool, string Source, int Amount, int Wasted, double Now);
 
 /// <summary>A hit applied to a monster (<see cref="GameEvents.MonsterHitDealt"/>), after mitigation, avoidance, and
 /// resource absorption. <paramref name="Damage"/> is the post-mitigation hit total (including critical and impale bonus,
 /// before clamping to remaining life/energy shield); <paramref name="LifeLost"/> and <paramref name="ShieldLost"/> are
-/// the actual resources removed. <paramref name="Source"/> is where the hit came from (see <see cref="DamageSource"/>). Per-type totals apportion <paramref name="Damage"/> when the hit supplies a typed
+/// the actual resources removed. <paramref name="Source"/> is where the hit came from (see <see cref="DamageSource"/>).
+/// Per-type totals apportion <paramref name="Damage"/> when the hit supplies a typed
 /// breakdown (otherwise only known shares such as <paramref name="Chaos"/> or physical impale bonus are populated).</summary>
 public readonly record struct MonsterHitDealt(
     Player Player,
@@ -48,13 +54,17 @@ public readonly record struct MonsterHitDealt(
     bool DirectPlayerHit,
     bool KillingBlow,
     bool Reflected,
-    double Now,
-    DamageSource Source = default);
+    double Now)
+{
+    /// <summary>Where the hit came from; unknown when the publisher gave none.</summary>
+    public DamageSource Source { get; init; }
+}
 
 /// <summary>A typed damage-over-time tick applied to a monster (<see cref="GameEvents.MonsterDamageOverTime"/>), after
 /// mitigation and resource absorption. <paramref name="Damage"/> is the mitigated tick before clamping to remaining
 /// life/energy shield; <paramref name="LifeLost"/> and <paramref name="ShieldLost"/> are the actual resources removed.
-/// <paramref name="Source"/> is where the tick came from (see <see cref="DamageSource"/>); default reads as unknown.</summary>
+/// <paramref name="Source"/> is where the tick came from (see <see cref="DamageSource"/>); default reads as
+/// unknown.</summary>
 public readonly record struct MonsterDamageOverTime(
     Player Player,
     uint TargetId,
@@ -64,8 +74,11 @@ public readonly record struct MonsterDamageOverTime(
     int LifeLost,
     int ShieldLost,
     bool KillingBlow,
-    double Now,
-    DamageSource Source = default);
+    double Now)
+{
+    /// <summary>Where the tick came from; unknown when the publisher gave none.</summary>
+    public DamageSource Source { get; init; }
+}
 
 /// <summary>A monster the player killed, after its kill was committed (<see cref="GameEvents.MonsterKilled"/>).</summary>
 public sealed record MonsterKill(Player Player, MonsterInfo Monster)
@@ -301,6 +314,8 @@ public sealed class MapOpening(Player player, IReadOnlyList<MapDevice.Slot> slot
     public IReadOnlyList<int>? ConsumeSlots { get; set; }
     public MapDevice.Opening? Opening { get; set; } = opening;
     public string Reason { get; set; } = reason;
+    /// <summary>Whether a subscriber refused the opening with <see cref="Refuse"/>.</summary>
+    public bool Refused { get; private set; }
     public bool ReturnToSource { get; set; }
     /// <summary>Run only after device activation succeeds and the final map is known.</summary>
     public List<Func<Player, MapDevice.OpenMap, Task>> OnActivated { get; } = [];
@@ -310,6 +325,15 @@ public sealed class MapOpening(Player player, IReadOnlyList<MapDevice.Slot> slot
     public List<(string Content, string Message)> ContentWarnings { get; } = [];
     public IEnumerable<string> UnhandledContent => ContentWarnings
         .Where(w => !HandledContent.Contains(w.Content)).Select(w => w.Message);
+
+    /// <summary>Refuses the opening for good: nothing is used, and no later subscriber is asked. Setting
+    /// <see cref="Opening"/> to null instead lets a later one open something else with the same items.</summary>
+    public void Refuse(string why)
+    {
+        Opening = null;
+        Reason = why;
+        Refused = true;
+    }
 }
 
 /// <summary>A module's special reward pool added items for a player. Subscribers may add or change
@@ -423,26 +447,55 @@ public sealed class DropRoll(Player player, MonsterInfo monster)
             GameEventOwners.Guard(nameof(DropRoll), nameof(Award), award);
     }
 
-    Action<List<ItemDrops.Drop>>? _transforms;
+    // Keep the original multicast delegate until a roll mixes callback signatures.
+    Delegate? _transforms;
 
     /// <summary>True when at least one post-roll transform was registered.</summary>
     public bool HasTransforms => _transforms is not null;
 
     /// <summary>Registers a post-roll callback that inspects or mutates the kill's rolled drops before they are
     /// stacked and placed on the ground. Multiple transforms run in registration order.</summary>
-    public void AddTransform(Action<List<ItemDrops.Drop>> transform)
+    public void AddTransform(Action<List<ItemDrops.Drop>> transform) => RegisterTransform(transform);
+
+    /// <summary>Registers a transform with the current roll's random stream, including on loot previews.</summary>
+    public void AddTransform(Action<List<ItemDrops.Drop>, Random> transform) => RegisterTransform(transform);
+
+    void RegisterTransform(Delegate transform)
     {
         ArgumentNullException.ThrowIfNull(transform);
-        _transforms += transform;
+        _transforms = _transforms is null || _transforms.GetType() == transform.GetType()
+            ? Delegate.Combine(_transforms, transform)
+            : WithRandom(_transforms) + WithRandom(transform);
     }
+
+    static Action<List<ItemDrops.Drop>, Random>? WithRandom(Delegate transform)
+    {
+        // Combining delegates needs the same runtime type, even for compatible parameter types.
+        if (transform.GetType() == typeof(Action<List<ItemDrops.Drop>, Random>))
+            return (Action<List<ItemDrops.Drop>, Random>)transform;
+        // Adapt each subscriber separately so a throwing multicast handler cannot skip its siblings.
+        Action<List<ItemDrops.Drop>, Random>? adapted = null;
+        foreach (var callback in Delegate.EnumerateInvocationList(transform))
+            if (callback is Action<List<ItemDrops.Drop>> legacy)
+                adapted += (drops, _) => legacy(drops);
+            else
+                adapted += ((Action<List<ItemDrops.Drop>, Random>)callback).Invoke;
+        return adapted;
+    }
+
+    /// <summary>For callers without a roll stream. RNG-aware transforms use <see cref="Random.Shared"/>.</summary>
+    public void ApplyTransforms(List<ItemDrops.Drop> drops) => ApplyTransforms(drops, Random.Shared);
 
     /// <summary>Runs every registered post-roll transform on <paramref name="drops"/>, in registration order.
     /// A transform that throws is logged and skipped so later transforms and drop placement still run.</summary>
-    public void ApplyTransforms(List<ItemDrops.Drop> drops)
+    public void ApplyTransforms(List<ItemDrops.Drop> drops, Random rng)
     {
-        if (_transforms is null) return;
-        foreach (var transform in Delegate.EnumerateInvocationList(_transforms))
-            GameEventOwners.Guard(nameof(DropRoll), nameof(ApplyTransforms), () => transform(drops));
+        if (_transforms is Action<List<ItemDrops.Drop>> legacy)
+            foreach (var transform in Delegate.EnumerateInvocationList(legacy))
+                GameEventOwners.Guard(nameof(DropRoll), nameof(ApplyTransforms), () => transform(drops));
+        else if (_transforms is Action<List<ItemDrops.Drop>, Random> aware)
+            foreach (var transform in Delegate.EnumerateInvocationList(aware))
+                GameEventOwners.Guard(nameof(DropRoll), nameof(ApplyTransforms), () => transform(drops, rng));
     }
 
     Action<List<ItemDrops.Drop>>? _placing;
