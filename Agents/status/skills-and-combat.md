@@ -278,6 +278,7 @@ Part of [Status](../Status.md); what to build next in this area is in
 
 ## Partly working
 
+- Direct-cast Raging Spirits walk toward the aim point; combat and defensive follow take over (takeover not run live).
 - Returning players recover stats, bar bindings and surviving timed buffs. Peers see buffs after the player appears.
 - Skeleton Mage bolts aim where the target stands at release, while it is within the cast range, so a bolt can
   end behind a walking target.
@@ -1010,7 +1011,12 @@ Part of [Status](../Status.md); what to build next in this area is in
   permanent spell buffs, including Mana-Infused Staff's fixed reservation and block wave and Spellslinger's linked
   reservations and wand triggers (several Spellslingers at once, including triggered cast-time cooldowns).
   Stasis Prison frees Temporal Rift and the Malevolence roll of Aul's Uprising frees Malevolence, even with Blood Magic.
-  Lost Unity grants Herald of the Hive, with its own reservation, per-Herald damage bonus and ailment-driven pulses.
+  Lost Unity grants Herald of the Hive, with its own reservation, per-Herald damage bonus, `herald_of_the_breach` stat
+  conditions, ailment-driven pulses on the retail Virulence decay curve, and shatter/exposure on hit despite
+  `never_any_ailment`.
+  Herald secondary hits share ignite spread, penetration, cull, leech, stun, Hextouch, Elemental Overload, HoP on-hit
+  summons, and Virulence; HoP physical-more scales physical-origin ailments, HoA burn scales only DoT/burning, HoT
+  picks random targets, Herald buffs truncate, and Reservation Mastery excludes enemy auras.
   Lone Messenger applies 100% more Herald hit damage to combat and panel (#2434); Tempest Shield requires a shield;
   Herald and secondary-damage crit (panel and combat) apply weapon-conditional global crit chance/multiplier (#2469).
   Purity of Elements blocks Scorch/Brittle/Sap; Temporal Rift scopes CDR locally with 20q, 250 ms cast and life sync.
@@ -1019,6 +1025,8 @@ Part of [Status](../Status.md); what to build next in this area is in
   Animated Guardian keeps its equipment on death and is unavailable in that non-hideout instance.
 - Skitterbots with The Arkhon's Tools (not checked live): the third bot, whose aura Scorches, and the bots' auras on
   their own player too, Profane Proxy's hex included.
+- Skitterbot gem bots that are defensive (e.g. Meat Shield) seek only within 30 of the player (not checked live).
+- A golem, summoned or reservation minion whose move leg is cut waits no longer than the leg (not checked live).
 - Summons: quality, source recovery, spell repeats, and enemy-seeking undamageable Skitterbots; mines and traps
   Revenants consume nearby allies, Smiting Guardians use Smite, and Slamming Zombies attack between slams.
   (including Fire Trap proxy stats, detonation aim, burning-enemy bonus, throw clamping, and lockstep timing).
@@ -1371,6 +1379,10 @@ Part of [Status](../Status.md); what to build next in this area is in
   Code: `AreaHitPipeline.cs`, `Combat.cs`, `Resync.cs`, `Lockstep.cs`, `GemSupports.Rules.cs`, `AttackHands.cs`,
   `ProjectileRanged.cs`, `Flameblast.cs`, `OrbOfStorms.cs`, `TimedAreaSpells.cs`, `SharedMonsters.cs`,
   `Totems.Rules.cs`, `Cosmetics.Rules.cs`, `PlacedSkills.cs`, `Skills.cs`, `SkillCatalog.cs`.
+- Lockstep Frostblink defers same-frame Move by 1 frame so `0x01ce` executes from the pre-blink cell.
+  Single-use lockstep item triggers enforce a 1-frame client cooldown margin.
+  Monster summon animations validate `Animation` pools via `ResolveMonsterSummonAnimation`.
+  Shatter kills and encased Essence previews emit `0x01a8` destroy before removal (not checked live).
 
 ## Not working yet
 

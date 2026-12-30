@@ -441,6 +441,8 @@ public static class GameEventOwners
 /// CommittedOutput instead requires handlers to commit gameplay synchronously and append primitive output there.</summary>
 public sealed record KillContext(Player Player, SpawnedMonster Monster, string VarietyId, (int X, int Y) At)
 {
+    /// <summary>Optional party snapshot taken before kill notifications or shared credit can be deferred.</summary>
+    public IReadOnlyList<Player>? RecipientsAtDeath { get; init; }
     // Attributed owned kills still dispatch league content; only owner-specific triggers filter this flag.
     public bool PlayerKill { get; init; } = true;
     public bool CreditedByGravebind { get; init; }
@@ -832,6 +834,44 @@ public static class GameEvents
         return sum;
     }
 
+    /// <summary>Snapshot a specific encounter's recipients synchronously at death. Subscribers run while combat
+    /// holds the <c>Monsters</c> / <c>ProjectileMutation</c> locks, so they must be fast, non-blocking, and lock-free.
+    /// Return null for unrelated varieties. The first matching provider supplies both kill notifications.</summary>
+    public static readonly GameEvent<Func<Player, string, IReadOnlyList<Player>?>> KillRecipients = new();
+
+    // Distinguish an unrelated kill from a tracked encounter with no eligible recipients.
+    static readonly IReadOnlyList<Player> UntrackedKill = new List<Player>();
+
+    public static void FreezeKillRecipients(Player player, SpawnedMonster monster) =>
+        monster.PendingKillRecipients = CaptureKillRecipients(player, monster) ?? UntrackedKill;
+
+    public static IReadOnlyList<Player>? TakeKillRecipients(Player player, SpawnedMonster monster)
+    {
+        var pending = Interlocked.Exchange(ref monster.PendingKillRecipients, null);
+        if (ReferenceEquals(pending, UntrackedKill)) return null;
+        // Scripted kills can enter the kill pipeline directly without a lethal combat hit.
+        return pending ?? CaptureKillRecipients(player, monster);
+    }
+
+    static IReadOnlyList<Player>? CaptureKillRecipients(Player player, SpawnedMonster monster)
+    {
+        if (monster.Variety is not { } variety) return null;
+        foreach (var (owner, run) in KillRecipients.SubscribersArray(player))
+        {
+            try
+            {
+                if (run(player, variety.Id) is { } recipients)
+                    return recipients.Count == 0 ? [] : [.. recipients];
+            }
+            catch (Exception ex)
+            {
+                GameEventOwners.Failed(owner, nameof(KillRecipients), ex);
+                continue;
+            }
+        }
+        return null;
+    }
+
     /// <summary>A hostile monster died by the player's hand, after its kill was committed (<see cref="Kill"/> runs inside the commit).</summary>
     public static readonly GameEvent<Func<MonsterKill, Task>> MonsterKilled = new();
 
@@ -1112,6 +1152,48 @@ public static class GameEvents
             try { if (subscriber.Run(player, resolved) is int next) resolved = next; }
             catch (Exception ex) { GameEventOwners.Failed(subscriber.Owner, nameof(RequirementLevel), ex); }
         }
+        return resolved;
+    }
+
+    /// <summary>Overrides the <c>Characters.dat</c> row used for player visual presentation (entity <c>ObjectType</c>,
+    /// <c>PlayerClass</c> byte / <c>ClassIndex</c> for equipment and MTX mesh fitting, wrist FX, and character voice
+    /// lines/sounds, <c>.ao</c> / <c>.act</c> rig and animations, area preloads, animation contact timing, and player
+    /// clones/mirages) without altering gameplay class identity (server stats, passive tree <c>0x0033</c>, ascendancy,
+    /// descendancy, base attributes, and gem/item requirements). Resolved outside locks via
+    /// <see cref="RefreshPlayerVisualClassRow"/> at area entry and cached on
+    /// <see cref="Player.ResolvedVisualClassRow"/>. Return a valid row index or null to keep the previous
+    /// value.</summary>
+    public static readonly GameEvent<Func<Player, int, int?>> PlayerVisualClassRow = new();
+
+    public static int ResolvePlayerVisualClassRow(Player player)
+    {
+        var subscribers = PlayerVisualClassRow.Snapshot;
+        if (subscribers.IsEmpty || !GameServer.Core.ClientTables.Has("Characters"))
+            return player.Character.ClassRow;
+        var league = Program.LeagueFor(player);
+        int maxRows = GameServer.Core.ClientTables.Table("Characters").Count;
+        int resolved = player.Character.ClassRow;
+        for (int i = 0; i < subscribers.Length; i++)
+        {
+            var subscriber = subscribers[i];
+            if (!subscriber.AppliesTo(league, player)) continue;
+            try
+            {
+                if (subscriber.Run(player, resolved) is int next && next >= 0 && next < maxRows)
+                    resolved = next;
+            }
+            catch (Exception ex) { GameEventOwners.Failed(subscriber.Owner, nameof(PlayerVisualClassRow), ex); }
+        }
+        return resolved;
+    }
+
+    /// <summary>Resolves <see cref="PlayerVisualClassRow"/> and caches the result on
+    /// <see cref="Player.ResolvedVisualClassRow"/> so locked combat, projectile, and mirage paths read the player's
+    /// active area visual class without invoking mod callbacks under a lock. Call outside locks.</summary>
+    public static int RefreshPlayerVisualClassRow(Player player)
+    {
+        int resolved = ResolvePlayerVisualClassRow(player);
+        player.SetResolvedVisualClassRow(resolved);
         return resolved;
     }
 
@@ -1987,6 +2069,9 @@ public static class GameEvents
     /// it.
     /// </summary>
     public static readonly GameEvent<Action<PlayerRecovered>> PlayerRecovered = new();
+    /// <summary>Fired under the combat lock after a hit that is not a monster's own is applied to a player: reflected
+    /// and thorns damage, a released impale, or self-damage. A player already dead does not raise it.</summary>
+    public static readonly GameEvent<Action<SelfHitTaken>> SelfHitTaken = new();
     /// <summary>Damage over time a player takes (ailments, degens, grounds), by type, after resistances and damage taken
     /// modifiers and before energy shield and life: (player, type, amount, now). Under the combat lock. Legacy ground
     /// sources that only supply an aggregate amount can report their physical share but cannot identify the other types.</summary>
@@ -2117,6 +2202,19 @@ public static class GameEvents
             if (!subscriber.AppliesTo(league, player)) continue;
             try { subscriber.Run(hit); }
             catch (Exception ex) { GameEventOwners.Failed(subscriber.Owner, nameof(PlayerHitAvoided), ex); }
+        }
+    }
+
+    public static void RunSelfHitTaken(SelfHitTaken hit)
+    {
+        var snapshot = SelfHitTaken.Snapshot;
+        if (snapshot.IsEmpty) return;
+        var league = Program.LeagueFor(hit.Player);
+        foreach (var subscriber in snapshot)
+        {
+            if (!subscriber.AppliesTo(league, hit.Player)) continue;
+            try { subscriber.Run(hit); }
+            catch (Exception ex) { GameEventOwners.Failed(subscriber.Owner, nameof(SelfHitTaken), ex); }
         }
     }
 
