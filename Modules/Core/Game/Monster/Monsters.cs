@@ -741,37 +741,64 @@ public static partial class Game
     /// <summary>Creates the held-back monsters a player of the instance has come near: up to 6/frame prioritizing the
     /// 15×15-tile wake zone (created awake) and then the outer 21×21-tile relevance ring (created asleep, waking cleanly
     /// via StepAreaWake when approached).</summary>
-    public static async Task RevealHeldBack(Player player)
+    static List<SavedMonster>? CollectHeldBackReveals(Player player, List<SavedMonster> held)
     {
-        var held = player.Instance.World.HeldBackMonsters;
-        List<SavedMonster> due = [];
-        if (held.Count == 0 || !CurrentGameWork || player.Closed || player.LeavingArea || !player.Connection.PlayerSent) return;
         double now = AreaTime(player);
-        (int X, int Y)[] players = [.. InGame.Keys.Where(c => ReferenceEquals(c.Instance, player.Instance)
-            && !c.Closed && !c.LeavingArea && c.Connection.PlayerSent).Select(c => c.Walk.Position(now))];
-        if (players.Length == 0) return;
-        List<(SavedMonster Held, double Distance)> near = [];
-        List<(SavedMonster Held, double Distance)> ring = [];
-        foreach (var h in held)
+        var snapshot = player.Instance.PlayersSnapshot;
+        Span<(int X, int Y)> playerPos = snapshot.Length <= 16
+            ? stackalloc (int X, int Y)[snapshot.Length]
+            : new (int X, int Y)[snapshot.Length];
+        int playerCount = 0;
+        for (int i = 0; i < snapshot.Length; i++)
         {
+            var c = snapshot[i];
+            if (!c.Closed && !c.LeavingArea && c.Connection.PlayerSent && InGame.ContainsKey(c))
+                playerPos[playerCount++] = c.Walk.Position(now);
+        }
+        if (playerCount == 0) return null;
+        List<(SavedMonster Held, double Distance)>? near = null;
+        List<(SavedMonster Held, double Distance)>? ring = null;
+        for (int i = 0; i < held.Count; i++)
+        {
+            var h = held[i];
             int tileDist = int.MaxValue;
             double d = double.MaxValue;
-            foreach (var playerAt in players)
+            for (int p = 0; p < playerCount; p++)
             {
+                var playerAt = playerPos[p];
                 int td = TileDistance((h.X, h.Y), playerAt);
                 if (td < tileDist) tileDist = td;
                 double cd = Dist((h.X, h.Y), playerAt);
                 if (cd < d) d = cd;
             }
-            if (tileDist <= WakeZoneTileRadius) near.Add((h, d));
-            else if (tileDist <= RelevanceTileRadius) ring.Add((h, d));
+            if (tileDist <= WakeZoneTileRadius) (near ??= []).Add((h, d));
+            else if (tileDist <= RelevanceTileRadius) (ring ??= []).Add((h, d));
         }
-        if (near.Count > 0)
-            due.AddRange(near.OrderBy(r => r.Distance).Take(PopulationRevealPerPass).Select(r => r.Held));
+        if (near is null && ring is null) return null;
+        var due = new List<SavedMonster>(PopulationRevealPerPass);
+        if (near is not null)
+        {
+            if (near.Count > 1) near.Sort(static (a, b) => a.Distance.CompareTo(b.Distance));
+            int take = Math.Min(near.Count, PopulationRevealPerPass);
+            for (int i = 0; i < take; i++) due.Add(near[i].Held);
+        }
         int ringBudget = Math.Min(PopulationShownPerPass, PopulationRevealPerPass - due.Count);
-        if (ringBudget > 0 && ring.Count > 0)
-            due.AddRange(ring.OrderBy(r => r.Distance).Take(ringBudget).Select(r => r.Held));
-        if (due.Count == 0) return;
+        if (ringBudget > 0 && ring is not null)
+        {
+            if (ring.Count > 1) ring.Sort(static (a, b) => a.Distance.CompareTo(b.Distance));
+            int take = Math.Min(ring.Count, ringBudget);
+            for (int i = 0; i < take; i++) due.Add(ring[i].Held);
+        }
+        return due.Count == 0 ? null : due;
+    }
+
+    public static async Task RevealHeldBack(Player player)
+    {
+        var held = player.Instance.World.HeldBackMonsters;
+        if (held.Count == 0 || !CurrentGameWork || player.Closed || player.LeavingArea
+            || !player.Connection.PlayerSent) return;
+        var due = CollectHeldBackReveals(player, held);
+        if (due is null) return;
         // By identity: two planned monsters of one kind on one cell are equal records.
         var leaving = new HashSet<SavedMonster>(due, ReferenceEqualityComparer.Instance);
         held.RemoveAll(leaving.Contains);
@@ -1824,6 +1851,7 @@ public static partial class Game
                 // The thresholds the Atlas bosses change phase at (by boss family, AtlasBosses.Phases).
                 LifePhases = modulePlan?.LifeThresholds is { Count: > 0 } ? new(modulePlan.LifeThresholds) : !friendly && brine && player.Layout.Id == BrineKing.Area ? new([75, 50, 25]) : !friendly && atlas ? AtlasBosses.Phases(variety, level, player.Layout.Id) : !friendly && DepravedTrinity.IsBoss(variety) ? new([66, 33]) : !friendly ? (Yugul.Phases(player, variety) ?? Arakaali.Phases(player, variety) ?? (player.Layout.Id == Sirus.Area ? Sirus.Phases(variety) : null) ?? KitavaActFive.Phases(variety) ?? KitavaActTen.Phases(variety)) : null,
                 EntranceGrace = waitingForBanditChoice || !friendly && (brine && player.Layout.Id == "2_6_15" || player.Layout.Id == Sirus.Area && Sirus.IsActor(variety) || KitavaActFive.IsActor(variety) || KitavaActTen.IsActor(variety) || DepravedTrinity.IsBoss(variety) || VaalOversoul.IsBoss(variety) || DoedreSewers.IsBoss(variety)
+                    || atlas && player.Layout.Id == "MapWorldsPrimordialBoss4" && AtlasBosses.IsEaterOfWorlds(variety)
                     || player.Layout.Id == DominusEncounter.Area && variety.Id == DominusEncounter.DominusP1 && !DominusEncounter.IsP1Started(player)
                     || player.Layout.Id == SolarisLunaris.Area && (SolarisLunaris.IsBody(variety) || SolarisLunaris.IsCelestial(variety))),
             };
@@ -2389,7 +2417,8 @@ public static partial class Game
         var treant = TreantHordeMods(player, admitted, level, s => mirrored?.GetValueOrDefault(s) ?? pantheon?.GetValueOrDefault(s));
         var tricksterMod = MonsterModRolls.Mods.ById(MapStatMonsters.TricksterMod);
         MonsterModSet? ModsOf(AreaPopulation.Spawn s) => s.AdditionalSource == MapStatMonsters.TricksterSource && tricksterMod is not null
-            ? RollRareWithForced(player, Monsters.Find(s.Variety)!, level, AreaRng(player), tricksterMod)
+            ? RollRareWithForced(player, Monsters.Find(s.Variety)!,
+                UniqueMapFloors.LevelAt(player, level, s.X), AreaRng(player), tricksterMod)
             : mirrored?.GetValueOrDefault(s) ?? pantheon?.GetValueOrDefault(s) ?? treant?.GetValueOrDefault(s);
         MonsterModSet PlannedMods(AreaPopulation.Spawn s)
         {
@@ -2398,12 +2427,15 @@ public static partial class Game
             if (rolled is null) return additional ?? MonsterModSet.None;
             return additional is null ? rolled : rolled with { Effects = rolled.Effects.Plus(additional.Effects) };
         }
-        var now = new List<AreaPopulation.Spawn>();
+        var now = new List<(AreaPopulation.Spawn Spawn, byte Own)>();
         foreach (var s in admitted)
         {
+            // Oba's trove raises each room's monsters one level per room after the first;
+            // every other area keeps `level`.
+            byte own = UniqueMapFloors.LevelAt(player, level, s.X);
             if (HeldBackAt(Monsters.Find(s.Variety)!, s.Rarity, hostile: true, (s.X, s.Y), here))
             {
-                player.Instance.World.HeldBackMonsters.Add(new(s.Variety, level, s.Rarity, Hostile: true, s.X, s.Y,
+                player.Instance.World.HeldBackMonsters.Add(new(s.Variety, own, s.Rarity, Hostile: true, s.X, s.Y,
                     Life: uint.MaxValue, Unrisen: true)
                     {
                         Planned = true, PackId = s.PackId, DropsAreaCard = s.DropsAreaCard,
@@ -2411,16 +2443,19 @@ public static partial class Game
                     });
                 continue;
             }
-            now.Add(s);
+            now.Add((s, own));
         }
         // A lockstep client's create waits for the frame that carries it (WorldOutput.AwaitBirths): one after another, the
         // packs took a frame each (292 monsters in 9.6 s in The Coast), so they go out together and share frames. Each
         // starts in order, so the ids and rolls are taken in order before its first wait.
-        Task<uint> Spawn(AreaPopulation.Spawn s) => SpawnPackMonster(s.PackId, player, Monsters.Find(s.Variety)!, level,
-            s.Rarity, s.X, s.Y, log: s.Rarity is MonsterRarity.Unique or MonsterRarity.Rare,
-            mods: ModsOf(s), extraMods: MapScarabPacks.ExtraPackMods(s), alone: false, bulk: true, dropsAreaCard: s.DropsAreaCard, planned: true);
+        Task<uint> Spawn((AreaPopulation.Spawn Spawn, byte Own) entry) =>
+            SpawnPackMonster(entry.Spawn.PackId, player, Monsters.Find(entry.Spawn.Variety)!,
+                entry.Own, entry.Spawn.Rarity, entry.Spawn.X, entry.Spawn.Y,
+                log: entry.Spawn.Rarity is MonsterRarity.Unique or MonsterRarity.Rare,
+                mods: ModsOf(entry.Spawn), extraMods: MapScarabPacks.ExtraPackMods(entry.Spawn),
+                alone: false, bulk: true, dropsAreaCard: entry.Spawn.DropsAreaCard, planned: true);
         if (player.Connection.LockstepClient) await Task.WhenAll(now.Select(Spawn).ToList());
-        else foreach (var s in now) await Spawn(s);
+        else foreach (var entry in now) await Spawn(entry);
         if (ServerTrace.Latency)
             Console.WriteLine($"[gateway] {player.Connection.Remote} area {layout.Id} entry: {spawns.Count} monsters ({now.Count} created now, {spawns.Count - now.Count} when a player comes near)");
         int extra = 0;

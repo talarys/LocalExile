@@ -112,10 +112,12 @@ public sealed class AreaFrames
     }
 
     readonly FrameContext context;
+    readonly Action? onIdle;
 
-    public AreaFrames(Func<Stopwatch> clock)
+    public AreaFrames(Func<Stopwatch> clock, Action? onIdle = null)
     {
         this.clock = clock;
+        this.onIdle = onIdle;
         context = new(this);
     }
 
@@ -151,6 +153,7 @@ public sealed class AreaFrames
     readonly double[] roleMs = new double[Roles];
     readonly FrameBudget[] ring = new FrameBudget[BudgetFrames];
     List<FrameBudget>? keptBudgets;
+    Task<bool>[] writesScratch = [];
     int activeTotal, unsettled, joined;
     long order, ringCount, stepStarted, contentionAtStep;
     double stepMs, settleMs, writeMs, inputMs;
@@ -448,6 +451,7 @@ public sealed class AreaFrames
 
     void FinishOffFrame(OffFrameScope? previous)
     {
+        bool becameIdle = false;
         try
         {
             while (true)
@@ -479,9 +483,12 @@ public sealed class AreaFrames
                     if (nextWork is null)
                     {
                         offFrameRunning--;
-                        if (offFrameRunning == 0 && restartPending && !running && !stopping)
-                            LaunchDriverLocked();
-                        return;
+                        if (offFrameRunning == 0 && !running && !stopping)
+                        {
+                            if (restartPending) LaunchDriverLocked();
+                            else if (members.Count == 0 && offFramePending is not { Count: > 0 }) becameIdle = true;
+                        }
+                        break;
                     }
                 }
                 try
@@ -498,6 +505,7 @@ public sealed class AreaFrames
         {
             offFrameScope = previous;
         }
+        if (becameIdle) onIdle?.Invoke();
     }
 
     void RunOffFrameFallback(SendOrPostCallback callback, object? state)
@@ -1018,13 +1026,17 @@ public sealed class AreaFrames
                         }
                         else
                         {
-                            var writes = new Task<bool>[dueMembers.Count];
+                            if (writesScratch.Length != dueMembers.Count)
+                                writesScratch = new Task<bool>[dueMembers.Count];
+                            var writes = writesScratch;
                             for (int i = 0; i < dueMembers.Count; i++)
                             {
                                 var m = dueMembers[i];
                                 writes[i] = Guard(m, () => Program.EndWorldFrame(m.Player, (boundary, boundary + frame), delta, monsterCreates));
                             }
-                            var results = await Pumping(Task.WhenAll(writes));
+                            bool[] results;
+                            try { results = await Pumping(Task.WhenAll(writes)); }
+                            finally { Array.Clear(writes); }
                             for (int i = 0; i < dueMembers.Count; i++)
                                 if (results[i]) CompleteFrameEnd(dueMembers[i], boundary);
                         }
@@ -1083,28 +1095,36 @@ public sealed class AreaFrames
 
     async Task EndPausedFrames(List<Member> pausedMembers)
     {
-        List<Member>? lockstep = null;
+        if (pausedMembers.Count == 0) return;
+        if (pausedMembers.Count == 1)
+        {
+            var single = pausedMembers[0];
+            var (singleDelta, singleMonsters) = TakePausedDelta([single.Player]);
+            await Pumping(Guard(single, async () =>
+            {
+                if (single.Player.Connection.LockstepClient)
+                    await Program.EndPausedFrame(single.Player, singleDelta, singleMonsters);
+                else
+                    await Program.SendPausedDelta(single.Player, singleDelta, singleMonsters);
+                return true;
+            }));
+            return;
+        }
+        var pausedPlayers = new Player[pausedMembers.Count];
+        for (int i = 0; i < pausedMembers.Count; i++) pausedPlayers[i] = pausedMembers[i].Player;
+        var (delta, monsterCreates) = TakePausedDelta(pausedPlayers);
+        var writes = new Task<bool>[pausedMembers.Count];
         for (int i = 0; i < pausedMembers.Count; i++)
         {
             var m = pausedMembers[i];
-            if (m.Player.Connection.LockstepClient) (lockstep ??= []).Add(m);
-        }
-        if (lockstep is null) return;
-        if (lockstep.Count == 1)
-        {
-            var single = lockstep[0];
-            var (singleDelta, singleMonsters) = TakePausedDelta([single.Player]);
-            await Pumping(Guard(single, async () => { await Program.EndPausedFrame(single.Player, singleDelta, singleMonsters); return true; }));
-            return;
-        }
-        var lockstepPlayers = new Player[lockstep.Count];
-        for (int i = 0; i < lockstep.Count; i++) lockstepPlayers[i] = lockstep[i].Player;
-        var (delta, monsterCreates) = TakePausedDelta(lockstepPlayers);
-        var writes = new Task<bool>[lockstep.Count];
-        for (int i = 0; i < lockstep.Count; i++)
-        {
-            var m = lockstep[i];
-            writes[i] = Guard(m, async () => { await Program.EndPausedFrame(m.Player, delta, monsterCreates); return true; });
+            writes[i] = Guard(m, async () =>
+            {
+                if (m.Player.Connection.LockstepClient)
+                    await Program.EndPausedFrame(m.Player, delta, monsterCreates);
+                else
+                    await Program.SendPausedDelta(m.Player, delta, monsterCreates);
+                return true;
+            });
         }
         await Pumping(Task.WhenAll(writes));
     }
@@ -1383,6 +1403,7 @@ public sealed class AreaFrames
             Array.Clear(active);
             activeTotal = 0;
         }
+        bool becameIdle = false;
         try
         {
             foreach (var w in all) { w.Cancel.Dispose(); w.TrySetResult(); }
@@ -1411,12 +1432,13 @@ public sealed class AreaFrames
                             if (offFrameRunning == 0) LaunchDriverLocked();
                             else restartPending = true;
                         }
-                        else if (Area is { } area)
+                        else
                         {
-                            area.Driven = false;
+                            if (Area is { } area) area.Driven = false;
+                            becameIdle = offFrameRunning == 0 && offFramePending is not { Count: > 0 };
                         }
                     }
-                    return;
+                    break;
                 }
             }
         }
@@ -1432,13 +1454,15 @@ public sealed class AreaFrames
                         if (offFrameRunning == 0) LaunchDriverLocked();
                         else restartPending = true;
                     }
-                    else if (Area is { } area)
+                    else
                     {
-                        area.Driven = false;
+                        if (Area is { } area) area.Driven = false;
+                        becameIdle = offFrameRunning == 0 && offFramePending is not { Count: > 0 };
                     }
                 }
             }
         }
+        if (becameIdle) onIdle?.Invoke();
     }
 
     /// <summary>Begins the frame at <paramref name="time"/> (its number and Now) and takes the waits due in it, in role
@@ -1616,6 +1640,54 @@ public sealed class AreaFrames
     public bool BudgetRecordedThrough(long frame)
     {
         lock (gate) return keptBudgets is { Count: > 0 } kept && kept[^1].Frame >= frame;
+    }
+
+    /// <summary>Releases transient frame-budget and member-snapshot caches while the area has no active
+    /// connections.</summary>
+    internal void TrimIdle(InstanceWorld? world = null, Func<bool>? canTrim = null)
+    {
+        lock (gate)
+        {
+            if (running || stopping || restartPending || offFrameRunning > 0
+                || offFramePending is { Count: > 0 } || members.Count > 0) return;
+            if (canTrim is not null && !canTrim()) return;
+            cachedSnapshot = [];
+            cachedSnapshotVersion = -1;
+            cachedPlayers = [];
+            cachedPlayersVersion = -1;
+            cachedPlayersHasExcluded = false;
+            keptBudgets = null;
+            Array.Clear(ring);
+            ringCount = 0;
+            if (world is not null) world.AreaBodies = null;
+            Area?.TrimIdle();
+        }
+    }
+
+    /// <summary>Releases all transient caches and heavy area state once the owning instance has been closed.</summary>
+    internal void ReleaseOnClose(Action? onAreaClose = null)
+    {
+        GameArea? areaToClose;
+        lock (gate)
+        {
+            cachedSnapshot = [];
+            cachedSnapshotVersion = -1;
+            cachedPlayers = [];
+            cachedPlayersVersion = -1;
+            cachedPlayersHasExcluded = false;
+            keptBudgets = null;
+            Array.Clear(ring);
+            ringCount = 0;
+            areaToClose = Area;
+        }
+        if (areaToClose is not null)
+            RunOrDefer(areaToClose, a =>
+            {
+                onAreaClose?.Invoke();
+                a.ReleaseOnClose();
+            });
+        else
+            onAreaClose?.Invoke();
     }
 
     /// <summary>The frame budgets kept since <see cref="BeginBudgetRecording"/>, oldest first.</summary>
